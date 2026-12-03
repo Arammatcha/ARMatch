@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,56 +6,174 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ARMatch</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #080808;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial;text-align:center}
+header{padding:25px;background:#111;border-bottom:2px solid #d4af37}
+.logo{font-size:38px;font-weight:bold;color:#d4af37;letter-spacing:2px}
+p{color:#bbb}
+main{padding:25px 16px;max-width:480px;margin:auto}
+h1,h2{color:#d4af37}
+button,.upload{
+background:#d4af37;color:#080808;border:0;padding:13px 20px;
+border-radius:9px;font-size:15px;font-weight:bold;cursor:pointer;
+display:inline-block;margin:7px
 }
-header {
-  padding: 35px 15px;
-  background: #111;
-  border-bottom: 2px solid #d4af37;
-}
-.logo {
-  color: #d4af37;
-  font-size: 38px;
-  font-weight: bold;
-  letter-spacing: 2px;
-}
-p { color: #bbb; }
-main { padding: 45px 20px; }
-h1 { color: #d4af37; }
-button {
-  background: #d4af37;
-  color: #080808;
-  border: 0;
-  padding: 14px 35px;
-  border-radius: 8px;
-  font-size: 17px;
-  font-weight: bold;
-}
-footer {
-  margin-top: 60px;
-  color: #777;
-  padding: 20px;
-}
+input,select{width:100%;padding:13px;margin:8px 0;background:#171717;border:1px solid #8d742b;border-radius:8px;color:white;font-size:15px}
+.card{background:#111;padding:20px;border:1px solid #8d742b;border-radius:14px;margin:18px 0}
+.hidden{display:none}
+.link{color:#d4af37;cursor:pointer;text-decoration:underline}
+#cover{width:130px;height:130px;border-radius:50%;border:3px solid #d4af37;margin:12px auto;background:#222;display:flex;align-items:center;justify-content:center;font-size:45px}
+#songName{color:#d4af37;font-weight:bold;overflow-wrap:anywhere}
+audio{width:100%;margin-top:15px}
+.song{padding:10px;border-bottom:1px solid #333;cursor:pointer;text-align:right}
+.song:hover{color:#d4af37}
+footer{padding:25px;color:#777}
 </style>
 </head>
 <body>
+
 <header>
-  <div class="logo">ARMatch</div>
-  <p>Meet • Connect • Match</p>
+<div class="logo">ARMatch</div>
+<p>Meet • Connect • Match</p>
 </header>
+
 <main>
-  <h1>مرحباً بك في ARMatch</h1>
-  <p>اكتشف أصدقاء جدد وابدأ رحلة التعارف</p>
-  <button onclick="alert('أهلاً بك في ARMatch!')">
-    ابدأ الآن
-  </button>
+
+<section id="home">
+<h1>مرحباً بك في ARMatch</h1>
+<p>تعارف، تواصل، موسيقى وأصدقاء جدد</p>
+<button onclick="show('register')">إنشاء حساب</button>
+<button onclick="show('login')">تسجيل الدخول</button>
+</section>
+
+<section id="register" class="hidden card">
+<h2>إنشاء حساب جديد</h2>
+<form onsubmit="registerUser(event)">
+<input id="name" placeholder="الاسم الكامل" required>
+<input id="age" type="number" placeholder="العمر" min="18" required>
+<select id="gender" required>
+<option value="">اختر الجنس</option>
+<option>ذكر</option>
+<option>أنثى</option>
+</select>
+<input id="email" type="email" placeholder="البريد الإلكتروني" required>
+<input id="password" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" minlength="8" required>
+<button type="submit">إنشاء الحساب</button>
+</form>
+<p class="link" onclick="show('home')">العودة</p>
+</section>
+
+<section id="login" class="hidden card">
+<h2>تسجيل الدخول</h2>
+<form onsubmit="loginUser(event)">
+<input id="loginEmail" type="email" placeholder="البريد الإلكتروني" required>
+<input id="loginPassword" type="password" placeholder="كلمة المرور" required>
+<button type="submit">دخول</button>
+</form>
+<p class="link" onclick="show('home')">العودة</p>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<h2>مرحباً بك في ARMatch</h2>
+<p id="welcomeText"></p>
+<button onclick="show('music')">افتح الموسيقى</button>
+<button onclick="logout()">تسجيل الخروج</button>
+</div>
+</section>
+
+<section id="music" class="hidden">
+<div class="card">
+<h2>ARMatch Music</h2>
+<div id="cover">♫</div>
+<p id="songName">اختر أغنية من هاتفك</p>
+<input id="musicFiles" type="file" accept="audio/*" multiple>
+<audio id="player" controls></audio>
+<div>
+<button onclick="previousSong()">السابق</button>
+<button onclick="playPause()">تشغيل / إيقاف</button>
+<button onclick="nextSong()">التالي</button>
+</div>
+<h3>قائمة الأغاني</h3>
+<div id="playlist"></div>
+<button onclick="show('app')">العودة إلى التطبيق</button>
+</div>
+</section>
+
 </main>
+
 <footer>© 2026 ARMatch - All Rights Reserved</footer>
+
+<script>
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+
+function registerUser(e){
+e.preventDefault();
+const user={
+name:document.getElementById('name').value,
+age:document.getElementById('age').value,
+gender:document.getElementById('gender').value,
+email:document.getElementById('email').value
+};
+document.getElementById('welcomeText').textContent='أهلاً بك '+user.name;
+show('app');
+}
+
+function loginUser(e){
+e.preventDefault();
+alert('تسجيل الدخول الحقيقي يحتاج إلى ربط نظام حسابات آمن. هذه نسخة تجريبية.');
+}
+
+function logout(){show('home')}
+
+const player=document.getElementById('player');
+const filesInput=document.getElementById('musicFiles');
+let songs=[];
+let current=0;
+
+filesInput.addEventListener('change',function(){
+songs=Array.from(this.files);
+current=0;
+renderPlaylist();
+if(songs.length) loadSong(0);
+});
+
+function loadSong(index){
+if(!songs.length)return;
+current=(index+songs.length)%songs.length;
+player.src=URL.createObjectURL(songs[current]);
+document.getElementById('songName').textContent=songs[current].name;
+player.play().catch(()=>{});
+renderPlaylist();
+}
+
+function playPause(){
+if(!songs.length){alert('اختر أغنية أولاً');return;}
+if(player.paused)player.play();
+else player.pause();
+}
+
+function nextSong(){if(songs.length)loadSong(current+1)}
+function previousSong(){if(songs.length)loadSong(current-1)}
+
+player.addEventListener('ended',nextSong);
+
+function renderPlaylist(){
+const list=document.getElementById('playlist');
+list.innerHTML='';
+songs.forEach((song,index)=>{
+const item=document.createElement('div');
+item.className='song';
+item.textContent=(index+1)+'. '+song.name;
+item.onclick=()=>loadSong(index);
+list.appendChild(item);
+});
+}
+</script>
+
 </body>
 </html>
+
