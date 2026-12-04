@@ -1,340 +1,74 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090909">
-<title>ARMatch</title>
+<title>ARAM CHAT | عالم الأحلام</title>
 <style>
-:root{
- --gold:#d4af37;
- --bg:#090909;
- --panel:#151515;
- --muted:#aaa;
-}
 *{box-sizing:border-box}
 body{
- margin:0;background:var(--bg);color:white;
- font-family:Arial,sans-serif;padding-bottom:85px
+ margin:0;min-height:100vh;color:white;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(ellipse at top,#38205f 0%,#100b24 45%,#050509 100%);
 }
 header{
- background:#111;padding:18px 16px;
- border-bottom:1px solid #57471c;
- display:flex;align-items:center;justify-content:space-between;
- position:sticky;top:0;z-index:5
+ padding:25px 18px;text-align:center;
+ border-bottom:1px solid #b88b3b55;
+ background:#080710aa;
 }
-.logo{font-size:27px;font-weight:bold;color:var(--gold);letter-spacing:1px}
-.online{font-size:12px;color:#ccc}
-main{max-width:700px;margin:auto;padding:18px}
-.page{display:none}
-.page.active{display:block}
-h2{color:var(--gold);font-size:21px}
-h3{font-size:16px}
-p{color:var(--muted);line-height:1.7}
-.card{
- background:var(--panel);border:1px solid #39301a;
- border-radius:15px;padding:17px;margin:13px 0
+.logo{
+ font-size:35px;font-weight:bold;letter-spacing:4px;
+ background:linear-gradient(90deg,#fff0ad,#d6a63e,#bda5ff);
+ -webkit-background-clip:text;color:transparent;
 }
-.hero{
- background:linear-gradient(140deg,#242012,#111 65%);
- border:1px solid #80651e;border-radius:18px;
- padding:25px 18px;text-align:center;margin-bottom:20px
+.subtitle{color:#c9b6ef;margin-top:8px}
+.container{max-width:650px;margin:auto;padding:22px 16px}
+.welcome{
+ text-align:center;padding:30px 15px;
+ border:1px solid #d6a63e66;border-radius:24px;
+ background:linear-gradient(135deg,#24143d,#11101d);
+ box-shadow:0 0 35px #8d53d833;
 }
-.hero h1{font-size:29px;color:var(--gold);margin:8px}
+.welcome h1{color:#f3d58a;font-size:27px}
+.welcome p{color:#d8d1e9;line-height:1.8}
+h2{color:#e9c879;font-size:19px;margin-top:28px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{
+ padding:19px 10px;text-align:center;border-radius:17px;
+ background:#171327;border:1px solid #a985d655;
+ color:white;font-size:15px;
+}
+.item span{display:block;font-size:27px;margin-bottom:9px}
 button{
- border:0;border-radius:9px;padding:12px 17px;
- background:var(--gold);color:#111;font-weight:bold;
- cursor:pointer;font-size:14px;margin:4px
+ border:0;border-radius:25px;padding:13px 25px;
+ color:#160f20;font-weight:bold;font-size:16px;
+ background:linear-gradient(90deg,#f5d98c,#c99a3c);
+ margin-top:12px;
 }
-button.secondary{background:#292929;color:white;border:1px solid #555}
-button:active{transform:scale(.97)}
-input,select{
- width:100%;padding:13px;margin:7px 0;
- background:#202020;color:white;border:1px solid #695522;
- border-radius:9px;font-size:15px
-}
-.room{
- display:flex;align-items:center;gap:12px;
- background:#171717;border:1px solid #39301a;
- padding:13px;border-radius:13px;margin:10px 0
-}
-.room-icon{
- width:48px;height:48px;flex-shrink:0;
- border-radius:12px;background:#302711;
- display:grid;place-items:center;font-size:23px
-}
-.room-info{flex:1;text-align:right}
-.room-info strong{color:#eee}
-.room-info small{display:block;color:#aaa;margin-top:6px}
-.tag{font-size:11px;color:var(--gold)}
-.avatar{
- width:43px;height:43px;border-radius:50%;
- display:grid;place-items:center;background:#473719;
- border:1px solid var(--gold);font-size:18px
-}
-.friend{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #333}
-.friend:last-child{border:0}
-.friend-info{flex:1;text-align:right}
-.friend-info small{color:#aaa}
-.dot{color:#49cf79}
-nav{
- position:fixed;bottom:0;left:0;right:0;
- background:#111;border-top:1px solid #57471c;
- display:flex;justify-content:space-around;
- padding:9px 2px calc(9px + env(safe-area-inset-bottom));
- z-index:10
-}
-nav button{
- background:transparent;color:#aaa;padding:7px 5px;
- margin:0;font-size:11px;display:flex;flex-direction:column;
- align-items:center;gap:5px;min-width:55px
-}
-nav button span{font-size:20px}
-nav button.selected{color:var(--gold)}
-.hidden{display:none!important}
-#player{width:100%;margin-top:15px}
-.song{padding:12px;border-bottom:1px solid #333;cursor:pointer;overflow-wrap:anywhere}
-.song:hover{color:var(--gold)}
-.room-screen{text-align:center}
-.big-mic{font-size:55px;margin:20px}
-.notice{font-size:12px;color:#aaa}
-footer{text-align:center;color:#666;font-size:12px;padding:20px}
+footer{text-align:center;color:#9389a8;padding:30px 10px;font-size:12px}
 </style>
 </head>
 <body>
-
 <header>
- <div class="logo">ARMatch</div>
- <div class="online">● مجتمع ARMatch</div>
+ <div class="logo">ARAM CHAT</div>
+ <div class="subtitle">حيث تبدأ الحكايات في عالم الأحلام ✨</div>
 </header>
-
-<main>
-
-<section id="home" class="page active">
- <div class="hero">
-  <h1>مرحباً بك في ARMatch</h1>
-  <p>تواصل، تعارف، واستمتع بأجمل الأوقات</p>
-  <button onclick="go('rooms')">اكتشف الغرف الصوتية</button>
- </div>
- <h2>الغرف النشطة</h2>
- <div id="homeRooms"></div>
- <button class="secondary" onclick="go('rooms')">عرض جميع الغرف</button>
- <div class="card">
-  <h3>✨ عالمك الاجتماعي</h3>
-  <p>تعرّف على أصدقاء جدد وشاركهم اللحظات الجميلة.</p>
- </div>
-</section>
-
-<section id="rooms" class="page">
- <h2>🎙️ الغرف الصوتية</h2>
- <p>اختر غرفة وابدأ بالتواصل</p>
- <button onclick="createRoom()">＋ إنشاء غرفة</button>
- <div id="roomList"></div>
-</section>
-
-<section id="roomView" class="page">
- <div class="card room-screen">
-  <div class="big-mic">🎙️</div>
-  <h2 id="currentRoomName">غرفة ARMatch</h2>
-  <p id="currentRoomType">غرفة عامة</p>
-  <div class="card">
-   <div class="avatar" style="margin:auto">👑</div>
-   <p>مضيف الغرفة</p>
-   <p>المقاعد الصوتية ستتوفر عند ربط خدمة الصوت المباشر.</p>
-  </div>
-  <button id="micButton" onclick="toggleMic()">🎤 تشغيل الميكروفون</button>
-  <button class="secondary" onclick="go('rooms')">مغادرة الغرفة</button>
-  <p class="notice">هذه واجهة تجريبية، ولا يتم بث الصوت للمستخدمين الآخرين بعد.</p>
- </div>
-</section>
-
-<section id="friends" class="page">
- <h2>👥 الأصدقاء</h2>
- <div class="card">
-  <input id="friendSearch" placeholder="ابحث عن صديق..." oninput="searchFriends()">
-  <div id="friendList">
-   <div class="friend"><div class="avatar">A</div><div class="friend-info"><strong>ARMatch</strong><small>الحساب الرسمي</small></div><span class="dot">●</span></div>
-   <div class="friend"><div class="avatar">😊</div><div class="friend-info"><strong>صديق جديد</strong><small>مثال تجريبي</small></div><span class="dot">●</span></div>
-  </div>
- </div>
- <p class="notice">قائمة تجريبية، وستصبح الأصدقاء حقيقية بعد ربط الحسابات.</p>
-</section>
-
-<section id="music" class="page">
- <h2>🎵 ARMatch Music</h2>
- <div class="card">
-  <div style="font-size:65px;color:#d4af37">♫</div>
-  <h3 id="songName">اختر أغنية من هاتفك</h3>
-  <input id="musicFiles" type="file" accept="audio/*" multiple>
-  <audio id="player" controls></audio>
-  <div>
-   <button class="secondary" onclick="previousSong()">السابق</button>
-   <button onclick="playPause()">تشغيل / إيقاف</button>
-   <button class="secondary" onclick="nextSong()">التالي</button>
-  </div>
-  <h3>قائمة التشغيل</h3>
-  <div id="playlist"></div>
- </div>
- <p class="notice">يمكنك تشغيل ملفات الموسيقى الموجودة على هاتفك.</p>
-</section>
-
-<section id="profile" class="page">
- <h2>👤 الملف الشخصي</h2>
- <div class="card" style="text-align:center">
-  <div class="avatar" style="width:85px;height:85px;font-size:35px;margin:auto">👤</div>
-  <h2 id="profileName">زائر ARMatch</h2>
-  <p>عضو في مجتمع ARMatch</p>
-  <button onclick="editProfile()">تعديل الاسم</button>
- </div>
- <div class="card">
-  <h3>معلومات الحساب</h3>
-  <p>المستوى: مبتدئ</p>
-  <p>الرتبة: عضو</p>
-  <p>الوكالة: غير محددة</p>
- </div>
-</section>
-
+<main class="container">
+ <section class="welcome">
+  <h1>أهلاً بك في عالم ارام شات 👑</h1>
+  <p>عالم يجمع الأرواح والصداقات والمحادثات، بين سحر المجرات وفخامة الملوك.</p>
+  <button onclick="alert('قريباً... تسجيل الدخول إلى عالم ارام شات')">دخول العالم ✨</button>
+ </section>
+ <h2>اكتشف عالمك</h2>
+ <section class="actions">
+  <div class="item"><span>💬</span>المحادثات</div>
+  <div class="item"><span>🌌</span>القصص</div>
+  <div class="item"><span>🎙️</span>المكالمات</div>
+  <div class="item"><span>🎁</span>الهدايا</div>
+  <div class="item"><span>👤</span>ملفي الشخصي</div>
+  <div class="item"><span>⭐</span>الأصدقاء</div>
+ </section>
 </main>
-
-<nav>
- <button class="selected" data-page="home" onclick="go('home')"><span>⌂</span>الرئيسية</button>
- <button data-page="rooms" onclick="go('rooms')"><span>🎙️</span>الغرف</button>
- <button data-page="friends" onclick="go('friends')"><span>👥</span>الأصدقاء</button>
- <button data-page="music" onclick="go('music')"><span>♫</span>الموسيقى</button>
- <button data-page="profile" onclick="go('profile')"><span>👤</span>حسابي</button>
-</nav>
-
-<footer>© 2026 ARMatch - All Rights Reserved</footer>
-
-<script>
-let rooms=[
- {name:"مجلس الأصدقاء",type:"عامة",host:"ARMatch",members:12},
- {name:"سهرات ARMatch",type:"عامة",host:"المضيف",members:8},
- {name:"الغرفة الخاصة",type:"خاصة",host:"عضو",members:3}
-];
-
-let currentRoom=null;
-let micOn=false;
-
-function go(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>{
-  b.classList.toggle('selected',b.dataset.page===id);
- });
- if(id==='rooms')renderRooms();
- if(id==='home')renderHome();
- window.scrollTo(0,0);
-}
-
-function roomHTML(room,index){
- return `<div class="room">
- <div class="room-icon">🎙️</div>
- <div class="room-info">
- <strong>${safe(room.name)}</strong>
- <small>${safe(room.host)} • ${room.members} مشارك</small>
- <span class="tag">${room.type==='خاصة'?'🔒 خاصة':'🌐 عامة'}</span>
- </div>
- <button onclick="joinRoom(${index})">دخول</button>
- </div>`;
-}
-
-function safe(value){
- return String(value).replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- })[c]);
-}
-
-function renderRooms(){
- document.getElementById('roomList').innerHTML=
- rooms.map(roomHTML).join('');
-}
-
-function renderHome(){
- document.getElementById('homeRooms').innerHTML=
- rooms.slice(0,2).map(roomHTML).join('');
-}
-
-function createRoom(){
- let name=prompt('اكتب اسم الغرفة:');
- if(!name || !name.trim())return;
- let type=confirm('اضغط موافق لجعل الغرفة خاصة، أو إلغاء لجعلها عامة.')?'خاصة':'عامة';
- rooms.unshift({name:name.trim(),type,host:'أنت',members:1});
- renderRooms();
- alert('تم إنشاء الغرفة في النموذج التجريبي.');
-}
-
-function joinRoom(index){
- currentRoom=rooms[index];
- document.getElementById('currentRoomName').textContent=currentRoom.name;
- document.getElementById('currentRoomType').textContent='غرفة '+currentRoom.type;
- micOn=false;
- document.getElementById('micButton').textContent='🎤 تشغيل الميكروفون';
- go('roomView');
-}
-
-function toggleMic(){
- micOn=!micOn;
- document.getElementById('micButton').textContent=
- micOn?'🔇 كتم الميكروفون':'🎤 تشغيل الميكروفون';
- alert('هذا تغيير تجريبي للواجهة فقط. لم يتم تفعيل البث الصوتي بعد.');
-}
-
-function searchFriends(){
- let q=document.getElementById('friendSearch').value.toLowerCase();
- document.querySelectorAll('#friendList .friend').forEach(f=>{
-  f.style.display=f.textContent.toLowerCase().includes(q)?'flex':'none';
- });
-}
-
-function editProfile(){
- let name=prompt('اكتب الاسم الذي تريده:');
- if(name && name.trim()){
-  document.getElementById('profileName').textContent=name.trim();
- }
-}
-
-const player=document.getElementById('player');
-const musicFiles=document.getElementById('musicFiles');
-let songs=[],songIndex=0,activeUrl=null;
-
-musicFiles.addEventListener('change',function(){
- songs=Array.from(this.files);
- songIndex=0;
- renderPlaylist();
- if(songs.length)loadSong(0);
-});
-
-function loadSong(index){
- if(!songs.length)return;
- if(activeUrl)URL.revokeObjectURL(activeUrl);
- songIndex=(index+songs.length)%songs.length;
- activeUrl=URL.createObjectURL(songs[songIndex]);
- player.src=activeUrl;
- document.getElementById('songName').textContent=songs[songIndex].name;
- player.play().catch(()=>{});
- renderPlaylist();
-}
-
-function playPause(){
- if(!songs.length){alert('اختر أغنية أولاً');return;}
- if(player.paused)player.play();
- else player.pause();
-}
-
-function nextSong(){if(songs.length)loadSong(songIndex+1)}
-function previousSong(){if(songs.length)loadSong(songIndex-1)}
-player.addEventListener('ended',nextSong);
-
-function renderPlaylist(){
- document.getElementById('playlist').innerHTML=songs.map((s,i)=>
- `<div class="song" onclick="loadSong(${i})">${i+1}. ${safe(s.name)}</div>`
- ).join('');
-}
-
-renderHome();
-renderRooms();
-</script>
+<footer>© 2026 ARAM CHAT — عالم واحد، قلوب كثيرة</footer>
 </body>
 </html>
