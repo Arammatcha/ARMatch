@@ -2,216 +2,181 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ARAM CHAT | عالم الأحلام</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;color:#fff;font-family:Arial,sans-serif;
- background:
- radial-gradient(ellipse at 20% 20%,#342052 0,transparent 38%),
- radial-gradient(ellipse at 85% 80%,#17264b 0,transparent 40%),
- linear-gradient(145deg,#050509,#100b19,#050509);
- display:flex;align-items:center;justify-content:center;padding:22px;
- overflow-x:hidden
-}
-.stars{
- position:fixed;inset:0;pointer-events:none;
- background-image:
- radial-gradient(2px 2px at 20% 30%,#fff,transparent),
- radial-gradient(2px 2px at 70% 20%,#d9b76b,transparent),
- radial-gradient(1px 1px at 40% 80%,#fff,transparent),
- radial-gradient(2px 2px at 90% 65%,#b9a0ff,transparent);
- background-size:230px 230px;opacity:.5
+margin:0;min-height:100vh;padding:20px;
+display:flex;align-items:center;justify-content:center;
+font-family:Arial,sans-serif;color:white;
+background:radial-gradient(ellipse at 20% 20%,#342052,transparent 40%),
+radial-gradient(ellipse at 85% 80%,#17264b,transparent 40%),
+linear-gradient(145deg,#050509,#100b19,#050509)
 }
 .container{
- width:100%;max-width:430px;position:relative;
- background:rgba(12,10,20,.88);
- border:1px solid rgba(219,181,99,.45);
- border-radius:25px;padding:30px 24px;
- box-shadow:0 0 45px #a77a3025,0 0 100px #7444aa18;
- backdrop-filter:blur(15px)
+width:100%;max-width:430px;padding:30px 24px;
+background:#100d19ed;border:1px solid #b68a42;
+border-radius:24px;box-shadow:0 0 45px #a77a3033
 }
 .logo{text-align:center;margin-bottom:25px}
-.crown{font-size:34px;color:#e4bd70;text-shadow:0 0 20px #d5a84c}
-.logo h1{
- margin:8px 0;color:#e8c77e;font-size:29px;
- letter-spacing:3px;text-shadow:0 0 20px #b58b43
-}
-.logo p{color:#b7a9ca;font-size:13px;margin:8px 0}
-.tabs{display:flex;gap:10px;margin-bottom:22px}
+.crown{font-size:36px;color:#e4bd70}
+h1{color:#e8c77e;letter-spacing:3px}
+.logo p{color:#b7a9ca;font-size:13px}
+.tabs{display:flex;gap:10px;margin-bottom:20px}
+button{cursor:pointer}
 .tabs button{
- flex:1;padding:12px;border-radius:12px;border:1px solid #6e5736;
- color:#d9c49b;background:#17131f;font-size:15px;cursor:pointer
+flex:1;padding:12px;border-radius:12px;
+border:1px solid #6e5736;background:#17131f;color:#d9c49b
 }
-.tabs button.active{
- background:linear-gradient(120deg,#b68a42,#e9cd83);
- color:#160f08;font-weight:bold;border:0
+.tabs button.active,.main-btn{
+background:linear-gradient(110deg,#a87832,#f0d58c);
+color:#170f08;font-weight:bold;border:0
 }
-label{display:block;color:#d9c28f;margin:14px 3px 7px;font-size:13px}
+label{display:block;color:#d9c28f;margin:14px 3px 7px}
 input{
- width:100%;padding:14px;border-radius:12px;
- background:#090811;border:1px solid #40344e;
- color:white;font-size:15px;outline:none
+width:100%;padding:14px;border-radius:12px;
+background:#090811;border:1px solid #40344e;
+color:white;font-size:15px
 }
-input:focus{border-color:#d8b568;box-shadow:0 0 12px #c69b4933}
 .main-btn{
- width:100%;padding:15px;margin-top:22px;border:0;border-radius:13px;
- background:linear-gradient(110deg,#a87832,#f0d58c);
- color:#170f08;font-size:16px;font-weight:bold;cursor:pointer
+width:100%;padding:15px;margin-top:22px;
+border-radius:13px;font-size:16px
 }
-.main-btn:disabled{opacity:.6;cursor:wait}
+button:disabled{opacity:.6}
 .message{
- display:none;margin-top:16px;padding:12px;border-radius:10px;
- background:#211b2b;color:#e8d9b7;text-align:center;
- font-size:13px;line-height:1.7;overflow-wrap:anywhere
+display:none;margin-top:16px;padding:12px;
+border-radius:10px;background:#211b2b;
+color:#e8d9b7;text-align:center;font-size:13px;
+line-height:1.7;overflow-wrap:anywhere
 }
 .footer{text-align:center;color:#8e829e;font-size:11px;margin-top:22px}
 .hidden{display:none}
 </style>
 </head>
 <body>
-<div class="stars"></div>
 <main class="container">
- <div class="logo">
-  <div class="crown">♛</div>
-  <h1>ARAM CHAT</h1>
-  <p>حيث تلتقي الأرواح في عالم الأحلام</p>
- </div>
+<div class="logo">
+<div class="crown">♛</div>
+<h1>ARAM CHAT</h1>
+<p>حيث تلتقي الأرواح في عالم الأحلام</p>
+</div>
 
- <div class="tabs">
-  <button id="loginTab" class="active" type="button">تسجيل الدخول</button>
-  <button id="signupTab" type="button">إنشاء حساب</button>
- </div>
+<div class="tabs">
+<button id="loginTab" class="active" type="button">تسجيل الدخول</button>
+<button id="signupTab" type="button">إنشاء حساب</button>
+</div>
 
- <form id="loginForm">
-  <label for="loginEmail">البريد الإلكتروني</label>
-  <input id="loginEmail" type="email" autocomplete="email"
-         placeholder="أدخل بريدك الإلكتروني" required>
+<form id="loginForm">
+<label>البريد الإلكتروني</label>
+<input id="loginEmail" type="email" placeholder="أدخل بريدك الإلكتروني" required>
+<label>كلمة المرور</label>
+<input id="loginPassword" type="password" placeholder="كلمة المرور" required minlength="8">
+<button class="main-btn" type="submit">دخول إلى عالم الأحلام</button>
+</form>
 
-  <label for="loginPassword">كلمة المرور</label>
-  <input id="loginPassword" type="password" autocomplete="current-password"
-         placeholder="أدخل كلمة المرور" required minlength="8">
+<form id="signupForm" class="hidden">
+<label>الاسم الذي سيظهر للجميع</label>
+<input id="displayName" type="text" placeholder="اكتب اسمك" required maxlength="40">
+<label>البريد الإلكتروني</label>
+<input id="signupEmail" type="email" placeholder="أدخل بريدك الإلكتروني" required>
+<label>كلمة المرور</label>
+<input id="signupPassword" type="password" placeholder="8 أحرف على الأقل" required minlength="8">
+<button class="main-btn" type="submit">إنشاء حساب جديد</button>
+</form>
 
-  <button class="main-btn" type="submit">دخول إلى عالم الأحلام</button>
- </form>
-
- <form id="signupForm" class="hidden">
-  <label for="displayName">الاسم الذي سيظهر للجميع</label>
-  <input id="displayName" type="text" autocomplete="nickname"
-         placeholder="اكتب اسمك" required maxlength="40">
-
-  <label for="signupEmail">البريد الإلكتروني</label>
-  <input id="signupEmail" type="email" autocomplete="email"
-         placeholder="أدخل بريدك الإلكتروني" required>
-
-  <label for="signupPassword">كلمة المرور</label>
-  <input id="signupPassword" type="password" autocomplete="new-password"
-         placeholder="8 أحرف على الأقل" required minlength="8">
-
-  <button class="main-btn" type="submit">إنشاء حساب جديد</button>
- </form>
-
- <div id="message" class="message" role="status" aria-live="polite"></div>
- <div class="footer">ARAM CHAT © 2026 — جميع الحقوق محفوظة</div>
+<div id="message" class="message" role="status"></div>
+<div class="footer">ARAM CHAT © 2026 — جميع الحقوق محفوظة</div>
 </main>
 
 <script>
 "use strict";
 
-// إعدادات مشروع ARAM CHAT على Supabase
-const SUPABASE_URL = "https://ibtznlawwcvfjfmwvixp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_xPT6s54eQS-qWup0k4agUA_K_TbgFGv";
+const SUPABASE_URL="https://ibtznlawwcvfjfmwvixp.supabase.co";
+const SUPABASE_KEY="sb_publishable_xPT6s54eQS-qWup0k4agUA_K_TbgFGv";
 
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const message=document.getElementById("message");
+const loginForm=document.getElementById("loginForm");
+const signupForm=document.getElementById("signupForm");
+const loginTab=document.getElementById("loginTab");
+const signupTab=document.getElementById("signupTab");
 
-const loginTab = document.getElementById("loginTab");
-const signupTab = document.getElementById("signupTab");
-const loginForm = document.getElementById("loginForm");
-const signupForm = document.getElementById("signupForm");
-const message = document.getElementById("message");
-
-function showMessage(text) {
-  message.style.display = "block";
-  message.textContent = text;
+function showMessage(text){
+message.style.display="block";
+message.textContent=text;
 }
 
-function switchTab(mode) {
-  message.style.display = "none";
-  const isLogin = mode === "login";
-  loginForm.classList.toggle("hidden", !isLogin);
-  signupForm.classList.toggle("hidden", isLogin);
-  loginTab.classList.toggle("active", isLogin);
-  signupTab.classList.toggle("active", !isLogin);
+function switchTab(mode){
+message.style.display="none";
+const login=mode==="login";
+loginForm.classList.toggle("hidden",!login);
+signupForm.classList.toggle("hidden",login);
+loginTab.classList.toggle("active",login);
+signupTab.classList.toggle("active",!login);
 }
 
-loginTab.addEventListener("click", () => switchTab("login"));
-signupTab.addEventListener("click", () => switchTab("signup"));
+loginTab.onclick=()=>switchTab("login");
+signupTab.onclick=()=>switchTab("signup");
 
-loginForm.addEventListener("submit", async function(event) {
-  event.preventDefault();
-  const button = loginForm.querySelector("button[type='submit']");
-  button.disabled = true;
-  button.textContent = "جارٍ تسجيل الدخول...";
+async function startApp(){
+if(!window.supabase){
+showMessage("تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت وأعد تحميل الصفحة.");
+throw new Error("Supabase library unavailable");
+}
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-  try {
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
+try{
+const {error}=await client.auth.getSession();
+if(error) throw error;
+}catch(error){
+showMessage("خطأ في الاتصال: "+error.message);
+}
 
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-
-    showMessage("تم تسجيل الدخول بنجاح. مرحباً بك في ارام شات ❤️");
-  } catch (error) {
-    showMessage("تعذر تسجيل الدخول: " + (error.message || "حدث خطأ غير معروف"));
-  } finally {
-    button.disabled = false;
-    button.textContent = "دخول إلى عالم الأحلام";
-  }
+loginForm.addEventListener("submit",async e=>{
+e.preventDefault();
+const button=loginForm.querySelector("button");
+button.disabled=true;
+try{
+const email=document.getElementById("loginEmail").value.trim();
+const password=document.getElementById("loginPassword").value;
+const {data,error}=await client.auth.signInWithPassword({email,password});
+if(error)throw error;
+showMessage("تم تسجيل الدخول بنجاح. أهلاً بك في ارام شات ❤️");
+}catch(error){
+showMessage("تعذر تسجيل الدخول: "+error.message);
+}finally{
+button.disabled=false;
+}
 });
 
-signupForm.addEventListener("submit", async function(event) {
-  event.preventDefault();
-  const button = signupForm.querySelector("button[type='submit']");
-  button.disabled = true;
-  button.textContent = "جارٍ إنشاء الحساب...";
-
-  try {
-    const name = document.getElementById("displayName").value.trim();
-    const email = document.getElementById("signupEmail").value.trim();
-    const password = document.getElementById("signupPassword").value;
-
-    if (!name) throw new Error("يرجى كتابة الاسم الظاهر.");
-    if (password.length < 8) throw new Error("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
-
-    const { data, error } = await client.auth.signUp({
-      email,
-      password,
-      options: { data: { display_name: name } }
-    });
-
-    if (error) throw error;
-
-    if (data.session) {
-      showMessage("تم إنشاء حسابك وتسجيل دخولك بنجاح. أهلاً بك في ارام شات ❤️");
-    } else {
-      showMessage("تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتح الرسالة واضغط رابط التأكيد لتفعيل حسابك.");
-    }
-  } catch (error) {
-    showMessage("تعذر إنشاء الحساب: " + (error.message || "حدث خطأ غير معروف"));
-  } finally {
-    button.disabled = false;
-    button.textContent = "إنشاء حساب جديد";
-  }
+signupForm.addEventListener("submit",async e=>{
+e.preventDefault();
+const button=signupForm.querySelector("button");
+button.disabled=true;
+try{
+const name=document.getElementById("displayName").value.trim();
+const email=document.getElementById("signupEmail").value.trim();
+const password=document.getElementById("signupPassword").value;
+if(!name)throw new Error("اكتب اسمك أولاً");
+if(password.length<8)throw new Error("كلمة المرور يجب أن تكون 8 أحرف على الأقل");
+const {data,error}=await client.auth.signUp({
+email,password,
+options:{data:{display_name:name}}
 });
-
-// إذا كان المستخدم مسجل الدخول مسبقاً، نظهر رسالة ترحيب.
-client.auth.getSession().then(({ data, error }) => {
-  if (!error && data.session) {
-    showMessage("أنت مسجل الدخول بالفعل في ارام شات ❤️");
-  }
+if(error)throw error;
+showMessage(data.session?
+"تم إنشاء الحساب وتسجيل الدخول بنجاح ❤️":
+"تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط رابط التأكيد ❤️");
+}catch(error){
+showMessage("تعذر إنشاء الحساب: "+error.message);
+}finally{
+button.disabled=false;
+}
 });
+}
+
+startApp();
 </script>
 </body>
 </html>
