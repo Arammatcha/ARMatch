@@ -1,337 +1,292 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARAM CHAT | عالم الأحلام</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#302044,#080710 65%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
-button,input{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-header{padding:18px 20px;border-bottom:1px solid #806333;display:flex;justify-content:space-between;align-items:center;background:#100d19}
-.logo{color:#e9c77e;font-size:23px;font-weight:bold}
-.sub{font-size:11px;color:#b9a9ca;margin-top:5px}
-.container{max-width:950px;margin:auto;padding:20px}
-.panel{background:#14101e;border:1px solid #765c36;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 8px 30px #0005}
-h2,h3{color:#e9c77e}
-input{width:100%;padding:13px;margin:8px 0 14px;background:#090811;border:1px solid #51415e;border-radius:10px;color:white}
-label{color:#d8c18d;font-size:14px}
-button{border:0;border-radius:10px;padding:12px 17px;background:linear-gradient(110deg,#a87832,#f0d58c);color:#170f08;font-weight:bold}
-.secondary{background:#292033;color:#e9d5a9;border:1px solid #806333}
-.tabs{display:flex;gap:10px;margin-bottom:20px}
-.tabs button{flex:1}
-.message{padding:12px;margin-top:12px;background:#292033;border-radius:10px;color:#f3d99d;line-height:1.6;overflow-wrap:anywhere}
-.user{padding:13px;border-bottom:1px solid #382d45;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.user:last-child{border:0}
-.avatar{width:42px;height:42px;border-radius:50%;background:#332342;color:#f1d18d;display:grid;place-items:center;font-size:20px}
-.userinfo{display:flex;align-items:center;gap:12px}
-.small{font-size:12px;color:#b9a9ca}
-.search{margin-top:12px}
-footer{text-align:center;color:#897c96;font-size:12px;padding:25px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a0d">
+  <title>ارام شات | ARAM CHAT</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{
+      --bg:#090a0d;--panel:#111318;--panel2:#171a20;--line:rgba(226,190,116,.18);
+      --gold:#d8b36a;--gold2:#f2d99d;--text:#f5f2eb;--muted:#9b9da5;
+      --green:#61c99a;--danger:#ff8e8e;--radius:22px;
+    }
+    *{box-sizing:border-box}
+    html{min-height:100%;background:var(--bg)}
+    body{margin:0;min-height:100vh;color:var(--text);font-family:Tahoma,Arial,sans-serif;
+      background:radial-gradient(ellipse at 50% -15%,rgba(191,145,65,.13),transparent 45%),var(--bg)}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+    .auth-card{width:min(100%,440px);padding:30px 25px;border:1px solid var(--line);border-radius:28px;
+      background:linear-gradient(155deg,rgba(24,26,31,.98),rgba(13,14,18,.98));
+      box-shadow:0 24px 80px #0009,0 0 55px rgba(216,179,106,.06)}
+    .brand{text-align:center;margin-bottom:26px}
+    .brand-mark{width:66px;height:66px;margin:0 auto 13px;border-radius:22px;display:grid;place-items:center;
+      color:#17120a;font-size:32px;background:linear-gradient(145deg,#f3dda7,#bd9148);
+      box-shadow:0 10px 35px rgba(216,179,106,.2)}
+    .brand h1{margin:0;font-size:26px;letter-spacing:2px;color:var(--gold2)}
+    .brand p{margin:9px 0 0;color:var(--muted);font-size:13px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;margin-bottom:21px;
+      border-radius:14px;background:#090a0d}
+    .tabs button{border:0;border-radius:10px;padding:12px;background:transparent;color:var(--muted)}
+    .tabs button.active{background:linear-gradient(135deg,#e6c783,#bd9148);color:#17120a;font-weight:700}
+    .field{margin:15px 0}
+    .field label{display:block;margin:0 3px 8px;color:#d9c28e;font-size:13px}
+    .field input{width:100%;padding:14px 15px;border:1px solid #30333b;border-radius:13px;
+      outline:none;color:var(--text);background:#0b0d11;transition:.2s}
+    .field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,179,106,.1)}
+    .primary{width:100%;border:0;border-radius:14px;padding:15px;margin-top:8px;
+      color:#17120a;font-weight:800;background:linear-gradient(110deg,#bd9148,#f2d99d);
+      box-shadow:0 8px 24px rgba(189,145,72,.15)}
+    .primary:disabled{opacity:.55;cursor:wait}
+    .notice{display:none;margin-top:15px;padding:12px 14px;border:1px solid var(--line);
+      border-radius:12px;background:#17191e;color:#e8d8b6;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+    .notice.error{border-color:#7a3838;color:#ffc0c0}
+    .auth-foot{text-align:center;margin-top:22px;color:#777b84;font-size:11px}
+    .app{min-height:100vh;padding-bottom:84px}
+    .topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+      padding:15px max(18px,env(safe-area-inset-right)) 15px max(18px,env(safe-area-inset-left));
+      background:rgba(9,10,13,.88);backdrop-filter:blur(18px);border-bottom:1px solid #ffffff0b}
+    .top-brand{display:flex;align-items:center;gap:10px}
+    .mini-mark{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;
+      color:#17120a;font-size:20px;background:linear-gradient(145deg,#f3dda7,#bd9148)}
+    .top-brand strong{display:block;font-size:15px;letter-spacing:1px;color:var(--gold2)}
+    .top-brand small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+    .top-actions{display:flex;gap:8px}
+    .icon-btn{width:39px;height:39px;border:1px solid #ffffff14;border-radius:13px;background:#15171c;color:#e7d5ae}
+    .content{width:min(100%,760px);margin:0 auto;padding:22px 16px}
+    .welcome{padding:22px;border:1px solid var(--line);border-radius:var(--radius);
+      background:linear-gradient(120deg,#1a1a1b,#111318 65%,#19150f);position:relative;overflow:hidden}
+    .welcome:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;left:-75px;top:-95px;
+      border:1px solid rgba(216,179,106,.13);box-shadow:0 0 0 22px rgba(216,179,106,.025),0 0 0 48px rgba(216,179,106,.02)}
+    .eyebrow{font-size:11px;color:var(--gold);letter-spacing:1px}
+    .welcome h2{position:relative;z-index:1;margin:9px 0 7px;font-size:22px}
+    .welcome p{position:relative;z-index:1;margin:0;color:var(--muted);font-size:13px;line-height:1.8}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 2px 13px}
+    .section-head h3{margin:0;font-size:15px}
+    .section-head span{font-size:11px;color:var(--muted)}
+    .quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .quick-card{min-height:112px;padding:16px;text-align:right;border:1px solid #ffffff12;border-radius:18px;
+      background:linear-gradient(145deg,#171a20,#101216);color:var(--text)}
+    .quick-card .symbol{display:grid;place-items:center;width:39px;height:39px;margin-bottom:12px;
+      border-radius:13px;background:#d8b36a17;color:var(--gold2);font-size:20px}
+    .quick-card strong{display:block;font-size:13px}
+    .quick-card small{display:block;margin-top:5px;color:var(--muted);font-size:10px}
+    .info-panel{margin-top:18px;padding:16px;border:1px solid #ffffff10;border-radius:17px;background:#111318}
+    .info-panel strong{font-size:13px}
+    .info-panel p{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.8}
+    .profile-row{display:flex;align-items:center;gap:12px;padding:17px;border:1px solid var(--line);
+      border-radius:18px;background:#121419}
+    .avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;
+      background:linear-gradient(145deg,#e8cd91,#9b7134);color:#17120a;font-size:19px;font-weight:800}
+    .profile-row strong{display:block;font-size:14px}
+    .profile-row small{display:block;margin-top:5px;color:var(--muted);font-size:11px;direction:ltr;text-align:right}
+    .bottom-nav{position:fixed;z-index:8;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);
+      padding:9px 7px calc(9px + env(safe-area-inset-bottom));border-top:1px solid #ffffff12;
+      background:rgba(14,16,20,.96);backdrop-filter:blur(18px)}
+    .nav-btn{display:grid;justify-items:center;gap:4px;border:0;background:transparent;color:#858994;font-size:10px;padding:4px 0}
+    .nav-btn b{font-size:19px;font-weight:400}
+    .nav-btn.active{color:var(--gold2)}
+    .page-title{margin:3px 0 8px;font-size:22px}
+    .page-sub{margin:0 0 20px;color:var(--muted);font-size:12px;line-height:1.8}
+    .empty-state{padding:28px 18px;text-align:center;border:1px dashed #51452e;border-radius:20px;background:#111318}
+    .empty-state .big{font-size:34px;margin-bottom:12px}
+    .empty-state strong{display:block;font-size:14px}
+    .empty-state p{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.8}
+    .logout{border:1px solid #7a3838;background:#241719;color:#ffb2b2;border-radius:12px;padding:10px 14px;font-size:12px}
+    @media(min-width:620px){.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.content{padding-top:28px}}
+  </style>
 </head>
 <body>
+  <section id="authView" class="auth-wrap">
+    <main class="auth-card">
+      <div class="brand">
+        <div class="brand-mark">♛</div>
+        <h1>ARAM CHAT</h1>
+        <p>مساحتك للتواصل واللحظات الجميلة</p>
+      </div>
+      <div class="tabs">
+        <button id="loginTab" class="active" type="button">تسجيل الدخول</button>
+        <button id="signupTab" type="button">إنشاء حساب</button>
+      </div>
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">البريد الإلكتروني</label><input id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com" required></div>
+        <div class="field"><label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required></div>
+        <button class="primary" type="submit">دخول إلى ارام شات</button>
+      </form>
+      <form id="signupForm" class="hidden">
+        <div class="field"><label for="displayName">الاسم الظاهر</label><input id="displayName" type="text" maxlength="40" autocomplete="nickname" placeholder="كيف سيظهر اسمك؟" required></div>
+        <div class="field"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email" placeholder="name@example.com" required></div>
+        <div class="field"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" placeholder="8 أحرف على الأقل" required></div>
+        <button class="primary" type="submit">إنشاء حساب</button>
+      </form>
+      <div id="authNotice" class="notice" role="status" aria-live="polite"></div>
+      <div class="auth-foot">ARAM CHAT © 2026 · تواصل بأناقة</div>
+    </main>
+  </section>
 
-<header>
- <div>
-  <div class="logo">♛ ARAM CHAT</div>
-  <div class="sub">حيث تلتقي الأرواح في عالم الأحلام</div>
- </div>
- <button id="logout" class="secondary hidden">تسجيل الخروج</button>
-</header>
+  <section id="appView" class="app hidden">
+    <header class="topbar">
+      <div class="top-brand"><div class="mini-mark">♛</div><div><strong>ARAM CHAT</strong><small>عالمك، أصدقاؤك، لحظاتك</small></div></div>
+      <div class="top-actions"><button class="icon-btn" id="refreshBtn" type="button" aria-label="تحديث">↻</button><button class="logout" id="logoutBtn" type="button">خروج</button></div>
+    </header>
+    <main class="content">
+      <section id="homePage">
+        <div class="welcome"><div class="eyebrow">أهلاً بك في عالمك</div><h2 id="welcomeName">مرحباً بك</h2><p>مساحة تجمع الأصدقاء والمحادثات والألعاب في تجربة واحدة.</p></div>
+        <div class="section-head"><h3>مساحتك في ارام شات</h3><span>اختر ما تريد</span></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-page="chats"><span class="symbol">✉</span><strong>المحادثات</strong><small>رسائلك ومحادثاتك</small></button>
+          <button class="quick-card" data-page="rooms"><span class="symbol">◉</span><strong>الغرف الصوتية</strong><small>تواصل مع الأصدقاء</small></button>
+          <button class="quick-card" data-page="games"><span class="symbol">♟</span><strong>الألعاب</strong><small>العب واربح الجوائز</small></button>
+          <button class="quick-card" data-page="gifts"><span class="symbol">♧</span><strong>هدايا الحظ</strong><small>مفاجآت وشارات نادرة</small></button>
+        </div>
+        <div class="section-head"><h3>حسابك</h3><span>بيانات تسجيل الدخول</span></div>
+        <div class="profile-row"><div class="avatar" id="avatarLetter">A</div><div><strong id="profileName">مستخدم ارام شات</strong><small id="profileEmail"></small></div></div>
+        <div class="info-panel"><strong>ملاحظة حول المرحلة الحالية</strong><p>تم تجهيز واجهة الدخول والهيكل البصري الأولي. سنربط المحادثات والغرف والألعاب بقاعدة البيانات بعد مطابقة أسماء الأعمدة وسياسات الأمان الموجودة في مشروعك، حتى لا نكتب استعلامات خاطئة.</p></div>
+      </section>
+      <section id="innerPage" class="hidden">
+        <h2 class="page-title" id="innerTitle"></h2><p class="page-sub" id="innerDescription"></p>
+        <div class="empty-state"><div class="big" id="innerIcon">✦</div><strong id="innerStatus">هذه الميزة ضمن مراحل التفعيل</strong><p id="innerDetails">سنربط هذه الصفحة ببيانات Supabase الحقيقية بعد فحص بنية الجداول الحالية.</p></div>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button class="nav-btn active" data-page="home"><b>⌂</b><span>الرئيسية</span></button>
+      <button class="nav-btn" data-page="chats"><b>✉</b><span>الدردشة</span></button>
+      <button class="nav-btn" data-page="rooms"><b>◉</b><span>الغرف</span></button>
+      <button class="nav-btn" data-page="games"><b>♟</b><span>الألعاب</span></button>
+      <button class="nav-btn" data-page="gifts"><b>♧</b><span>الهدايا</span></button>
+    </nav>
+  </section>
 
-<main class="container">
+  <script>
+    "use strict";
+    const SUPABASE_URL = "https://ibtznlawwcvfjfmwvixp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_xPT6s54eQS-qWup0k4agUA_K_TbgFGv";
+    const authView = document.getElementById("authView");
+    const appView = document.getElementById("appView");
+    const authNotice = document.getElementById("authNotice");
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+    let db = null;
 
-<section id="auth" class="panel">
- <h2 style="text-align:center">مرحباً بك في عالم الأحلام ✨</h2>
- <div class="tabs">
-  <button id="loginTab">تسجيل الدخول</button>
-  <button id="signupTab" class="secondary">إنشاء حساب</button>
- </div>
+    function showNotice(message, isError=false) {
+      authNotice.textContent = message;
+      authNotice.classList.toggle("error", isError);
+      authNotice.style.display = "block";
+    }
+    function switchTab(mode) {
+      authNotice.style.display = "none";
+      const login = mode === "login";
+      loginForm.classList.toggle("hidden", !login);
+      signupForm.classList.toggle("hidden", login);
+      document.getElementById("loginTab").classList.toggle("active", login);
+      document.getElementById("signupTab").classList.toggle("active", !login);
+    }
+    function setBusy(form, busy) {
+      const button = form.querySelector("button[type='submit']");
+      button.disabled = busy;
+      button.textContent = busy ? "يرجى الانتظار..." : (form === loginForm ? "دخول إلى ارام شات" : "إنشاء حساب");
+    }
+    function showApp(user) {
+      const meta = user.user_metadata || {};
+      const name = meta.display_name || meta.full_name || (user.email ? user.email.split("@")[0] : "صديقنا");
+      document.getElementById("welcomeName").textContent = "أهلاً، " + name;
+      document.getElementById("profileName").textContent = name;
+      document.getElementById("profileEmail").textContent = user.email || "";
+      document.getElementById("avatarLetter").textContent = [...name][0] || "A";
+      authView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      navigate("home");
+    }
+    function showAuth() {
+      appView.classList.add("hidden");
+      authView.classList.remove("hidden");
+    }
+    const pages = {
+      home: {title:"الرئيسية"},
+      chats: {title:"المحادثات",desc:"ستظهر هنا محادثاتك الخاصة ورسائلك بعد ربط جدول conversations و messages والتحقق من سياسات الوصول.",icon:"✉"},
+      rooms: {title:"الغرف الصوتية",desc:"سنجهز الغرف العامة والانضمام والتحدث وإظهار الموجودين بعد فحص بنية الجداول وخدمة الصوت المناسبة.",icon:"◉"},
+      games: {title:"الألعاب",desc:"ستضاف الألعاب الجماعية ونظام النقاط ولوحة المتصدرين بعد تجهيز منطق اللعب والتحقق من النتائج.",icon:"♟"},
+      gifts: {title:"هدايا الحظ",desc:"ستضاف صناديق الحظ والجوائز العشوائية والشارات النادرة وإعلان الفوز بالصاعقة في الغرف العامة.",icon:"⚡"}
+    };
+    function navigate(page) {
+      const isHome = page === "home";
+      document.getElementById("homePage").classList.toggle("hidden", !isHome);
+      document.getElementById("innerPage").classList.toggle("hidden", isHome);
+      document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("active", el.dataset.page === page));
+      if (!isHome && pages[page]) {
+        document.getElementById("innerTitle").textContent = pages[page].title;
+        document.getElementById("innerDescription").textContent = pages[page].desc;
+        document.getElementById("innerIcon").textContent = pages[page].icon;
+        document.getElementById("innerStatus").textContent = "هذه الميزة قيد البناء والربط";
+        document.getElementById("innerDetails").textContent = "لن نعرض بيانات تجريبية على أنها حقيقية. سنفعل هذه الصفحة بعد التأكد من الجداول والأعمدة والصلاحيات الموجودة في قاعدة بياناتك.";
+      }
+    }
+    document.getElementById("loginTab").addEventListener("click", () => switchTab("login"));
+    document.getElementById("signupTab").addEventListener("click", () => switchTab("signup"));
+    document.querySelectorAll("[data-page]").forEach(el => el.addEventListener("click", () => navigate(el.dataset.page)));
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      const {error} = await db.auth.signOut();
+      if (error) { alert("تعذر تسجيل الخروج: " + error.message); return; }
+      showAuth();
+    });
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      const {data, error} = await db.auth.getUser();
+      if (error) { alert("تعذر تحديث الجلسة: " + error.message); return; }
+      if (data.user) showApp(data.user);
+    });
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      setBusy(loginForm, true);
+      try {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const {data, error} = await db.auth.signInWithPassword({email, password});
+        if (error) throw error;
+        showApp(data.user);
+      } catch (error) {
+        showNotice("تعذر تسجيل الدخول: " + error.message, true);
+      } finally { setBusy(loginForm, false); }
+    });
+    signupForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      setBusy(signupForm, true);
+      try {
+        const name = document.getElementById("displayName").value.trim();
+        const email = document.getElementById("signupEmail").value.trim();
+        const password = document.getElementById("signupPassword").value;
+        if (!name) throw new Error("يرجى كتابة الاسم الظاهر.");
+        if (password.length < 8) throw new Error("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+        const {data, error} = await db.auth.signUp({
+          email, password, options: {data: {display_name: name}}
+        });
+        if (error) throw error;
+        if (data.session && data.user) showApp(data.user);
+        else showNotice("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد التسجيل، ثم سجّل الدخول.");
+      } catch (error) {
+        showNotice("تعذر إنشاء الحساب: " + error.message, true);
+      } finally { setBusy(signupForm, false); }
+    });
 
- <form id="loginForm">
-  <label>البريد الإلكتروني</label>
-  <input id="loginEmail" type="email" required>
-  <label>كلمة المرور</label>
-  <input id="loginPassword" type="password" required>
-  <button style="width:100%">دخول إلى عالم الأحلام</button>
- </form>
-
- <form id="signupForm" class="hidden">
-  <label>الاسم الذي سيظهر للجميع</label>
-  <input id="displayName" maxlength="40" required>
-  <label>البريد الإلكتروني</label>
-  <input id="signupEmail" type="email" required>
-  <label>كلمة المرور (8 أحرف على الأقل)</label>
-  <input id="signupPassword" type="password" minlength="8" required>
-  <button style="width:100%">إنشاء حساب جديد</button>
- </form>
- <div id="authMessage" class="message hidden"></div>
-</section>
-
-<section id="home" class="hidden">
- <div class="panel">
-  <h2>أهلاً بك في ARAM CHAT 👑</h2>
-  <p id="welcome">مرحباً بك في عالم الأحلام</p>
-  <div class="small">هنا تبدأ حكايتك وتلتقي بأصدقاء جدد.</div>
- </div>
-
- <div class="panel">
-  <h3>ملفي الشخصي</h3>
-  <label>اسم العرض</label>
-  <input id="myName" maxlength="40">
-  <button id="saveProfile">حفظ الاسم</button>
-  <div id="profileMessage" class="message hidden"></div>
- </div>
-
- <div class="panel">
-  <h3>اكتشف المستخدمين 🌟</h3>
-  <input id="userSearch" class="search" placeholder="ابحث عن مستخدم...">
-  <button id="refreshUsers" class="secondary">تحديث القائمة</button>
-  <div id="usersList" style="margin-top:15px">جارٍ تحميل المستخدمين...</div>
- </div>
-
- <div class="panel">
-  <h3>المحادثات 💬</h3>
-  <p class="small">سيتم ربط المحادثات وإرسال الرسائل في المرحلة التالية بعد مطابقة أعمدة قاعدة البيانات.</p>
- </div>
-
- <div class="panel">
-  <h3>القصص ✨</h3>
-  <p class="small">سيتم تفعيل نشر القصص وعرضها واختفاؤها بعد 24 ساعة في المرحلة التالية.</p>
- </div>
-</section>
-
-</main>
-<footer>ARAM CHAT © 2026 — عالم يجمع الأرواح</footer>
-
-<script>
-"use strict";
-
-const SUPABASE_URL="https://ibtznlawwcvfjfmwvixp.supabase.co";
-const SUPABASE_KEY="sb_publishable_xPT6s54eQS-qWup0k4agUA_K_TbgFGv";
-
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-const $=id=>document.getElementById(id);
-let currentUser=null;
-let currentName="";
-
-function message(id,text){
- $(id).textContent=text;
- $(id).classList.remove("hidden");
-}
-function clearMessage(id){
- $(id).classList.add("hidden");
-}
-function showAuth(){
- $("auth").classList.remove("hidden");
- $("home").classList.add("hidden");
- $("logout").classList.add("hidden");
-}
-function showHome(user){
- currentUser=user;
- $("auth").classList.add("hidden");
- $("home").classList.remove("hidden");
- $("logout").classList.remove("hidden");
-}
-function switchTab(mode){
- const login=mode==="login";
- $("loginForm").classList.toggle("hidden",!login);
- $("signupForm").classList.toggle("hidden",login);
- $("loginTab").classList.toggle("secondary",!login);
- $("signupTab").classList.toggle("secondary",login);
- clearMessage("authMessage");
-}
-
-$("loginTab").onclick=()=>switchTab("login");
-$("signupTab").onclick=()=>switchTab("signup");
-
-async function loadProfile(){
- const {data,error}=await client
-  .from("profiles")
-  .select("id,username")
-  .eq("id",currentUser.id)
-  .maybeSingle();
-
- if(error){
-  currentName=currentUser.user_metadata?.display_name||"عضو ارام شات";
-  message("profileMessage","تعذر قراءة الملف الشخصي: "+error.message);
- }else{
-  currentName=data?.username||currentUser.user_metadata?.display_name||"عضو ارام شات";
- }
- $("welcome").textContent="أهلاً بك يا "+currentName+" ❤️";
- $("myName").value=currentName;
- await loadUsers();
-}
-
-async function enterApp(user){
- showHome(user);
- await loadProfile();
-}
-
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const btn=$("loginForm").querySelector("button");
- btn.disabled=true;
- try{
-  const {data,error}=await client.auth.signInWithPassword({
-   email:$("loginEmail").value.trim(),
-   password:$("loginPassword").value
-  });
-  if(error)throw error;
-  await enterApp(data.user);
- }catch(err){
-  message("authMessage","تعذر تسجيل الدخول: "+err.message);
- }finally{
-  btn.disabled=false;
- }
-});
-
-$("signupForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const btn=$("signupForm").querySelector("button");
- btn.disabled=true;
- try{
-  const name=$("displayName").value.trim();
-  const email=$("signupEmail").value.trim();
-  const password=$("signupPassword").value;
-  if(!name)throw new Error("اكتب اسمك");
-  if(password.length<8)throw new Error("كلمة المرور يجب أن تكون 8 أحرف على الأقل");
-
-  const {data,error}=await client.auth.signUp({
-   email,password,
-   options:{data:{display_name:name}}
-  });
-  if(error)throw error;
-
-  if(data.session && data.user){
-   await enterApp(data.user);
-  }else{
-   message("authMessage","تم إنشاء الحساب. تحقق من بريدك إذا طُلب منك ذلك.");
-  }
- }catch(err){
-  message("authMessage","تعذر إنشاء الحساب: "+err.message);
- }finally{
-  btn.disabled=false;
- }
-});
-
-async function loadUsers(){
- $("usersList").textContent="جارٍ تحميل المستخدمين...";
- const {data,error}=await client
-  .from("profiles")
-  .select("id,username")
-  .order("username")
-  .limit(100);
-
- if(error){
-  $("usersList").textContent="تعذر تحميل المستخدمين: "+error.message;
-  return;
- }
- renderUsers(data||[]);
-}
-
-function renderUsers(users){
- const search=$("userSearch").value.trim().toLowerCase();
- const filtered=users.filter(u=>
-  u.id!==currentUser.id &&
-  (u.username||"").toLowerCase().includes(search)
- );
- $("usersList").replaceChildren();
-
- if(!filtered.length){
-  $("usersList").textContent="لا يوجد مستخدمون مطابقون حالياً.";
-  return;
- }
-
- filtered.forEach(u=>{
-  const item=document.createElement("div");
-  item.className="user";
-  const info=document.createElement("div");
-  info.className="userinfo";
-  const avatar=document.createElement("div");
-  avatar.className="avatar";
-  avatar.textContent=(u.username||"؟").slice(0,1);
-  const name=document.createElement("div");
-  name.textContent=u.username||"عضو";
-  info.append(avatar,name);
-  const tag=document.createElement("span");
-  tag.className="small";
-  tag.textContent="عضو في ارام شات";
-  item.append(info,tag);
-  $("usersList").append(item);
- });
-}
-
-$("userSearch").addEventListener("input",loadUsers);
-$("refreshUsers").onclick=loadUsers;
-
-$("saveProfile").onclick=async()=>{
- const name=$("myName").value.trim();
- if(!name){
-  message("profileMessage","اكتب الاسم أولاً");
-  return;
- }
- const btn=$("saveProfile");
- btn.disabled=true;
- try{
-  const {error}=await client.from("profiles").upsert({
-   id:currentUser.id,
-   username:name
-  },{onConflict:"id"});
-  if(error)throw error;
-  currentName=name;
-  $("welcome").textContent="أهلاً بك يا "+name+" ❤️";
-  message("profileMessage","تم حفظ اسمك بنجاح ❤️");
-  await loadUsers();
- }catch(err){
-  message("profileMessage","تعذر حفظ الاسم: "+err.message);
- }finally{
-  btn.disabled=false;
- }
-};
-
-$("logout").onclick=async()=>{
- const {error}=await client.auth.signOut();
- if(error){
-  alert("تعذر تسجيل الخروج: "+error.message);
-  return;
- }
- currentUser=null;
- showAuth();
- switchTab("login");
-};
-
-async function start(){
- if(!window.supabase){
-  message("authMessage","تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت.");
-  return;
- }
- const {data,error}=await client.auth.getSession();
- if(error){
-  message("authMessage","خطأ في الاتصال: "+error.message);
-  return;
- }
- if(data.session){
-  await enterApp(data.session.user);
- }else{
-  showAuth();
- }
-}
-
-client.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){
-  currentUser=null;
-  showAuth();
- }
-});
-
-start();
-</script>
+    async function init() {
+      if (!window.supabase) {
+        showNotice("تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد تحميل الصفحة.", true);
+        return;
+      }
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      const {data, error} = await db.auth.getSession();
+      if (error) showNotice("تعذر التحقق من الجلسة: " + error.message, true);
+      else if (data.session && data.session.user) showApp(data.session.user);
+      db.auth.onAuthStateChange((_event, session) => {
+        if (session && session.user) showApp(session.user);
+      });
+    }
+    init();
+  </script>
 </body>
 </html>
