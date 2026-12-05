@@ -322,6 +322,43 @@
     @keyframes giftEventFloat{0%,100%{transform:translateY(0) rotateY(-6deg)}50%{transform:translateY(-3px) rotateY(7deg)}}
     @media(prefers-reduced-motion:reduce){.gift-object-shell,.gift-object-halo,.gift-svg{animation:none!important;transition:none!important}}
 
+  
+    /* ARAM GIFT STAGE V2 — richer presentation, mobile-safe and accessible */
+    .dream-gift-shop{position:relative;margin-top:18px;padding:17px 13px 19px;border:1px solid #d8b36a35;border-radius:24px;
+      background:radial-gradient(ellipse at 50% 0%,#a98aff12,transparent 52%),linear-gradient(155deg,#171722,#0e1118 78%,#17130f);
+      box-shadow:inset 0 1px #ffffff12,0 18px 38px #0005}
+    .dream-gift-shop .dream-section-head{padding:0 3px 13px;border-bottom:1px solid #ffffff12}
+    .dream-gift-shop .dream-section-head h3{font-size:18px;letter-spacing:.2px;text-shadow:0 0 18px #e6c77a22}
+    .dream-gift-grid{align-items:stretch;gap:13px}
+    .dream-gift-card{min-height:244px;padding:15px 11px 14px;justify-content:flex-start;
+      background:radial-gradient(ellipse at 50% 15%,#d8b36a1c,transparent 48%),linear-gradient(155deg,#242033 0%,#151923 58%,#11131a 100%);
+      border-color:#e4c47e44;box-shadow:inset 0 1px #ffffff18,0 13px 27px #0006}
+    .dream-gift-card:focus-within{outline:2px solid #f0d28b;outline-offset:3px}
+    .dream-gift-card .gift-art{flex:0 0 112px;margin-bottom:3px}
+    .dream-gift-card .gift-price{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid #d8b36a33;
+      border-radius:30px;background:#d8b36a12;color:#f5d994;font-size:11px;font-weight:800}
+    .dream-gift-card label{align-self:stretch;text-align:right;color:#c8bdab;font-size:10px;margin-top:3px}
+    .dream-gift-card select{width:100%;min-height:39px;padding:8px 10px;border:1px solid #ffffff20;border-radius:11px;
+      background:#0c1018;color:#f4ead7;font:inherit;font-size:11px;outline:none}
+    .dream-gift-card select:focus-visible,.dream-gift-card button:focus-visible{outline:2px solid #f0d28b;outline-offset:3px}
+    .dream-gift-card .feature-btn{width:100%;min-height:40px;margin:2px 0 0;border-radius:12px;
+      background:linear-gradient(110deg,#b98b43,#f0d99b 55%,#c39a54);border:0;color:#1b160d;font-weight:900;
+      box-shadow:0 7px 18px #d8b36a20}
+    .dream-gift-card .feature-btn:disabled{filter:grayscale(.55);opacity:.48;box-shadow:none}
+    .dream-gift-card>small{font-size:9px;color:#aaa6b5;line-height:1.5}
+    .gift-object-shell:after{content:"";position:absolute;inset:8%;border-radius:50%;pointer-events:none;
+      background:conic-gradient(from 20deg,transparent,#fff6d633,transparent 28%,#bba0ff22,transparent 60%);
+      mask:radial-gradient(circle,transparent 53%,#000 57%,transparent 72%);opacity:.55;animation:giftOrbit 12s linear infinite}
+    .gift-object-lion .gift-object-halo{background:radial-gradient(circle,#ffd36b55 0%,#b65b3433 40%,transparent 73%)}
+    .gift-object-galaxy .gift-object-halo{background:radial-gradient(circle,#c4a0ff66 0%,#6b65ff38 40%,#38d8ed20 62%,transparent 76%)}
+    .gift-object-lion .gift-svg{filter:drop-shadow(0 0 13px #e9b958cc) drop-shadow(0 18px 10px #000e)}
+    .gift-object-galaxy .gift-svg{filter:drop-shadow(0 0 17px #b38affee) drop-shadow(0 0 30px #665bff77)}
+    .dream-gift-card:active{transform:translateY(-1px) scale(.985)}
+    @keyframes giftOrbit{to{transform:rotate(360deg)}}
+    @media(min-width:520px){.dream-gift-grid,.room-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:360px){.dream-gift-card{padding:12px 8px}.gift-art{width:96px;height:94px}.gift-svg{width:94px;height:94px}}
+    @media(prefers-reduced-motion:reduce){.gift-object-shell:after{animation:none!important}}
+
   </style>
 </head>
 <body>
