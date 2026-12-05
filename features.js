@@ -144,27 +144,65 @@
   let activeRoomChannel = null;
 
   async function renderRoomMembers(id) {
-    const target = $("roomMemberList");
-    if (!target) return;
     const { data: members, error } = await db().from("room_members")
       .select("user_id,role,seat,is_muted,joined_at").eq("room_id", id).order("joined_at");
-    if (error) { target.textContent = "تعذر تحديث الأعضاء: " + error.message; return; }
+    const seatsTarget = $("roomSeatGrid"), namesTarget = $("roomMemberNames");
+    if (error) {
+      if (seatsTarget) seatsTarget.textContent = "تعذر تحديث المقاعد: " + error.message;
+      if (namesTarget) namesTarget.textContent = "تعذر تحديث الأعضاء.";
+      return;
+    }
     const ids = (members || []).map(m => m.user_id);
     let profiles = [];
     if (ids.length) {
       const result = await db().from("profiles").select("id,display_name,username,avatar_url").in("id", ids);
-      if (result.error) { target.textContent = "تعذر تحميل أسماء الأعضاء: " + result.error.message; return; }
+      if (result.error) { if (seatsTarget) seatsTarget.textContent = "تعذر تحميل صور الأعضاء."; return; }
       profiles = result.data || [];
     }
     const byId = new Map(profiles.map(p => [p.id, p]));
-    target.innerHTML = (members || []).map(m => {
+    const currentId = user().id;
+    if (seatsTarget) {
+      const occupied = new Map((members || []).filter(m => m.seat).map(m => [Number(m.seat),m]));
+      seatsTarget.innerHTML = Array.from({length:12},(_,i) => {
+        const seatNo = i + 1, member = occupied.get(seatNo), p = member ? (byId.get(member.user_id) || {}) : {};
+        const name = member ? (p.display_name || p.username || "ضيف") : "مقعد فارغ";
+        const avatar = p.avatar_url && /^https:\/\//i.test(p.avatar_url)
+          ? '<img src="' + escapeHtml(p.avatar_url) + '" alt="" loading="lazy">'
+          : '<span>' + (member ? '✦' : '＋') + '</span>';
+        const own = member && member.user_id === currentId;
+        const action = member
+          ? (own ? '<button type="button" class="seat-action" data-action="seat-release" data-room-id="' + escapeHtml(id) + '">إخلاء</button>'
+            : '<span class="seat-state">مشغول</span>')
+          : '<button type="button" class="seat-action" data-action="seat-claim" data-room-id="' + escapeHtml(id) + '" data-seat="' + seatNo + '">اجلس هنا</button>';
+        return '<div class="dream-seat ' + (member ? 'occupied' : 'empty') + (own ? ' mine' : '') + '">' +
+          '<div class="seat-number">مقعد ' + seatNo + '</div><div class="seat-avatar">' + avatar + '</div>' +
+          '<strong>' + escapeHtml(name) + '</strong><small>' + (member ? (member.is_muted ? '🎙 مكتوم' : '🎙 يتحدث') : 'بانتظارك') + '</small>' +
+          action + '</div>';
+      }).join("");
+    }
+    if (namesTarget) namesTarget.innerHTML = (members || []).map(m => {
       const p = byId.get(m.user_id) || {};
-      const name = p.display_name || p.username || ("عضو " + m.user_id.slice(0, 8));
-      const seat = m.seat ? (" · المقعد " + m.seat) : "";
-      const status = m.is_muted ? "مكتوم" : "الميكروفون مفتوح";
-      return '<div class="feature-card"><strong>' + escapeHtml(name) + '</strong><small>' +
-        escapeHtml(m.role + seat + " · " + status) + '</small></div>';
-    }).join("") || '<p class="feature-empty">لا يوجد أعضاء حالياً.</p>';
+      const name = p.display_name || p.username || ("عضو " + m.user_id.slice(0,8));
+      return '<div class="room-member-pill"><span class="member-dot"></span><strong>' + escapeHtml(name) +
+        '</strong><small>' + (m.seat ? 'المقعد ' + m.seat : 'مستمع') + '</small></div>';
+    }).join("") || '<p class="feature-empty">كن أول من ينضم إلى هذه الغرفة.</p>';
+    const count = $("roomMemberCount");
+    if (count) count.textContent = String((members || []).length);
+  }
+
+  async function setRoomSeat(roomId, seat) {
+    const {error} = await db().rpc("set_room_seat", {p_room_id:roomId,p_seat:seat});
+    if (error) {
+      const known = {
+        seat_already_taken: "سبقك عضو آخر إلى هذا المقعد، اختر مقعداً آخر.",
+        room_membership_required: "يجب أن تكون داخل الغرفة أولاً.",
+        invalid_seat: "رقم المقعد غير صالح."
+      };
+      const key = Object.keys(known).find(k => error.message.includes(k));
+      return message(key ? known[key] : "تعذر تحديث المقعد: " + error.message,true);
+    }
+    await renderRoomMembers(roomId);
+    message(seat ? "أصبحت جالساً على المقعد " + seat + " ✨" : "أخلَيت مقعدك.");
   }
 
   async function joinRoom(id) {
@@ -178,10 +216,14 @@
       .select("id,title,description").eq("id", id).maybeSingle();
     if (roomError || !data) return message("تعذر فتح الغرفة.", true);
     setPage(data.title, "أنت داخل الغرفة كمستمع. ستتحدث قائمة الأعضاء والموسيقى لحظياً؛ المايك الحي يحتاج مزود WebRTC آمن.", 
-      '<div class="feature-card"><p>' + escapeHtml(data.description || "") + '</p>' +
-      '<strong>الأعضاء داخل الغرفة</strong><div id="roomMemberList">جارٍ تحديث الأعضاء…</div>' +
-      button("مغادرة الغرفة", "room-leave", 'data-id="' + escapeHtml(id) + '"') +
-      '</div><form id="roomMusicForm" class="feature-form"><strong>إضافة موسيقى مرخصة</strong>' +
+      '<section class="dream-room-hero"><div class="dream-room-orbit"></div><span class="dream-room-kicker">ARAM DREAM LOUNGE</span><h2>عالمك… مقعدك… لحظتك</h2><p>' + escapeHtml(data.description || "اجتمعوا، تحدثوا، وشاركوا أجمل اللحظات") + '</p><div class="dream-room-live"><i></i> غرفة حية · <b id="roomMemberCount">0</b> أعضاء</div></section>' +
+      '<section class="dream-seats-panel"><div class="dream-section-head"><div><small>اختر مكانك</small><h3>✧ مقاعد النجوم ✧</h3></div><span>12 مقعداً</span></div><div id="roomSeatGrid" class="dream-seat-grid">جارٍ تجهيز المقاعد…</div>' +
+      '<div class="dream-members"><h4>الحاضرون الآن</h4><div id="roomMemberNames" class="room-member-strip"></div></div></section>' +
+      '<section class="dream-gift-stage"><div class="dream-section-head"><div><small>أرسل لحظة جميلة</small><h3>🎁 معرض الهدايا السحري</h3></div><span>تصل للجميع في الغرفة</span></div><div id="roomGiftArea" class="room-gift-grid">جارٍ تحضير الهدايا…</div></section>' +
+      '<section class="dream-events-panel"><h3>⚡ لحظات الغرفة</h3><div id="roomLiveEvents">جارٍ تحميل اللحظات…</div>' +
+      button("🎲 هدايا الحظ · 5 عملات", "lucky-play", 'data-room-id="' + escapeHtml(id) + '"') +
+      button("مغادرة العالم", "room-leave", 'data-id="' + escapeHtml(id) + '"') + '</section>' +
+      '<form id="roomMusicForm" class="feature-form"><strong>إضافة موسيقى مرخصة</strong>' +
       '<label>اسم المقطع</label><input name="title" maxlength="120" required />' +
       '<label>الفنان</label><input name="artist" maxlength="120" required />' +
       '<label>رابط ملف صوتي HTTPS</label><input name="media_url" type="url" pattern="https://.+" required placeholder="https://…" />' +
@@ -194,9 +236,65 @@
     activeRoomChannel = client.channel("room-live-" + id)
       .on("postgres_changes", {event:"*",schema:"public",table:"room_members",filter:"room_id=eq." + id}, () => renderRoomMembers(id))
       .on("postgres_changes", {event:"*",schema:"public",table:"room_music_queue",filter:"room_id=eq." + id}, () => renderRoomMusic(id))
+      .on("postgres_changes", {event:"INSERT",schema:"public",table:"room_events",filter:"room_id=eq." + id}, () => renderRoomEvents(id))
       .subscribe();
     await renderRoomMembers(id);
     await renderRoomMusic(id);
+    await renderRoomEvents(id);
+    await renderRoomGiftTray(id);
+  }
+
+  async function renderRoomEvents(id) {
+    const target = $("roomLiveEvents");
+    if (!target) return;
+    const {data,error} = await db().from("room_events")
+      .select("id,event_type,payload,created_at").eq("room_id",id)
+      .in("event_type",["lucky_win","gift_sent"]).order("created_at",{ascending:false}).limit(8);
+    if (error) { target.textContent = "تعذر تحميل لحظات الغرفة."; return; }
+    target.innerHTML = (data || []).map(event => {
+      const p = event.payload || {};
+      if (event.event_type === "gift_sent") {
+        return '<article class="dream-event gift-event"><div class="event-gift-icon">' + escapeHtml(p.emoji || "🎁") +
+          '</div><div><strong>' + escapeHtml(p.gift_title || "هدية جديدة") + '</strong><small>هدية وصلت إلى أحد الأصدقاء داخل الغرفة</small></div><span class="event-spark">✧</span></article>';
+      }
+      const winner = escapeHtml(p.winner_name || "أحد الأعضاء");
+      const title = escapeHtml(p.reward_title || "شارك في هدايا الحظ");
+      const won = Boolean(p.is_winner);
+      return '<article class="dream-event ' + (won ? 'win-event' : '') + '"><div class="event-gift-icon">' +
+        (won ? '⚡' : '🎲') + '</div><div><strong>' + winner + ' — ' + title + '</strong><small>' +
+        (won ? '+' + Number(p.reward_coins || 0) + ' عملة ذهبية' : 'جولة حظ جديدة') + '</small></div></article>';
+    }).join("") || '<p class="feature-empty">ستظهر الهدايا والفوز هنا مباشرة.</p>';
+  }
+
+  async function renderRoomGiftTray(roomId) {
+    const target = $("roomGiftArea");
+    if (!target) return;
+    const [giftResult, memberResult] = await Promise.all([
+      db().from("gifts_catalog").select("id,title,emoji,coin_price").eq("is_active",true).order("sort_order"),
+      db().from("room_members").select("user_id").eq("room_id",roomId)
+    ]);
+    if (giftResult.error || memberResult.error) {
+      target.textContent = "تعذر تحميل الهدايا أو أعضاء الغرفة.";
+      return;
+    }
+    const memberIds = [...new Set((memberResult.data || []).map(m => m.user_id).filter(id => id !== user().id))];
+    let profiles = [];
+    if (memberIds.length) {
+      const result = await db().from("profiles").select("id,display_name,username").in("id",memberIds);
+      if (result.error) { target.textContent = "تعذر تحميل قائمة المستلمين."; return; }
+      profiles = result.data || [];
+    }
+    const peopleOptions = '<option value="">إلى من؟</option>' + profiles.map(p =>
+      '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.display_name || p.username || "عضو") + '</option>'
+    ).join("");
+    target.innerHTML = (giftResult.data || []).map(g =>
+      '<article class="dream-gift-card"><div class="gift-art"><span class="gift-glow"></span><span class="gift-emoji">' +
+      escapeHtml(g.emoji || "🎁") + '</span><span class="gift-ribbon">✦</span></div><strong>' +
+      escapeHtml(g.title) + '</strong><span class="gift-price">' + Number(g.coin_price) + ' 🪙</span>' +
+      '<select id="room-gift-recipient-' + escapeHtml(g.id) + '" aria-label="مستلم الهدية">' + peopleOptions + '</select>' +
+      button("أرسل الهدية", "room-gift-send", 'data-id="' + escapeHtml(g.id) + '" data-room-id="' + escapeHtml(roomId) + '"') +
+      '</article>'
+    ).join("") || '<p class="feature-empty">ستضاف هدايا جديدة قريباً.</p>';
   }
 
   async function renderRoomMusic(id) {
@@ -254,21 +352,22 @@
     ).join("");
     const walletCard = card("محفظتك", '<strong style="font-size:1.35rem;color:#d8b45a">' +
       balance.toLocaleString() + ' 🪙</strong><p class="feature-empty">50 عملة ترحيبية تُمنح مرة واحدة لكل حساب جديد.</p>');
-    const gifts = (giftsResult.data || []).map(g => card(
-      g.emoji + " " + g.title,
-      '<strong>' + Number(g.coin_price) + ' عملة</strong>' +
-      '<label for="gift-recipient-' + escapeHtml(g.id) + '">إرسال إلى</label>' +
+    const gifts = (giftsResult.data || []).map(g =>
+      '<article class="dream-gift-card gift-shop-card"><div class="gift-art"><span class="gift-glow"></span>' +
+      '<span class="gift-emoji">' + escapeHtml(g.emoji || "🎁") + '</span><span class="gift-ribbon">✦</span></div>' +
+      '<strong>' + escapeHtml(g.title) + '</strong><span class="gift-price">' + Number(g.coin_price) + ' 🪙</span>' +
+      '<label for="gift-recipient-' + escapeHtml(g.id) + '">إهداء إلى</label>' +
       '<select id="gift-recipient-' + escapeHtml(g.id) + '" class="gift-recipient">' + options + '</select>' +
-      '<div class="feature-actions">' + button("إرسال الهدية", "gift-send", 'data-id="' + escapeHtml(g.id) + '"' +
-      (balance < Number(g.coin_price) || !people.length ? ' disabled' : '') + '') + '</div>' +
-      '<small>' + (balance >= Number(g.coin_price) ? 'رصيدك يكفي للإرسال.' : 'ينقصك ' +
-      (Number(g.coin_price) - balance).toLocaleString() + ' عملة.') + '</small>'
-    )).join("") || '<p class="feature-empty">لا توجد هدايا متاحة حالياً.</p>';
-    $("innerDetails").innerHTML = walletCard + '<h3>الهدايا المتاحة</h3>' + gifts;
+      button("إرسال الهدية ✨", "gift-send", 'data-id="' + escapeHtml(g.id) + '"' +
+      (balance < Number(g.coin_price) || !people.length ? ' disabled' : '')) +
+      '<small>' + (balance >= Number(g.coin_price) ? 'جاهزة لتصل إلى صديقك' : 'ينقصك ' +
+      (Number(g.coin_price)-balance).toLocaleString() + ' عملة') + '</small></article>'
+    ).join("") || '<p class="feature-empty">لا توجد هدايا متاحة حالياً.</p>';
+    $("innerDetails").innerHTML = walletCard + '<section class="dream-gift-shop"><div class="dream-section-head"><div><small>كل هدية تحمل حكاية</small><h3>اختر هديتك</h3></div><span>10 تصاميم</span></div><div class="dream-gift-grid">' + gifts + '</div></section>';
   }
 
-  async function sendGift(giftId, trigger) {
-    const recipientSelect = $("gift-recipient-" + giftId);
+  async function sendGift(giftId, trigger, roomId = null) {
+    const recipientSelect = $(roomId ? "room-gift-recipient-" + giftId : "gift-recipient-" + giftId);
     const recipientId = recipientSelect && recipientSelect.value;
     if (!recipientId) return message("اختر صديقاً قبل إرسال الهدية.", true);
     if (recipientId === user().id) return message("لا يمكنك إرسال هدية إلى نفسك.", true);
@@ -277,7 +376,7 @@
     const { data, error } = await db().rpc("send_gift", {
       p_recipient_id: recipientId,
       p_gift_id: giftId,
-      p_room_id: null,
+      p_room_id: roomId,
       p_request_id: crypto.randomUUID()
     });
     if (error) {
@@ -291,9 +390,13 @@
       const reason = Object.keys(known).find(k => error.message.includes(k));
       return message(reason ? known[reason] : "تعذر إرسال الهدية: " + error.message, true);
     }
-    message("تم إرسال الهدية بنجاح! رصيدك الجديد: " +
-      Number(data.sender_balance).toLocaleString() + " عملة.");
-    await giftsPage();
+    if (roomId) {
+      await Promise.all([renderRoomGiftTray(roomId),renderRoomEvents(roomId)]);
+      message("وصلت هديتك إلى الغرفة ✨ رصيدك الجديد: " + Number(data.sender_balance).toLocaleString() + " عملة.");
+    } else {
+      await giftsPage();
+      message("تم إرسال الهدية بنجاح! رصيدك الجديد: " + Number(data.sender_balance).toLocaleString() + " عملة.");
+    }
   }
 
   let activeConversationId = null;
@@ -385,13 +488,62 @@
     await refreshMessages();
   }
 
+  async function gamesPage() {
+    setPage("هدايا الحظ", "الجولة تكلف 5 عملات. النتائج تُسحب داخل قاعدة البيانات، وتُعلن الجوائز في الغرف العامة النشطة.", '<div class="feature-loading">جارٍ تحميل غرفك…</div>');
+    const {data: memberships,error: memberError} = await db().from("room_members")
+      .select("room_id").eq("user_id",user().id);
+    if (memberError) return message("تعذر تحميل عضوياتك: " + memberError.message,true);
+    const ids = [...new Set((memberships || []).map(x => x.room_id))];
+    if (!ids.length) {
+      $("innerDetails").innerHTML = '<p class="feature-empty">انضم إلى غرفة عامة أولاً حتى تتمكن من لعب هدايا الحظ.</p>';
+      return;
+    }
+    const {data: rooms,error} = await db().from("rooms")
+      .select("id,title,description").in("id",ids).eq("is_public",true).eq("is_active",true);
+    if (error) return message("تعذر تحميل الغرف: " + error.message,true);
+    $("innerDetails").innerHTML = (rooms || []).map(r => card(
+      r.title,
+      '<p>' + escapeHtml(r.description || "العب جولة حظ مع أصدقائك داخل الغرفة.") + '</p>' +
+      button("العب الآن · 5 عملات", "lucky-play", 'data-room-id="' + escapeHtml(r.id) + '"')
+    )).join("") || '<p class="feature-empty">لا توجد غرف نشطة متاحة لك.</p>';
+  }
+
+  async function playLuckyDraw(roomId, trigger) {
+    if (!roomId || !user()) return;
+    trigger.disabled = true;
+    trigger.textContent = "جارٍ سحب النتيجة…";
+    const {data,error} = await db().rpc("play_lucky_draw", {
+      p_room_id: roomId,
+      p_request_id: crypto.randomUUID()
+    });
+    if (error) {
+      trigger.disabled = false;
+      trigger.textContent = "العب الآن · 5 عملات";
+      const known = {
+        insufficient_funds: "رصيدك لا يكفي. تحتاج إلى 5 عملات على الأقل.",
+        room_membership_required: "يجب أن تكون عضواً في الغرفة.",
+        room_unavailable: "هذه الغرفة غير متاحة حالياً."
+      };
+      const reason = Object.keys(known).find(k => error.message.includes(k));
+      return message(reason ? known[reason] : "تعذر تنفيذ الجولة: " + error.message,true);
+    }
+    const won = Number(data.reward_coins || 0) > 0;
+    trigger.disabled = false;
+    trigger.textContent = "العب جولة أخرى · 5 عملات";
+    const resultText = won
+      ? "⚡ مبروك! " + data.reward_title + " — رصيدك الآن " + Number(data.balance).toLocaleString() + " عملة."
+      : "🎲 " + data.reward_title + " — رصيدك الآن " + Number(data.balance).toLocaleString() + " عملة.";
+    message(resultText,!won);
+    if (document.getElementById("roomLiveEvents")) await renderRoomEvents(roomId);
+  }
+
   async function render(page) {
     if (page !== "rooms" && activeRoomChannel) { await db().removeChannel(activeRoomChannel); activeRoomChannel = null; }
     if (page === "stories") return storiesPage();
     if (page === "rooms") return roomsPage();
     if (page === "gifts") return giftsPage();
     if (page === "chats") return chatsPage();
-    if (page === "games") return setPage("الألعاب", "سيتم بناء ألعاب الغرف بعد استقرار الصوت والغرف ونظام الرصيد.", '<p class="feature-empty">الألعاب غير مفعّلة بعد؛ لا نعرض لعبة وهمية أو نتائج غير حقيقية.</p>');
+    if (page === "games") return gamesPage();
   }
 
   document.addEventListener("click", (event) => {
@@ -400,6 +552,10 @@
     const { action, id } = el.dataset;
     if (action.startsWith("story-")) storyAction(action, id);
     if (action === "gift-send") sendGift(id, el);
+    if (action === "room-gift-send") sendGift(id, el, el.dataset.roomId);
+    if (action === "seat-claim") setRoomSeat(el.dataset.roomId, Number(el.dataset.seat));
+    if (action === "seat-release") setRoomSeat(el.dataset.roomId, null);
+    if (action === "lucky-play") playLuckyDraw(el.dataset.roomId, el);
     if (action === "room-join") joinRoom(id);
     if (action === "room-leave") leaveRoom(id);
     if (action === "chat-start") startConversation(el.dataset.userId);
