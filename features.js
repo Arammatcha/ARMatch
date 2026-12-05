@@ -141,6 +141,32 @@
     await roomsPage();
   }
 
+  let activeRoomChannel = null;
+
+  async function renderRoomMembers(id) {
+    const target = $("roomMemberList");
+    if (!target) return;
+    const { data: members, error } = await db().from("room_members")
+      .select("user_id,role,seat,is_muted,joined_at").eq("room_id", id).order("joined_at");
+    if (error) { target.textContent = "تعذر تحديث الأعضاء: " + error.message; return; }
+    const ids = (members || []).map(m => m.user_id);
+    let profiles = [];
+    if (ids.length) {
+      const result = await db().from("profiles").select("id,display_name,username,avatar_url").in("id", ids);
+      if (result.error) { target.textContent = "تعذر تحميل أسماء الأعضاء: " + result.error.message; return; }
+      profiles = result.data || [];
+    }
+    const byId = new Map(profiles.map(p => [p.id, p]));
+    target.innerHTML = (members || []).map(m => {
+      const p = byId.get(m.user_id) || {};
+      const name = p.display_name || p.username || ("عضو " + m.user_id.slice(0, 8));
+      const seat = m.seat ? (" · المقعد " + m.seat) : "";
+      const status = m.is_muted ? "مكتوم" : "الميكروفون مفتوح";
+      return '<div class="feature-card"><strong>' + escapeHtml(name) + '</strong><small>' +
+        escapeHtml(m.role + seat + " · " + status) + '</small></div>';
+    }).join("") || '<p class="feature-empty">لا يوجد أعضاء حالياً.</p>';
+  }
+
   async function joinRoom(id) {
     const client = db(), current = user();
     if (!client || !current) return;
@@ -151,11 +177,9 @@
     const { data, error: roomError } = await client.from("rooms")
       .select("id,title,description").eq("id", id).maybeSingle();
     if (roomError || !data) return message("تعذر فتح الغرفة.", true);
-    const { data: members } = await client.from("room_members")
-      .select("user_id,role,seat,is_muted").eq("room_id", id);
-    setPage(data.title, "أنت داخل الغرفة كمستمع. الصوت الحي يحتاج مزود WebRTC، لكن قائمة الموسيقى متاحة للمصادر التي تملك حق استخدامها.", 
-      '<div class="feature-card"><p>' + escapeHtml(data.description || "") + '</p><strong>الأعضاء: ' +
-      ((members || []).length) + '</strong><p>المقاعد الصوتية: 12</p>' +
+    setPage(data.title, "أنت داخل الغرفة كمستمع. ستتحدث قائمة الأعضاء والموسيقى لحظياً؛ المايك الحي يحتاج مزود WebRTC آمن.", 
+      '<div class="feature-card"><p>' + escapeHtml(data.description || "") + '</p>' +
+      '<strong>الأعضاء داخل الغرفة</strong><div id="roomMemberList">جارٍ تحديث الأعضاء…</div>' +
       button("مغادرة الغرفة", "room-leave", 'data-id="' + escapeHtml(id) + '"') +
       '</div><form id="roomMusicForm" class="feature-form"><strong>إضافة موسيقى مرخصة</strong>' +
       '<label>اسم المقطع</label><input name="title" maxlength="120" required />' +
@@ -164,8 +188,14 @@
       '<label>مصدر الحقوق</label><select name="source"><option value="user_owned">أملك الحقوق</option><option value="public_domain">ملكية عامة</option><option value="licensed">مرخص</option></select>' +
       '<button class="feature-btn primary" type="submit">إضافة إلى قائمة التشغيل</button></form>' +
       '<h3>قائمة تشغيل الغرفة</h3><div id="roomMusicList" class="feature-content">جارٍ التحميل…</div>' +
-      '<p class="feature-empty">التشغيل الحالي محلي عبر مشغل المتصفح؛ المزامنة الصوتية بين جميع الأعضاء تحتاج خدمة بث/صوت مخصصة.</p>');
+      '<p class="feature-empty">التشغيل عبر مشغل المتصفح محلي حالياً؛ لم تتم مزامنة الصوت بين الأعضاء بعد.</p>');
     $("roomMusicForm").addEventListener("submit", addRoomMusic.bind(null,id));
+    if (activeRoomChannel) await client.removeChannel(activeRoomChannel);
+    activeRoomChannel = client.channel("room-live-" + id)
+      .on("postgres_changes", {event:"*",schema:"public",table:"room_members",filter:"room_id=eq." + id}, () => renderRoomMembers(id))
+      .on("postgres_changes", {event:"*",schema:"public",table:"room_music_queue",filter:"room_id=eq." + id}, () => renderRoomMusic(id))
+      .subscribe();
+    await renderRoomMembers(id);
     await renderRoomMusic(id);
   }
 
