@@ -178,17 +178,93 @@
     )).join("") || '<p class="feature-empty">سيتم إضافة الهدايا إلى الكتالوج قريباً.</p>';
   }
 
+  let activeConversationId = null;
+  let activeChatChannel = null;
+
   async function chatsPage() {
-    setPage("المحادثات", "نظام الرسائل موجود في قاعدة البيانات، لكن إنشاء محادثة جديدة يحتاج إجراء خادم آمن وسياسات عضوية إضافية.", '<div class="feature-loading">جارٍ تحميل المحادثات…</div>');
-    const { data, error } = await db().from("conversation_members")
-      .select("conversation_id,joined_at").eq("user_id", user().id).order("joined_at", { ascending: false });
+    activeConversationId = null;
+    if (activeChatChannel) { await db().removeChannel(activeChatChannel); activeChatChannel = null; }
+    setPage("المحادثات", "محادثاتك الخاصة — اختر صديقاً لبدء محادثة.", '<div class="feature-loading">جارٍ تحميل المحادثات…</div>');
+    const client = db(), current = user();
+    const { data: memberships, error } = await client.from("conversation_members")
+      .select("conversation_id,joined_at").eq("user_id", current.id).order("joined_at", { ascending: false });
     if (error) return message("تعذر تحميل المحادثات: " + error.message, true);
-    const ids = (data || []).map(x => x.conversation_id);
-    if (!ids.length) return $("innerDetails").innerHTML = '<p class="feature-empty">لا توجد محادثات بعد. إنشاء المحادثات سيُفعّل بعد إضافة إجراء آمن للمشاركين.</p>';
-    const { data: conversations, error: convError } = await db().from("conversations")
-      .select("id,created_at").in("id", ids);
-    if (convError) return message("تعذر تحميل المحادثات: " + convError.message, true);
-    $("innerDetails").innerHTML = (conversations || []).map(c => card("محادثة", escapeHtml(c.id), new Date(c.created_at).toLocaleString())).join("");
+    const ids = (memberships || []).map(x => x.conversation_id);
+    let conversations = [];
+    if (ids.length) {
+      const result = await client.from("conversations").select("id,created_at").in("id", ids).order("created_at", {ascending:false});
+      if (result.error) return message("تعذر تحميل المحادثات: " + result.error.message, true);
+      conversations = result.data || [];
+    }
+    const { data: profiles, error: profileError } = await client.from("profiles")
+      .select("id,username,display_name,aram_id").neq("id", current.id).order("display_name").limit(40);
+    if (profileError) return message("تعذر تحميل قائمة الأصدقاء: " + profileError.message, true);
+    const convoHtml = conversations.map(x => card("محادثة خاصة", 
+      button("فتح المحادثة", "chat-open", 'data-id="' + escapeHtml(x.id) + '"'),
+      new Date(x.created_at).toLocaleString()
+    )).join("") || '<p class="feature-empty">لا توجد محادثات بعد. ابدأ محادثتك الأولى من قائمة الأصدقاء.</p>';
+    const peopleHtml = (profiles || []).map(p => card(
+      p.display_name || p.username || ("عضو #" + (p.aram_id || "")),
+      button("بدء محادثة", "chat-start", 'data-user-id="' + escapeHtml(p.id) + '"'),
+      p.aram_id ? ("ARAM ID: " + p.aram_id) : (p.username || "")
+    )).join("") || '<p class="feature-empty">لا يوجد أعضاء آخرون بعد.</p>';
+    $("innerDetails").innerHTML = '<h3>محادثاتي</h3>' + convoHtml + '<h3>ابدأ محادثة جديدة</h3>' + peopleHtml;
+  }
+
+  async function startConversation(peerId) {
+    const client = db(), current = user();
+    if (!peerId || peerId === current.id) return;
+    const id = crypto.randomUUID();
+    const created = await client.from("conversations").insert({id, created_by: current.id});
+    if (created.error) return message("تعذر إنشاء المحادثة: " + created.error.message, true);
+    const members = await client.from("conversation_members").insert([
+      {conversation_id:id,user_id:current.id},
+      {conversation_id:id,user_id:peerId}
+    ]);
+    if (members.error) return message("تم إنشاء المحادثة لكن تعذرت إضافة المشاركين: " + members.error.message, true);
+    await openConversation(id);
+  }
+
+  async function openConversation(id) {
+    const client = db(), current = user();
+    const allowed = await client.from("conversation_members").select("conversation_id")
+      .eq("conversation_id", id).eq("user_id", current.id).maybeSingle();
+    if (allowed.error || !allowed.data) return message("هذه المحادثة ليست ضمن عضويتك.", true);
+    activeConversationId = id;
+    if (activeChatChannel) await client.removeChannel(activeChatChannel);
+    setPage("المحادثة الخاصة", "رسائلك مشفّرة أثناء النقل عبر HTTPS وتخضع لسياسات عضوية المحادثة.", '<div class="feature-loading">جارٍ تحميل الرسائل…</div>');
+    await refreshMessages();
+    activeChatChannel = client.channel("chat-" + id)
+      .on("postgres_changes", {event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq." + id}, () => refreshMessages())
+      .subscribe();
+  }
+
+  async function refreshMessages() {
+    if (!activeConversationId) return;
+    const {data,error} = await db().from("messages").select("id,sender_id,content,created_at")
+      .eq("conversation_id",activeConversationId).order("created_at",{ascending:true}).limit(150);
+    if (error) return message("تعذر تحميل الرسائل: " + error.message, true);
+    const items = (data || []).map(m => card(
+      m.sender_id === user().id ? "أنت" : "الطرف الآخر",
+      '<p style="white-space:pre-wrap;overflow-wrap:anywhere">' + escapeHtml(m.content) + '</p>',
+      new Date(m.created_at).toLocaleString()
+    )).join("") || '<p class="feature-empty">ابدأ المحادثة بإرسال أول رسالة.</p>';
+    $("innerDetails").innerHTML =
+      button("العودة إلى المحادثات", "chat-back") +
+      '<form id="messageForm" class="feature-form"><label>رسالتك</label><textarea name="content" rows="3" maxlength="4000" required placeholder="اكتب رسالتك هنا…"></textarea><button class="feature-btn primary" type="submit">إرسال الرسالة</button></form>' + items;
+    $("messageForm").addEventListener("submit", sendMessage);
+  }
+
+  async function sendMessage(event) {
+    event.preventDefault();
+    const content = String(new FormData(event.currentTarget).get("content") || "").trim();
+    if (!content || !activeConversationId) return;
+    const {error} = await db().from("messages").insert({
+      conversation_id:activeConversationId, sender_id:user().id, content:content.slice(0,4000)
+    });
+    if (error) return message("تعذر إرسال الرسالة: " + error.message, true);
+    event.currentTarget.reset();
+    await refreshMessages();
   }
 
   async function render(page) {
@@ -205,7 +281,7 @@
     const { action, id } = el.dataset;
     if (action.startsWith("story-")) storyAction(action, id);
     if (action === "room-join") joinRoom(id);
-    if (action === "room-leave") leaveRoom(id);
+    if (action === "room-leave") leaveRoom(id);\n    if (action === "chat-start") startConversation(el.dataset.userId);\n    if (action === "chat-open") openConversation(id);\n    if (action === "chat-back") chatsPage();
   });
   document.addEventListener("click", (event) => {
     const nav = event.target.closest("[data-page]");
