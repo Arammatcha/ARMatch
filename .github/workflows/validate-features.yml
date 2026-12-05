@@ -22,4 +22,4 @@ jobs:
       - name: Validate feature JavaScript syntax
         run: node --check features.js
       - name: Verify feature script is loaded by the app
-        run: grep -E '<script src="\\./features\\.js(\\?[^\"]*)?">\\?</script>' index.html
+        run: grep -F '<script src="./features.js?' index.html
