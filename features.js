@@ -37,8 +37,8 @@
       [/car|سيارة|سياره/, "car", '<path d="M15 57 L25 35 Q29 27 40 27 H63 Q72 27 77 38 L86 57 V69 H14Z" fill="url(#silver)" stroke="#fff0c6" stroke-width="2.5"/><path d="M34 33 H63 L73 51 H26Z" fill="url(#night)" stroke="#d9efff" stroke-width="2"/><path d="M17 57 H84" stroke="#ffe39c" stroke-width="3"/><path d="M20 62 H30 M70 62 H80" stroke="#fff5d2" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="69" r="8" fill="#10131b" stroke="#d8b66e" stroke-width="3"/><circle cx="69" cy="69" r="8" fill="#10131b" stroke="#d8b66e" stroke-width="3"/>'],
       [/castle|قلعة|قصر/, "castle", '<path d="M15 79 V39 H28 V23 H40 V39 H60 V23 H72 V39 H85 V79Z" fill="url(#castle)" stroke="#f7e4bd" stroke-width="2.5"/><path d="M39 79 V58 Q50 39 61 58 V79" fill="#25223b" stroke="#f4d58f" stroke-width="2.5"/><path d="M15 39 L21 18 L28 39 M72 39 L78 18 L85 39" fill="#d8b36a" stroke="#fff0c5" stroke-width="2"/><path d="M50 10 V29 M45 15 H55" stroke="#ffe9a8" stroke-width="2"/><path d="M8 81 H92" stroke="#e7c783" stroke-width="3" stroke-linecap="round"/>'],
       [/rocket|صاروخ/, "rocket", '<path d="M50 8 Q77 25 65 61 L50 79 L35 61 Q23 25 50 8Z" fill="url(#silver)" stroke="#fff1c8" stroke-width="2.5"/><path d="M35 54 L18 70 L38 66 M65 54 L82 70 L62 66" fill="#c76e91" stroke="#ffe1b0" stroke-width="2"/><circle cx="50" cy="39" r="9" fill="url(#ice)" stroke="#fff" stroke-width="3"/><path d="M43 74 L50 95 L57 74Z" fill="url(#flame)"/><path d="M50 79 L50 91" stroke="#fff5c8" stroke-width="2"/>'],
-      [/lion|أسد|اسد/, "lion", '<path d="M20 85 Q11 69 17 46 Q8 26 27 19 Q35 4 50 15 Q68 3 75 22 Q94 30 83 50 Q91 72 74 86 L50 94Z" fill="url(#mane)" stroke="#ffe2a0" stroke-width="2.4"/><path d="M27 31 L33 23 L39 31 M61 31 L68 23 L74 32" fill="#9b5429" stroke="#f5c879" stroke-width="2"/><path d="M27 39 Q50 22 73 39 L70 69 Q63 84 50 86 Q36 83 30 69Z" fill="url(#lionface)" stroke="#ffe6b1" stroke-width="2"/><path d="M34 52 Q40 46 45 52 M56 52 Q62 46 67 52" fill="none" stroke="#4b2b1c" stroke-width="3.5" stroke-linecap="round"/><path d="M45 63 Q50 57 55 63 Q50 70 45 63Z" fill="#5c3024"/><path d="M50 68 Q47 76 40 74 M50 68 Q53 76 60 74" fill="none" stroke="#6d3c28" stroke-width="2"/><path d="M31 22 L36 7 L50 18 L64 7 L69 23 L62 31 H38Z" fill="url(#gold)" stroke="#fff0bd" stroke-width="2"/><circle cx="50" cy="21" r="4" fill="#a978dc" stroke="#fff" stroke-width="1.5"/><path d="M25 72 Q50 91 75 72 L82 95 H18Z" fill="url(#cape)" stroke="#f6d28a" stroke-width="2"/><path d="M50 83 V96" stroke="#f9df9e" stroke-width="2"/>'],
-      [/galaxy|كون|مجرة/, "galaxy", '<circle cx="50" cy="50" r="39" fill="url(#space)" stroke="#e9d7ff" stroke-width="1.5"/><path d="M18 55 C27 14 82 12 82 43 C82 69 42 84 30 60 C20 40 55 25 69 40 C79 52 60 68 47 60 C39 55 45 44 54 44" fill="none" stroke="url(#nebula)" stroke-width="11" stroke-linecap="round" opacity=".95"/><path d="M12 49 C24 9 85 5 91 39" fill="none" stroke="#d6b7ff" stroke-width="2" opacity=".8"/><circle cx="53" cy="49" r="7" fill="#fff4d1"/><circle cx="25" cy="27" r="2.4" fill="#fff"/><circle cx="76" cy="69" r="2" fill="#fff"/><circle cx="69" cy="22" r="1.8" fill="#fff"/><path d="M49 7 L52 17 L62 20 L52 23 L49 33 L46 23 L36 20 L46 17Z" fill="#fff2cf"/>']
+      [/lion|أسد|اسد/, "lion", '<path d="M50 5 C59 9 67 5 73 16 C88 17 94 32 86 45 C96 59 84 79 73 86 Q50 103 27 86 C16 79 4 59 14 45 C6 31 13 17 27 16 C34 5 42 9 50 5Z" fill="url(#mane)" stroke="#ffe4a7" stroke-width="2.8"/><path d="M18 34 Q27 14 40 22 M82 34 Q73 14 60 22 M14 53 Q24 39 29 47 M86 53 Q76 39 71 47 M24 76 Q35 66 38 76 M76 76 Q65 66 62 76" fill="none" stroke="#6e351d" stroke-width="5" stroke-linecap="round" opacity=".72"/><path d="M27 31 Q50 18 73 31 L70 68 Q64 84 50 88 Q36 84 30 68Z" fill="url(#lionface)" stroke="#ffe9bd" stroke-width="2.3"/><path d="M31 42 Q39 34 46 42 M54 42 Q61 34 69 42" fill="none" stroke="#6b351e" stroke-width="5" stroke-linecap="round"/><path d="M34 45 Q40 40 45 45 M55 45 Q61 40 66 45" fill="none" stroke="#fff1cf" stroke-width="1.7" stroke-linecap="round"/><ellipse cx="40" cy="49" rx="3.1" ry="4.1" fill="#17151a"/><ellipse cx="60" cy="49" rx="3.1" ry="4.1" fill="#17151a"/><circle cx="41" cy="47.5" r="1.1" fill="#fff"/><circle cx="61" cy="47.5" r="1.1" fill="#fff"/><path d="M44 62 Q50 57 56 62 Q53 68 50 68 Q47 68 44 62Z" fill="#5a2c23" stroke="#f4c18a" stroke-width="1.2"/><path d="M50 68 Q47 76 39 74 M50 68 Q53 76 61 74" fill="none" stroke="#713d2b" stroke-width="2.2" stroke-linecap="round"/><path d="M29 63 L17 60 M29 68 L16 70 M71 63 L83 60 M71 68 L84 70" stroke="#fff0d0" stroke-width="1" opacity=".72"/><path d="M31 21 L36 7 L50 18 L64 7 L69 21 L62 29 H38Z" fill="url(#gold)" stroke="#fff2c8" stroke-width="2.2"/><circle cx="50" cy="20" r="4" fill="#a978dc" stroke="#fff" stroke-width="1.5"/><path d="M25 73 Q50 91 75 73 L84 96 H16Z" fill="url(#cape)" stroke="#f6d28a" stroke-width="2"/><path d="M50 81 V96 M31 82 L27 92 M69 82 L73 92" stroke="#ffe5a6" stroke-width="1.5" opacity=".8"/><path d="M19 39 L24 34 M81 39 L76 34 M21 58 L27 55 M79 58 L73 55" stroke="#f9d38c" stroke-width="1.3" opacity=".8"/>'],
+      [/galaxy|كون|مجرة/, "galaxy", '<circle cx="50" cy="50" r="39" fill="url(#space)" stroke="#e9d7ff" stroke-width="1.5"/><ellipse cx="50" cy="50" rx="45" ry="17" transform="rotate(-28 50 50)" fill="none" stroke="#c5a8ff" stroke-width="3" opacity=".78"/><ellipse cx="50" cy="50" rx="34" ry="11" transform="rotate(-28 50 50)" fill="none" stroke="#fff0c0" stroke-width="1.2" opacity=".55"/><path d="M12 57 C22 20 66 9 82 31 C96 51 68 79 43 74 C20 69 23 45 43 34 C59 25 76 38 68 51 C62 62 48 61 45 52 C43 46 51 41 56 45" fill="none" stroke="url(#nebula)" stroke-width="13" stroke-linecap="round" opacity=".95"/><path d="M18 63 C34 83 70 78 84 52" fill="none" stroke="#66dff0" stroke-width="4" opacity=".45" filter="url(#softGlow)"/><circle cx="53" cy="49" r="8" fill="#fff4d1" filter="url(#softGlow)"/><circle cx="53" cy="49" r="3.5" fill="#fff"/><circle cx="25" cy="27" r="2.4" fill="#fff"/><circle cx="76" cy="69" r="2" fill="#fff"/><circle cx="69" cy="22" r="1.8" fill="#fff"/><circle cx="34" cy="78" r="1.5" fill="#fff"/><circle cx="83" cy="41" r="1.5" fill="#fff"/><path d="M49 7 L52 17 L62 20 L52 23 L49 33 L46 23 L36 20 L46 17Z" fill="#fff2cf"/><path d="M18 48 L21 54 L27 57 L21 60 L18 66 L15 60 L9 57 L15 54Z" fill="#e8d7ff" opacity=".8"/>']
     ];
     const match = shapes.find(([pattern]) => pattern.test(key));
     const slug = match ? match[1] : "royal";
@@ -58,7 +58,7 @@
       '<radialGradient id="mane"><stop stop-color="#f6d18a"/><stop offset=".6" stop-color="#b96a2f"/><stop offset="1" stop-color="#4d241d"/></radialGradient>' +
       '<radialGradient id="lionface"><stop stop-color="#ffe6b1"/><stop offset=".75" stop-color="#d99b52"/><stop offset="1" stop-color="#8b4b2a"/></radialGradient>' +
       '<linearGradient id="cape" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6b73"/><stop offset=".5" stop-color="#a80f35"/><stop offset="1" stop-color="#4c102d"/></linearGradient>' +
-      '<radialGradient id="space"><stop stop-color="#7651b8"/><stop offset=".55" stop-color="#201b4d"/><stop offset="1" stop-color="#080d22"/></radialGradient>' +
+      '<radialGradient id="space"><stop stop-color="#b89bff"/><stop offset=".18" stop-color="#6848b5"/><stop offset=".55" stop-color="#201b4d"/><stop offset="1" stop-color="#080d22"/></radialGradient><filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       '<linearGradient id="nebula" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c0"/><stop offset=".25" stop-color="#e8a4ff"/><stop offset=".58" stop-color="#8067ee"/><stop offset="1" stop-color="#42d9e6"/></linearGradient></defs>' +
       '<circle cx="50" cy="50" r="46" fill="#fff" opacity=".025"/><circle cx="50" cy="50" r="44" fill="none" stroke="#f4d58b" stroke-width=".8" opacity=".35"/>' +
       '<g filter="drop-shadow(0 8px 5px #000b)">' + art + '</g>' +
@@ -373,7 +373,7 @@
   }
 
   async function giftsPage() {
-    setPage("الهدايا والمحفظة", "أرسل الهدايا للأصدقاء باستخدام رصيدك. كل عملية تُنفّذ وتُراجع داخل قاعدة البيانات.", '<div class="feature-loading">جارٍ تحميل المحفظة والهدايا…</div>');
+    setPage("متجر الهدايا الملكي", "اختر هدية استثنائية وأرسلها إلى أصدقائك — كل عملية إرسال تُنفّذ بأمان عبر قاعدة البيانات.", '<div class="feature-loading">جارٍ تجهيز متجر الهدايا…</div>');
     const [walletResult, giftsResult, peopleResult] = await Promise.all([
       db().from("wallet_balances").select("balance").eq("user_id", user().id).maybeSingle(),
       db().from("gifts_catalog").select("id,title,emoji,coin_price").eq("is_active", true).order("sort_order"),
@@ -389,20 +389,32 @@
       escapeHtml(p.display_name || p.username || ("عضو #" + (p.aram_id || ""))) +
       (p.aram_id ? " · ARAM " + escapeHtml(p.aram_id) : "") + '</option>'
     ).join("");
-    const walletCard = card("محفظتك", '<strong style="font-size:1.35rem;color:#d8b45a">' +
-      balance.toLocaleString() + ' 🪙</strong><p class="feature-empty">50 عملة ترحيبية تُمنح مرة واحدة لكل حساب جديد.</p>');
-    const gifts = (giftsResult.data || []).map(g =>
-      '<article class="dream-gift-card gift-shop-card"><div class="gift-art"><span class="gift-glow"></span>' +
-      giftArtwork(g) + '<span class="gift-ribbon">✦</span></div>' +
-      '<strong>' + escapeHtml(g.title) + '</strong><span class="gift-price">' + Number(g.coin_price) + ' 🪙</span>' +
-      '<label for="gift-recipient-' + escapeHtml(g.id) + '">إهداء إلى</label>' +
-      '<select id="gift-recipient-' + escapeHtml(g.id) + '" class="gift-recipient">' + options + '</select>' +
-      button("إرسال الهدية ✨", "gift-send", 'data-id="' + escapeHtml(g.id) + '"' +
-      (balance < Number(g.coin_price) || !people.length ? ' disabled' : '')) +
-      '<small>' + (balance >= Number(g.coin_price) ? 'جاهزة لتصل إلى صديقك' : 'ينقصك ' +
-      (Number(g.coin_price)-balance).toLocaleString() + ' عملة') + '</small></article>'
-    ).join("") || '<p class="feature-empty">لا توجد هدايا متاحة حالياً.</p>';
-    $("innerDetails").innerHTML = walletCard + '<section class="dream-gift-shop"><div class="dream-section-head"><div><small>كل هدية تحمل حكاية</small><h3>اختر هديتك</h3></div><span>10 تصاميم</span></div><div class="dream-gift-grid">' + gifts + '</div></section>';
+    const classify = (gift) => {
+      const key = String((gift.title || "") + " " + (gift.emoji || "")).toLowerCase();
+      if (/lion|أسد|اسد|galaxy|مجرة|كون|dragon|تنين|castle|قلعة|سيارة|car|يخت|طائرة/.test(key)) return "royal";
+      if (/rose|وردة|زهرة|heart|قلب|love|حب|خاتم|ring/.test(key)) return "love";
+      return "spark";
+    };
+    const featured = (giftsResult.data || []).find(g => /lion|أسد|اسد|galaxy|مجرة/.test(String(g.title || ""))) || (giftsResult.data || [])[0];
+    const wallet = '<section class="gift-wallet-hero"><div class="gift-wallet-copy"><span class="gift-kicker">ARAM PREMIUM GIFTS</span><strong>محفظتك الملكية</strong><small>رصيدك جاهز لتصنع لحظة لا تُنسى</small></div><div class="gift-wallet-balance"><b>' + balance.toLocaleString() + '</b><span>🪙 عملة</span></div><span class="gift-wallet-orbit gift-orbit-a"></span><span class="gift-wallet-orbit gift-orbit-b"></span></section>';
+    const featuredHtml = featured ? '<section class="gift-featured-stage"><div class="gift-featured-copy"><span class="gift-kicker">هدية اليوم المختارة</span><h3>' + escapeHtml(featured.title) + '</h3><p>تأثير ملكي يلفت الأنظار ويترك بصمة في الغرفة</p><strong>' + Number(featured.coin_price).toLocaleString() + ' 🪙</strong></div><div class="gift-featured-art"><span class="gift-featured-aura"></span>' + giftArtwork(featured) + '</div><span class="gift-featured-corner">✦</span></section>' : '';
+    const gifts = (giftsResult.data || []).map(g => {
+      const category = classify(g);
+      const affordable = balance >= Number(g.coin_price);
+      return '<article class="dream-gift-card gift-shop-card" data-gift-category="' + category + '"><div class="gift-card-topline"><span>' + (category === "royal" ? "✦ ملكية" : category === "love" ? "♡ رومانسية" : "✧ مميزة") + '</span><span class="gift-card-rarity">EXCLUSIVE</span></div><div class="gift-art"><span class="gift-glow"></span>' +
+        giftArtwork(g) + '<span class="gift-ribbon">✦</span></div>' +
+        '<strong>' + escapeHtml(g.title) + '</strong><span class="gift-price">' + Number(g.coin_price).toLocaleString() + ' 🪙</span>' +
+        '<label for="gift-recipient-' + escapeHtml(g.id) + '">إهداء إلى</label>' +
+        '<select id="gift-recipient-' + escapeHtml(g.id) + '" class="gift-recipient">' + options + '</select>' +
+        button("إرسال الهدية", "gift-send", 'data-id="' + escapeHtml(g.id) + '"' +
+        (!affordable || !people.length ? ' disabled' : '')) +
+        '<small>' + (affordable ? 'جاهزة لتصل إلى صديقك' : 'ينقصك ' +
+        (Number(g.coin_price)-balance).toLocaleString() + ' عملة') + '</small></article>';
+    }).join("") || '<p class="feature-empty">لا توجد هدايا متاحة حالياً.</p>';
+    $("innerDetails").innerHTML = wallet + featuredHtml +
+      '<section class="dream-gift-shop"><div class="gift-shop-heading"><div><span class="gift-kicker">THE ARAM COLLECTION</span><h3>اختر هديتك الأسطورية</h3><p>تفاصيل لامعة، حضور ملكي، ولحظات لا تُنسى</p></div><span class="gift-count">' + (giftsResult.data || []).length + ' هدية</span></div>' +
+      '<div class="gift-filter-bar" role="group" aria-label="تصنيف الهدايا"><button type="button" class="gift-filter active" data-gift-filter="all">الكل</button><button type="button" class="gift-filter" data-gift-filter="royal">الهدايا الملكية</button><button type="button" class="gift-filter" data-gift-filter="love">الرومانسية</button><button type="button" class="gift-filter" data-gift-filter="spark">المميزة</button></div>' +
+      '<div class="dream-gift-grid">' + gifts + '</div></section>';
   }
 
   async function sendGift(giftId, trigger, roomId = null) {
@@ -585,6 +597,19 @@
     if (page === "games") return gamesPage();
   }
 
+  document.addEventListener("click", (event) => {
+    const filter = event.target.closest("[data-gift-filter]");
+    if (!filter) return;
+    const selected = filter.dataset.giftFilter;
+    document.querySelectorAll("[data-gift-filter]").forEach(button => {
+      const active = button === filter;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    document.querySelectorAll(".dream-gift-card[data-gift-category]").forEach(card => {
+      card.hidden = selected !== "all" && card.dataset.giftCategory !== selected;
+    });
+  });
   document.addEventListener("click", (event) => {
     const el = event.target.closest("[data-action]");
     if (!el) return;
