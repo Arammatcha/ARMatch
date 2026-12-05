@@ -18,6 +18,23 @@
   const user = () => window.aramUser || null;
   const host = () => $("innerPage");
 
+  function installLuckStyles() {
+    if ($("aram-luck-styles")) return;
+    const style=document.createElement("style"); style.id="aram-luck-styles";
+    style.textContent=`
+      .luck-sheet-card{background:radial-gradient(ellipse at 50% 0%,#482b79,#1b1530 42%,#10121c 85%);border-color:#a77aff88;box-shadow:0 0 35px #8e4cff22}
+      .luck-brand{text-align:center;padding:14px;margin-bottom:12px;border:1px solid #d9ad5b88;border-radius:18px;background:radial-gradient(ellipse,#633ca6aa,transparent 70%)}
+      .luck-brand .luck-crown{font-size:27px;color:#ffd978;text-shadow:0 0 15px #ffcb5b}.luck-brand h2{margin:0;font-size:29px;color:#ffe6a2;text-shadow:0 0 18px #b16aff}
+      .luck-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.luck-option{min-width:0;min-height:138px;padding:12px 7px;border:1px solid #c79aff88;border-radius:17px;background:linear-gradient(155deg,#382057,#171326);color:#fff1ce;text-align:center}
+      .luck-option.history{border-color:#edbd55;background:linear-gradient(155deg,#58380d,#21180f)}.luck-option .art{display:block;font-size:42px;margin-bottom:5px;filter:drop-shadow(0 0 12px #c27aff)}
+      .luck-option.history .art{filter:drop-shadow(0 0 13px #ffc34a)}.luck-option strong,.luck-option small{display:block}.luck-option strong{font-size:13px}.luck-option small{margin-top:5px;color:#d5c8e8;font-size:10px}
+      .luck-subhead{text-align:center;margin:16px 0 9px;color:#ffe5a0;font-weight:800}.luck-roll-btn{width:100%;margin-bottom:11px;padding:13px;border:1px solid #f6d17a;border-radius:14px;background:linear-gradient(110deg,#5e36a1,#a14ee0 52%,#e0a83f);color:white;font-weight:900}
+      .luck-history-list{display:grid;gap:7px;max-height:31vh;overflow:auto}.luck-history-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #ffffff20;border-radius:13px;background:#171824}
+      .luck-history-item.win{border-color:#d9b15d;background:linear-gradient(100deg,#3b2a16,#1b1923)}.luck-history-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#ffffff0d;font-size:24px}
+      .luck-history-item strong,.luck-history-item small{display:block}.luck-history-item strong{font-size:11px;color:#fff0cf}.luck-history-item small{margin-top:4px;color:#aaa7b9;font-size:9px}.luck-history-empty{text-align:center;color:#aaa7b9;font-size:11px;padding:16px}
+    `; document.head.appendChild(style);
+  }
+
   function setPage(title, description, body) {
     $("innerTitle").textContent = title;
     $("innerDescription").textContent = description;
@@ -253,7 +270,7 @@
       '<section class="dream-events-panel" id="roomEventsPanel"><h3>✧ آخر لحظات الغرفة</h3><div id="roomLiveEvents">جارٍ تحميل اللحظات…</div></section>' +
       '<nav class="room-control-dock" aria-label="أدوات الغرفة">' +
       '<button type="button" class="room-control primary-control" data-action="open-gifts"><span class="room-control-icon">🎁</span><span>الهدايا</span></button>' +
-      '<button type="button" class="room-control" data-action="lucky-play" data-room-id="' + escapeHtml(id) + '"><span class="room-control-icon">🎲</span><span>الحظ</span></button>' +
+      '<button type="button" class="room-control luck-control" data-action="open-luck" data-room-id="' + escapeHtml(id) + '"><span class="room-control-icon">🎲</span><span>حظك</span></button>' +
       '<button type="button" class="room-control" data-action="open-music"><span class="room-control-icon">♫</span><span>الموسيقى</span></button>' +
       '<button type="button" class="room-control" data-action="scroll-seats"><span class="room-control-icon">♙</span><span>المقاعد</span></button>' +
       '<button type="button" class="room-control leave-control" data-action="room-leave" data-id="' + escapeHtml(id) + '"><span class="room-control-icon">↩</span><span>خروج</span></button></nav>' +
@@ -269,7 +286,15 @@
       '<label>مصدر الحقوق</label><select name="source"><option value="user_owned">أملك الحقوق</option><option value="public_domain">ملكية عامة</option><option value="licensed">مرخص</option></select>' +
       '<button class="feature-btn primary" type="submit">إضافة إلى قائمة التشغيل</button></form>' +
       '<h4>قائمة التشغيل</h4><div id="roomMusicList" class="feature-content">جارٍ التحميل…</div>' +
-      '<p class="feature-empty">التشغيل متاح محلياً عبر المتصفح؛ المزامنة الصوتية بين الأعضاء تحتاج مزود صوت حي.</p></div></div>');
+      '<p class="feature-empty">التشغيل متاح محلياً عبر المتصفح؛ المزامنة الصوتية بين الأعضاء تحتاج مزود صوت حي.</p></div></div>' +
+      '<div id="roomLuckSheet" class="room-sheet hidden" role="dialog" aria-modal="true" aria-label="حظك"><div class="room-sheet-card luck-sheet-card">' +
+      '<div class="room-sheet-head"><h3>🎲 حظك</h3><button type="button" class="room-sheet-close" data-action="close-luck">×</button></div>' +
+      '<div class="luck-brand"><div class="luck-crown">♛</div><h2>حظك</h2></div>' +
+      '<div class="luck-options"><button type="button" class="luck-option" data-action="luck-roll-open"><span class="art">🎲</span><strong>ارمِ النرد</strong><small>ابدأ جولة حظ جديدة</small></button>' +
+      '<button type="button" class="luck-option history" data-action="luck-history-focus"><span class="art">⚡</span><strong>لحظات الحظ</strong><small>الانتصارات والمكافآت</small></button></div>' +
+      '<div class="luck-subhead">آخر لحظات الحظ ✦</div><button id="luckRollButton" type="button" class="luck-roll-btn" data-action="lucky-play" data-room-id="' + escapeHtml(id) + '">🎲 ارمِ النرد الآن</button>' +
+      '<div id="luckEvents" class="luck-history-list"><div class="luck-history-empty">جارٍ تحميل لحظات الحظ…</div></div>' +
+      '</div></div>');
     $("roomMusicForm").addEventListener("submit", addRoomMusic.bind(null,id));
     if (activeRoomChannel) await client.removeChannel(activeRoomChannel);
     activeRoomChannel = client.channel("room-live-" + id)
@@ -284,13 +309,13 @@
   }
 
   async function renderRoomEvents(id) {
-    const target = $("roomLiveEvents");
-    if (!target) return;
+    const target = $("roomLiveEvents"), luckTarget = $("luckEvents");
+    if (!target && !luckTarget) return;
     const {data,error} = await db().from("room_events")
       .select("id,event_type,payload,created_at").eq("room_id",id)
       .in("event_type",["lucky_win","gift_sent"]).order("created_at",{ascending:false}).limit(8);
-    if (error) { target.textContent = "تعذر تحميل لحظات الغرفة."; return; }
-    target.innerHTML = (data || []).map(event => {
+    if (error) { if(target) target.textContent="تعذر تحميل لحظات الغرفة."; if(luckTarget) luckTarget.textContent="تعذر تحميل لحظات الحظ."; return; }
+    const renderedEvents = (data || []).map(event => {
       const p = event.payload || {};
       if (event.event_type === "gift_sent") {
         return '<article class="dream-event gift-event"><div class="event-gift-icon">' + giftArtwork({id:p.gift_id,title:p.gift_title,emoji:p.emoji}) +
@@ -302,7 +327,12 @@
       return '<article class="dream-event ' + (won ? 'win-event' : '') + '"><div class="event-gift-icon">' +
         (won ? '⚡' : '🎲') + '</div><div><strong>' + winner + ' — ' + title + '</strong><small>' +
         (won ? '+' + Number(p.reward_coins || 0) + ' عملة ذهبية' : 'جولة حظ جديدة') + '</small></div></article>';
-    }).join("") || '<p class="feature-empty">ستظهر الهدايا والفوز هنا مباشرة.</p>';
+    }).join("");
+    if(target) target.innerHTML=renderedEvents || '<p class="feature-empty">ستظهر الهدايا والفوز هنا مباشرة.</p>';
+    if(luckTarget) luckTarget.innerHTML=(data||[]).filter(e=>e.event_type==="lucky_win").map(e=>{
+      const p=e.payload||{}, won=Boolean(p.is_winner);
+      return '<article class="luck-history-item '+(won?"win":"")+'"><span class="luck-history-icon">'+(won?"⚡":"🎲")+'</span><div><strong>'+escapeHtml(p.winner_name||"أحد الأعضاء")+" — "+escapeHtml(p.reward_title||"جولة حظ")+'</strong><small>'+(won?"+"+Number(p.reward_coins||0)+" عملة ذهبية":"لم يحالفه الحظ هذه المرة")+" · "+new Date(e.created_at).toLocaleTimeString()+'</small></div></article>';
+    }).join("") || '<div class="luck-history-empty">لم تُسجّل لحظات حظ بعد. ابدأ أول جولة!</div>';
   }
 
   async function renderRoomGiftTray(roomId) {
@@ -572,7 +602,7 @@
       ? "⚡ مبروك! " + data.reward_title + " — رصيدك الآن " + Number(data.balance).toLocaleString() + " عملة."
       : "🎲 " + data.reward_title + " — رصيدك الآن " + Number(data.balance).toLocaleString() + " عملة.";
     message(resultText,!won);
-    if (document.getElementById("roomLiveEvents")) await renderRoomEvents(roomId);
+    if (document.getElementById("roomLiveEvents") || document.getElementById("luckEvents")) await renderRoomEvents(roomId);
   }
 
   async function render(page) {
@@ -592,6 +622,10 @@
     if (action === "gift-send") sendGift(id, el);
     if (action === "room-gift-send") sendGift(id, el, el.dataset.roomId);
     if (action === "open-gifts") $("roomGiftSheet")?.classList.remove("hidden");
+    if (action === "open-luck") { installLuckStyles(); $("roomLuckSheet")?.classList.remove("hidden"); renderRoomEvents(el.dataset.roomId); }
+    if (action === "close-luck") $("roomLuckSheet")?.classList.add("hidden");
+    if (action === "luck-roll-open") $("luckRollButton")?.scrollIntoView({behavior:"smooth",block:"center"});
+    if (action === "luck-history-focus") $("luckEvents")?.scrollIntoView({behavior:"smooth",block:"center"});
     if (action === "close-gifts") $("roomGiftSheet")?.classList.add("hidden");
     if (action === "open-music") $("roomMusicSheet")?.classList.remove("hidden");
     if (action === "close-music") $("roomMusicSheet")?.classList.add("hidden");
