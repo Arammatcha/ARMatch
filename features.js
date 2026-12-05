@@ -269,9 +269,9 @@
       '<div class="dream-members"><h4>الحاضرون الآن</h4><div id="roomMemberNames" class="room-member-strip"></div></div></section>' +
       '<section class="dream-events-panel" id="roomEventsPanel"><h3>✧ آخر لحظات الغرفة</h3><div id="roomLiveEvents">جارٍ تحميل اللحظات…</div></section>' +
       '<nav class="room-control-dock" aria-label="أدوات الغرفة">' +
-      '<button type="button" class="room-control primary-control" data-action="open-gifts"><span class="room-control-icon">🎁</span><span>الهدايا</span></button>' +
+      '<button type="button" class="room-control primary-control" data-action="open-gifts" data-room-id="' + escapeHtml(id) + '"><span class="room-control-icon">🎁</span><span>الهدايا</span></button>' +
       '<button type="button" class="room-control luck-control" data-action="open-luck" data-room-id="' + escapeHtml(id) + '"><span class="room-control-icon">🎲</span><span>حظك</span></button>' +
-      '<button type="button" class="room-control" data-action="open-music"><span class="room-control-icon">♫</span><span>الموسيقى</span></button>' +
+      '<button type="button" class="room-control" data-action="open-music" data-room-id="' + escapeHtml(id) + '"><span class="room-control-icon">♫</span><span>الموسيقى</span></button>' +
       '<button type="button" class="room-control" data-action="scroll-seats"><span class="room-control-icon">♙</span><span>المقاعد</span></button>' +
       '<button type="button" class="room-control leave-control" data-action="room-leave" data-id="' + escapeHtml(id) + '"><span class="room-control-icon">↩</span><span>خروج</span></button></nav>' +
       '<div id="roomGiftSheet" class="room-sheet hidden" role="dialog" aria-modal="true" aria-label="الهدايا"><div class="room-sheet-card">' +
@@ -298,7 +298,7 @@
     $("roomMusicForm").addEventListener("submit", addRoomMusic.bind(null,id));
     if (activeRoomChannel) await client.removeChannel(activeRoomChannel);
     activeRoomChannel = client.channel("room-live-" + id)
-      .on("postgres_changes", {event:"*",schema:"public",table:"room_members",filter:"room_id=eq." + id}, () => renderRoomMembers(id))
+      .on("postgres_changes", {event:"*",schema:"public",table:"room_members",filter:"room_id=eq." + id}, () => { renderRoomMembers(id); renderRoomGiftTray(id); })
       .on("postgres_changes", {event:"*",schema:"public",table:"room_music_queue",filter:"room_id=eq." + id}, () => renderRoomMusic(id))
       .on("postgres_changes", {event:"INSERT",schema:"public",table:"room_events",filter:"room_id=eq." + id}, () => renderRoomEvents(id))
       .subscribe();
@@ -621,13 +621,13 @@
     if (action.startsWith("story-")) storyAction(action, id);
     if (action === "gift-send") sendGift(id, el);
     if (action === "room-gift-send") sendGift(id, el, el.dataset.roomId);
-    if (action === "open-gifts") $("roomGiftSheet")?.classList.remove("hidden");
+    if (action === "open-gifts") { $("roomGiftSheet")?.classList.remove("hidden"); renderRoomGiftTray(el.dataset.roomId); }
     if (action === "open-luck") { installLuckStyles(); $("roomLuckSheet")?.classList.remove("hidden"); renderRoomEvents(el.dataset.roomId); }
     if (action === "close-luck") $("roomLuckSheet")?.classList.add("hidden");
     if (action === "luck-roll-open") $("luckRollButton")?.click();
     if (action === "luck-history-focus") $("luckEvents")?.scrollIntoView({behavior:"smooth",block:"center"});
     if (action === "close-gifts") $("roomGiftSheet")?.classList.add("hidden");
-    if (action === "open-music") $("roomMusicSheet")?.classList.remove("hidden");
+    if (action === "open-music") { $("roomMusicSheet")?.classList.remove("hidden"); renderRoomMusic(el.dataset.roomId); }
     if (action === "close-music") $("roomMusicSheet")?.classList.add("hidden");
     if (action === "scroll-seats") $("roomSeatGrid")?.scrollIntoView({behavior:"smooth",block:"center"});
     if (action === "seat-claim") setRoomSeat(el.dataset.roomId, Number(el.dataset.seat));
