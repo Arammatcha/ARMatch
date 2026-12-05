@@ -236,14 +236,23 @@
   }
 
   async function giftsPage() {
-    setPage("الهدايا والحظ", "كتالوج الهدايا متاح للعرض. الإرسال والسحب العشوائي يتطلبان محفظة ومعاملة خادمية آمنة لمنع التلاعب.", '<div class="feature-loading">جارٍ تحميل الهدايا…</div>');
-    const { data, error } = await db().from("gifts_catalog")
-      .select("id,title,emoji,coin_price").eq("is_active", true).order("sort_order");
-    if (error) return message("تعذر تحميل الهدايا: " + error.message, true);
-    $("innerDetails").innerHTML = (data || []).map(g => card(
+    setPage("الهدايا والحظ", "رصيدك الترحيبي وكتالوج هدايا ارام شات. إرسال الهدايا والسحب العشوائي سيُفعّلان بعد إضافة المعاملات الخادمية الآمنة.", '<div class="feature-loading">جارٍ تحميل المحفظة والهدايا…</div>');
+    const [walletResult, giftsResult] = await Promise.all([
+      db().from("wallet_balances").select("balance").eq("user_id", user().id).maybeSingle(),
+      db().from("gifts_catalog").select("id,title,emoji,coin_price").eq("is_active", true).order("sort_order")
+    ]);
+    if (walletResult.error) return message("تعذر تحميل رصيدك: " + walletResult.error.message, true);
+    if (giftsResult.error) return message("تعذر تحميل الهدايا: " + giftsResult.error.message, true);
+    const balance = walletResult.data ? Number(walletResult.data.balance) : 0;
+    const walletCard = card("محفظتك", '<strong style="font-size:1.35rem;color:#d8b45a">' +
+      balance.toLocaleString() + ' 🪙</strong><p class="feature-empty">50 عملة ترحيبية تُمنح مرة واحدة لكل حساب جديد.</p>');
+    const gifts = (giftsResult.data || []).map(g => card(
       g.emoji + " " + g.title,
-      '<strong>' + Number(g.coin_price) + ' عملة</strong><p class="feature-empty">الإرسال سيُفعّل بعد إنشاء المحفظة والتحقق الخادمي.</p>'
+      '<strong>' + Number(g.coin_price) + ' عملة</strong><p class="feature-empty">' +
+      (balance >= Number(g.coin_price) ? 'رصيدك يكفي لهذه الهدية؛ الإرسال قيد التجهيز الآمن.' : 'تحتاج إلى ' +
+      (Number(g.coin_price) - balance).toLocaleString() + ' عملة إضافية.') + '</p>'
     )).join("") || '<p class="feature-empty">سيتم إضافة الهدايا إلى الكتالوج قريباً.</p>';
+    $("innerDetails").innerHTML = walletCard + '<h3>الهدايا المتاحة</h3>' + gifts;
   }
 
   let activeConversationId = null;
