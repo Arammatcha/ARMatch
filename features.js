@@ -250,18 +250,26 @@
       '<section class="dream-room-hero"><div class="dream-room-orbit"></div><span class="dream-room-kicker">ARAM DREAM LOUNGE</span><h2>عالمك… مقعدك… لحظتك</h2><p>' + escapeHtml(data.description || "اجتمعوا، تحدثوا، وشاركوا أجمل اللحظات") + '</p><div class="dream-room-live"><i></i> غرفة حية · <b id="roomMemberCount">0</b> أعضاء</div></section>' +
       '<section class="dream-seats-panel"><div class="dream-section-head"><div><small>اختر مكانك</small><h3>✧ مقاعد النجوم ✧</h3></div><span>12 مقعداً</span></div><div id="roomSeatGrid" class="dream-seat-grid">جارٍ تجهيز المقاعد…</div>' +
       '<div class="dream-members"><h4>الحاضرون الآن</h4><div id="roomMemberNames" class="room-member-strip"></div></div></section>' +
-      '<section class="dream-gift-stage"><div class="dream-section-head"><div><small>أرسل لحظة جميلة</small><h3>🎁 معرض الهدايا السحري</h3></div><span>تصل للجميع في الغرفة</span></div><div id="roomGiftArea" class="room-gift-grid">جارٍ تحضير الهدايا…</div></section>' +
-      '<section class="dream-events-panel"><h3>⚡ لحظات الغرفة</h3><div id="roomLiveEvents">جارٍ تحميل اللحظات…</div>' +
-      button("🎲 هدايا الحظ · 5 عملات", "lucky-play", 'data-room-id="' + escapeHtml(id) + '"') +
-      button("مغادرة العالم", "room-leave", 'data-id="' + escapeHtml(id) + '"') + '</section>' +
+      '<section class="dream-events-panel" id="roomEventsPanel"><h3>✧ آخر لحظات الغرفة</h3><div id="roomLiveEvents">جارٍ تحميل اللحظات…</div></section>' +
+      '<nav class="room-control-dock" aria-label="أدوات الغرفة">' +
+      '<button type="button" class="room-control primary-control" data-action="open-gifts"><span class="room-control-icon">🎁</span><span>الهدايا</span></button>' +
+      '<button type="button" class="room-control" data-action="lucky-play" data-room-id="' + escapeHtml(id) + '"><span class="room-control-icon">🎲</span><span>الحظ</span></button>' +
+      '<button type="button" class="room-control" data-action="open-music"><span class="room-control-icon">♫</span><span>الموسيقى</span></button>' +
+      '<button type="button" class="room-control" data-action="scroll-seats"><span class="room-control-icon">♙</span><span>المقاعد</span></button>' +
+      '<button type="button" class="room-control leave-control" data-action="room-leave" data-id="' + escapeHtml(id) + '"><span class="room-control-icon">↩</span><span>خروج</span></button></nav>' +
+      '<div id="roomGiftSheet" class="room-sheet hidden" role="dialog" aria-modal="true" aria-label="الهدايا"><div class="room-sheet-card">' +
+      '<div class="room-sheet-head"><h3>🎁 اختر هديتك</h3><button type="button" class="room-sheet-close" data-action="close-gifts">×</button></div>' +
+      '<div id="roomGiftArea" class="room-gift-grid">جارٍ تحضير الهدايا…</div></div></div>' +
+      '<div id="roomMusicSheet" class="room-sheet hidden room-music-sheet" role="dialog" aria-modal="true" aria-label="موسيقى الغرفة"><div class="room-sheet-card">' +
+      '<div class="room-sheet-head"><h3>♫ موسيقى الغرفة</h3><button type="button" class="room-sheet-close" data-action="close-music">×</button></div>' +
       '<form id="roomMusicForm" class="feature-form"><strong>إضافة موسيقى مرخصة</strong>' +
       '<label>اسم المقطع</label><input name="title" maxlength="120" required />' +
       '<label>الفنان</label><input name="artist" maxlength="120" required />' +
       '<label>رابط ملف صوتي HTTPS</label><input name="media_url" type="url" pattern="https://.+" required placeholder="https://…" />' +
       '<label>مصدر الحقوق</label><select name="source"><option value="user_owned">أملك الحقوق</option><option value="public_domain">ملكية عامة</option><option value="licensed">مرخص</option></select>' +
       '<button class="feature-btn primary" type="submit">إضافة إلى قائمة التشغيل</button></form>' +
-      '<h3>قائمة تشغيل الغرفة</h3><div id="roomMusicList" class="feature-content">جارٍ التحميل…</div>' +
-      '<p class="feature-empty">التشغيل عبر مشغل المتصفح محلي حالياً؛ لم تتم مزامنة الصوت بين الأعضاء بعد.</p>');
+      '<h4>قائمة التشغيل</h4><div id="roomMusicList" class="feature-content">جارٍ التحميل…</div>' +
+      '<p class="feature-empty">التشغيل متاح محلياً عبر المتصفح؛ المزامنة الصوتية بين الأعضاء تحتاج مزود صوت حي.</p></div></div>');
     $("roomMusicForm").addEventListener("submit", addRoomMusic.bind(null,id));
     if (activeRoomChannel) await client.removeChannel(activeRoomChannel);
     activeRoomChannel = client.channel("room-live-" + id)
@@ -583,6 +591,11 @@
     if (action.startsWith("story-")) storyAction(action, id);
     if (action === "gift-send") sendGift(id, el);
     if (action === "room-gift-send") sendGift(id, el, el.dataset.roomId);
+    if (action === "open-gifts") $("roomGiftSheet")?.classList.remove("hidden");
+    if (action === "close-gifts") $("roomGiftSheet")?.classList.add("hidden");
+    if (action === "open-music") $("roomMusicSheet")?.classList.remove("hidden");
+    if (action === "close-music") $("roomMusicSheet")?.classList.add("hidden");
+    if (action === "scroll-seats") $("roomSeatGrid")?.scrollIntoView({behavior:"smooth",block:"center"});
     if (action === "seat-claim") setRoomSeat(el.dataset.roomId, Number(el.dataset.seat));
     if (action === "seat-release") setRoomSeat(el.dataset.roomId, null);
     if (action === "lucky-play") playLuckyDraw(el.dataset.roomId, el);
