@@ -322,6 +322,61 @@
     @keyframes giftEventFloat{0%,100%{transform:translateY(0) rotateY(-6deg)}50%{transform:translateY(-3px) rotateY(7deg)}}
     @media(prefers-reduced-motion:reduce){.gift-object-shell,.gift-object-halo,.gift-svg{animation:none!important;transition:none!important}}
 
+  
+    /* ARAM ROOM — clean compact layout inspired by the reference */
+    .dream-room-hero{padding:16px 16px 14px;border-radius:18px;min-height:0}
+    .dream-room-hero h2{font-size:19px;margin:8px 0 5px}
+    .dream-room-hero p{font-size:11px}
+    .dream-seats-panel,.dream-events-panel{margin-top:10px;padding:12px;border-radius:17px}
+    .dream-section-head{margin-bottom:10px}
+    .dream-section-head h3{font-size:14px}
+    .dream-seat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+    .dream-seat{min-height:106px;padding:8px 3px 7px;gap:4px;border-radius:13px}
+    .seat-avatar{width:34px;height:34px;font-size:15px}
+    .dream-seat strong{font-size:9px}
+    .dream-seat small,.seat-number,.seat-state{font-size:8px}
+    .seat-action{padding:4px 7px;font-size:8px}
+    .dream-members{margin-top:11px;padding-top:10px}
+    .room-member-strip{gap:5px;max-height:48px;overflow:auto}
+    .room-member-pill{padding:5px 8px;font-size:9px}
+    .dream-events-panel h3{font-size:13px;margin:0 0 8px}
+    #roomLiveEvents{display:grid;gap:6px;max-height:150px;overflow:auto}
+    .dream-event{padding:7px;margin:0;border-radius:12px;gap:8px}
+    .event-gift-icon{width:38px;height:38px;flex-basis:38px}
+    .event-gift-icon .gift-photo-art{width:36px;height:36px}
+    .dream-event strong{font-size:10px}
+    .dream-event small{font-size:8px}
+    .room-control-dock{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;
+      padding:9px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(8,9,13,.96);backdrop-filter:blur(18px);
+      border-top:1px solid #ffffff18;box-shadow:0 -12px 35px #0008}
+    .room-control{height:58px;min-width:0;border:0;border-radius:16px;background:linear-gradient(145deg,#1b1d24,#101116);
+      color:#f4f0e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px}
+    .room-control .room-control-icon{font-size:23px;line-height:1.15}
+    .room-control.primary-control{background:linear-gradient(145deg,#ed3d78,#b92359);color:white;box-shadow:0 5px 18px #ed3d7840}
+    .room-control.leave-control{background:#252027;color:#ffb7c6}
+    .room-sheet{position:fixed;z-index:40;inset:0;display:flex;align-items:flex-end;justify-content:center;background:#000b;padding:14px 10px calc(10px + env(safe-area-inset-bottom))}
+    .room-sheet.hidden{display:none!important}
+    .room-sheet-card{width:min(100%,620px);max-height:78dvh;overflow:auto;padding:15px;border:1px solid #d8b36a55;border-radius:22px 22px 16px 16px;
+      background:linear-gradient(160deg,#20202a,#101218 70%);box-shadow:0 -15px 55px #000b}
+    .room-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .room-sheet-head h3{margin:0;color:#f4dfb3;font-size:15px}
+    .room-sheet-close{width:34px;height:34px;border:0;border-radius:50%;background:#ffffff12;color:white;font-size:21px}
+    .room-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .dream-gift-card{padding:8px 6px 9px;gap:5px;border-radius:14px}
+    .gift-art{width:72px;height:66px}
+    .gift-photo-art{width:66px!important;height:66px!important}
+    .dream-gift-card>strong{font-size:10px}
+    .gift-price{font-size:9px}
+    .dream-gift-card select{padding:6px;font-size:9px}
+    .dream-gift-card .feature-btn{padding:7px 4px;font-size:9px}
+    .room-music-sheet .feature-form{margin-bottom:12px}
+    body:has(.room-control-dock) .bottom-nav,body:has(.room-control-dock) .topbar{display:none!important}
+    body:has(.room-control-dock) .app{padding-bottom:0}
+    .feature-content:has(.room-control-dock){padding-bottom:100px}
+    .room-page-content{padding-bottom:96px}
+    @media(max-width:370px){.dream-seat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.room-gift-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(min-width:700px){.room-control-dock{left:50%;right:auto;transform:translateX(-50%);width:min(620px,100%);border:1px solid #ffffff18;border-bottom:0;border-radius:18px 18px 0 0}}
+
   </style>
 </head>
 <body>
