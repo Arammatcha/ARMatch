@@ -26,46 +26,35 @@
     $("innerDetails").innerHTML = body;
     $("innerDetails").className = "feature-content";
   }
-  let giftArtworkSequence = 0;
+  const giftArtCatalog = [
+    {re:/lion|أسد|اسد/,slug:"lion",x:0,y:0},
+    {re:/galaxy|كون|مجرة/,slug:"galaxy",x:25,y:0},
+    {re:/diamond|ألماس|الماسة/,slug:"diamond",x:50,y:0},
+    {re:/crown|تاج/,slug:"crown",x:75,y:0},
+    {re:/rose|وردة|زهرة/,slug:"rose",x:100,y:0},
+    {re:/coffee|قهوة|كوب/,slug:"coffee",x:0,y:100},
+    {re:/heart|قلب/,slug:"heart",x:25,y:100},
+    {re:/castle|قلعة|قصر/,slug:"castle",x:50,y:100},
+    {re:/car|سيارة|سياره/,slug:"car",x:75,y:100},
+    {re:/rocket|صاروخ/,slug:"rocket",x:100,y:100}
+  ];
   function giftArtwork(gift = {}) {
     const key = String((gift.id || "") + " " + (gift.title || "")).toLowerCase();
-    const shapes = [
-      [/rose|وردة|زهرة/, "rose", '<path d="M50 83 C49 66 55 53 51 38" fill="none" stroke="url(#leaf)" stroke-width="4" stroke-linecap="round"/><path d="M51 67 C32 53 25 64 42 73 M52 62 C68 47 79 59 60 70" fill="url(#leaf)"/><g fill="url(#petal)" stroke="#ffd5df" stroke-width="1.2"><path d="M50 48 C26 42 28 16 46 20 C54 5 72 18 61 35 C77 43 64 58 50 48Z"/><path d="M49 45 C35 32 44 17 54 26 C66 34 58 47 49 45Z" fill="#f7a0b8"/><path d="M50 43 C43 34 50 27 56 32 C61 39 55 45 50 43Z" fill="#ffe1a5"/></g>'],
-      [/coffee|قهوة|كوب/, "coffee", '<path d="M25 34 H72 V66 Q70 80 57 80 H41 Q25 78 25 64Z" fill="url(#gold)" stroke="#fff0cb" stroke-width="2.5"/><path d="M72 43 H80 Q91 43 86 58 Q83 66 72 64" fill="none" stroke="#e8c98c" stroke-width="5"/><path d="M30 43 H67" stroke="#fff4dc" stroke-width="2" opacity=".7"/><path d="M39 28 Q31 16 40 8 M52 27 Q45 13 54 6 M65 28 Q59 17 68 9" fill="none" stroke="#d7c6ff" stroke-width="3" stroke-linecap="round"/><path d="M38 56 Q49 48 61 56" fill="none" stroke="#8b4f2e" stroke-width="3"/>'],
-      [/heart|قلب/, "heart", '<path d="M50 81 C39 70 14 51 18 31 C21 12 43 12 50 29 C58 11 81 14 83 32 C85 52 61 71 50 81Z" fill="url(#ruby)" stroke="#ffd4df" stroke-width="2.5"/><path d="M29 29 Q35 20 43 29" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M50 35 L55 46 L67 48 L58 56 L60 68 L50 62 L40 68 L42 56 L33 48 L45 46Z" fill="#ffd989" opacity=".9"/>'],
-      [/crown|تاج/, "crown", '<path d="M14 36 L31 48 L49 14 L68 48 L86 31 L78 76 H22Z" fill="url(#gold)" stroke="#fff0bc" stroke-width="2.8" stroke-linejoin="round"/><path d="M22 61 H78 V76 H22Z" fill="#9d6428"/><path d="M22 65 H78" stroke="#fff1c6" stroke-width="2"/><path d="M31 48 L35 63 M49 15 L50 63 M68 48 L64 63" stroke="#fff5d8" stroke-width="2" opacity=".8"/><circle cx="50" cy="48" r="7" fill="#9b70dc" stroke="#fff" stroke-width="2"/><circle cx="30" cy="39" r="4" fill="#74dbe9"/><circle cx="70" cy="39" r="4" fill="#f18ba7"/>'],
-      [/diamond|ألماس|الماسة/, "diamond", '<path d="M18 34 L34 14 H67 L83 34 L50 83Z" fill="url(#ice)" stroke="#f1ffff" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 34 H83 M34 14 L42 34 L50 83 L59 34 L67 14 M34 14 L50 25 L67 14" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/><path d="M24 35 L50 78 L43 35Z" fill="#fff" opacity=".16"/><path d="M50 6 L53 15 L62 18 L53 21 L50 30 L47 21 L38 18 L47 15Z" fill="#fff"/>'],
-      [/car|سيارة|سياره/, "car", '<path d="M15 57 L25 35 Q29 27 40 27 H63 Q72 27 77 38 L86 57 V69 H14Z" fill="url(#silver)" stroke="#fff0c6" stroke-width="2.5"/><path d="M34 33 H63 L73 51 H26Z" fill="url(#night)" stroke="#d9efff" stroke-width="2"/><path d="M17 57 H84" stroke="#ffe39c" stroke-width="3"/><path d="M20 62 H30 M70 62 H80" stroke="#fff5d2" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="69" r="8" fill="#10131b" stroke="#d8b66e" stroke-width="3"/><circle cx="69" cy="69" r="8" fill="#10131b" stroke="#d8b66e" stroke-width="3"/>'],
-      [/castle|قلعة|قصر/, "castle", '<path d="M15 79 V39 H28 V23 H40 V39 H60 V23 H72 V39 H85 V79Z" fill="url(#castle)" stroke="#f7e4bd" stroke-width="2.5"/><path d="M39 79 V58 Q50 39 61 58 V79" fill="#25223b" stroke="#f4d58f" stroke-width="2.5"/><path d="M15 39 L21 18 L28 39 M72 39 L78 18 L85 39" fill="#d8b36a" stroke="#fff0c5" stroke-width="2"/><path d="M50 10 V29 M45 15 H55" stroke="#ffe9a8" stroke-width="2"/><path d="M8 81 H92" stroke="#e7c783" stroke-width="3" stroke-linecap="round"/>'],
-      [/rocket|صاروخ/, "rocket", '<path d="M50 8 Q77 25 65 61 L50 79 L35 61 Q23 25 50 8Z" fill="url(#silver)" stroke="#fff1c8" stroke-width="2.5"/><path d="M35 54 L18 70 L38 66 M65 54 L82 70 L62 66" fill="#c76e91" stroke="#ffe1b0" stroke-width="2"/><circle cx="50" cy="39" r="9" fill="url(#ice)" stroke="#fff" stroke-width="3"/><path d="M43 74 L50 95 L57 74Z" fill="url(#flame)"/><path d="M50 79 L50 91" stroke="#fff5c8" stroke-width="2"/>'],
-      [/lion|أسد|اسد/, "lion", '<path d="M20 85 Q11 69 17 46 Q8 26 27 19 Q35 4 50 15 Q68 3 75 22 Q94 30 83 50 Q91 72 74 86 L50 94Z" fill="url(#mane)" stroke="#ffe2a0" stroke-width="2.4"/><path d="M27 31 L33 23 L39 31 M61 31 L68 23 L74 32" fill="#9b5429" stroke="#f5c879" stroke-width="2"/><path d="M27 39 Q50 22 73 39 L70 69 Q63 84 50 86 Q36 83 30 69Z" fill="url(#lionface)" stroke="#ffe6b1" stroke-width="2"/><path d="M34 52 Q40 46 45 52 M56 52 Q62 46 67 52" fill="none" stroke="#4b2b1c" stroke-width="3.5" stroke-linecap="round"/><path d="M45 63 Q50 57 55 63 Q50 70 45 63Z" fill="#5c3024"/><path d="M50 68 Q47 76 40 74 M50 68 Q53 76 60 74" fill="none" stroke="#6d3c28" stroke-width="2"/><path d="M31 22 L36 7 L50 18 L64 7 L69 23 L62 31 H38Z" fill="url(#gold)" stroke="#fff0bd" stroke-width="2"/><circle cx="50" cy="21" r="4" fill="#a978dc" stroke="#fff" stroke-width="1.5"/><path d="M25 72 Q50 91 75 72 L82 95 H18Z" fill="url(#cape)" stroke="#f6d28a" stroke-width="2"/><path d="M50 83 V96" stroke="#f9df9e" stroke-width="2"/>'],
-      [/galaxy|كون|مجرة/, "galaxy", '<circle cx="50" cy="50" r="39" fill="url(#space)" stroke="#e9d7ff" stroke-width="1.5"/><path d="M18 55 C27 14 82 12 82 43 C82 69 42 84 30 60 C20 40 55 25 69 40 C79 52 60 68 47 60 C39 55 45 44 54 44" fill="none" stroke="url(#nebula)" stroke-width="11" stroke-linecap="round" opacity=".95"/><path d="M12 49 C24 9 85 5 91 39" fill="none" stroke="#d6b7ff" stroke-width="2" opacity=".8"/><circle cx="53" cy="49" r="7" fill="#fff4d1"/><circle cx="25" cy="27" r="2.4" fill="#fff"/><circle cx="76" cy="69" r="2" fill="#fff"/><circle cx="69" cy="22" r="1.8" fill="#fff"/><path d="M49 7 L52 17 L62 20 L52 23 L49 33 L46 23 L36 20 L46 17Z" fill="#fff2cf"/>']
-    ];
-    const match = shapes.find(([pattern]) => pattern.test(key));
-    const slug = match ? match[1] : "royal";
-    const art = match ? match[2] : '<path d="M50 9 L61 34 L88 38 L68 57 L73 85 L50 72 L27 85 L32 57 L12 38 L39 34Z" fill="url(#gold)" stroke="#fff0bf" stroke-width="2.5"/><circle cx="50" cy="48" r="11" fill="#9a78d9" stroke="#fff" stroke-width="2"/>';
-    const uid = "aram-gift-" + (++giftArtworkSequence) + "-";
-    return ('<span class="gift-object-shell gift-object-' + slug + '" role="img" aria-label="' +
+    const item = giftArtCatalog.find(entry => entry.re.test(key)) || {slug:"royal",x:50,y:50};
+    const atlas = window.ARAM_GIFT_ATLAS || "";
+    if (!document.getElementById("aram-photogift-style")) {
+      const style = document.createElement("style");
+      style.id = "aram-photogift-style";
+      style.textContent = ".gift-photo-art{position:relative;z-index:1;display:block;width:92px;height:92px;background-repeat:no-repeat;background-size:500% 200%;filter:drop-shadow(0 15px 9px #000d) drop-shadow(0 0 10px #e9c77b66);transform:translateZ(22px) rotateY(-7deg) rotateX(4deg);animation:giftFloat 4.2s ease-in-out infinite;transition:transform .35s,filter .35s}.dream-gift-card:hover .gift-photo-art{transform:translateZ(28px) rotateY(0) rotateX(0) scale(1.08);filter:drop-shadow(0 18px 12px #000e) drop-shadow(0 0 17px #f0d28b99)}.gift-object-shell{perspective:420px}.gift-object-shell .gift-object-halo{opacity:.9}.gift-photo-fallback{font-size:42px;filter:drop-shadow(0 8px 10px #000)}";
+      document.head.appendChild(style);
+    }
+    const position = "background-position:" + item.x + "% " + item.y + "%;";
+    const art = atlas
+      ? '<span class="gift-photo-art gift-photo-' + item.slug + '" style="background-image:url(&quot;' + atlas + '&quot;);' + position + '" aria-hidden="true"></span>'
+      : '<span class="gift-photo-fallback" aria-hidden="true">✦</span>';
+    return '<span class="gift-object-shell gift-object-' + item.slug + '" role="img" aria-label="' +
       escapeHtml(gift.title || "هدية فاخرة") + '"><span class="gift-object-halo"></span>' +
-      '<span class="gift-object-floor"></span><svg class="gift-svg gift-art-' + slug + '" viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' +
-      '<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2bd"/><stop offset=".32" stop-color="#e9c36e"/><stop offset=".68" stop-color="#a66a2e"/><stop offset="1" stop-color="#ffe6a1"/></linearGradient>' +
-      '<linearGradient id="petal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0f4"/><stop offset=".4" stop-color="#f16b91"/><stop offset="1" stop-color="#8e244c"/></linearGradient>' +
-      '<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f0b5"/><stop offset="1" stop-color="#236a52"/></linearGradient>' +
-      '<linearGradient id="ruby" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb3c7"/><stop offset=".4" stop-color="#e52e69"/><stop offset="1" stop-color="#78133e"/></linearGradient>' +
-      '<linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#8beaff"/><stop offset="1" stop-color="#4266bd"/></linearGradient>' +
-      '<linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#9caec9"/><stop offset=".7" stop-color="#384d6d"/><stop offset="1" stop-color="#e9d6a8"/></linearGradient>' +
-      '<linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fe4f5"/><stop offset="1" stop-color="#19284c"/></linearGradient>' +
-      '<linearGradient id="castle" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6c2ff"/><stop offset=".55" stop-color="#7961ad"/><stop offset="1" stop-color="#33264f"/></linearGradient>' +
-      '<linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff5bd"/><stop offset=".45" stop-color="#ff9d43"/><stop offset="1" stop-color="#d94a56"/></linearGradient>' +
-      '<radialGradient id="mane"><stop stop-color="#f6d18a"/><stop offset=".6" stop-color="#b96a2f"/><stop offset="1" stop-color="#4d241d"/></radialGradient>' +
-      '<radialGradient id="lionface"><stop stop-color="#ffe6b1"/><stop offset=".75" stop-color="#d99b52"/><stop offset="1" stop-color="#8b4b2a"/></radialGradient>' +
-      '<linearGradient id="cape" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6b73"/><stop offset=".5" stop-color="#a80f35"/><stop offset="1" stop-color="#4c102d"/></linearGradient>' +
-      '<radialGradient id="space"><stop stop-color="#7651b8"/><stop offset=".55" stop-color="#201b4d"/><stop offset="1" stop-color="#080d22"/></radialGradient>' +
-      '<linearGradient id="nebula" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c0"/><stop offset=".25" stop-color="#e8a4ff"/><stop offset=".58" stop-color="#8067ee"/><stop offset="1" stop-color="#42d9e6"/></linearGradient></defs>' +
-      '<circle cx="50" cy="50" r="46" fill="#fff" opacity=".025"/><circle cx="50" cy="50" r="44" fill="none" stroke="#f4d58b" stroke-width=".8" opacity=".35"/>' +
-      '<g filter="drop-shadow(0 8px 5px #000b)">' + art + '</g>' +
-      '<path d="M13 87 Q50 96 87 87" fill="none" stroke="#f3d58d" stroke-width="1.4" opacity=".65"/>' +
-      '<path d="M13 15 L16 20 L21 22 L16 24 L13 29 L11 24 L6 22 L11 20Z M84 73 L86 77 L90 79 L86 81 L84 85 L82 81 L78 79 L82 77Z" fill="#fff0bd" opacity=".9"/></svg></span>').replace(/id="([^"]+)"/g, 'id="' + uid + '$1"').replace(/url\(#([^)]+)\)/g, 'url(#' + uid + '$1)');
+      '<span class="gift-object-floor"></span>' + art + '</span>';
   }
 
   function card(title, body, meta = "") {
