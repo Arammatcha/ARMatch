@@ -158,7 +158,9 @@
     .dream-gift-card:hover:before{transform:translateX(120%)}
     .gift-art{position:relative;width:90px;height:82px;display:grid;place-items:center;margin:1px auto 3px}
     .gift-glow{position:absolute;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle,#f5d58c66 0%,#b58ae833 43%,transparent 72%);filter:blur(7px);animation:giftPulse 3s ease-in-out infinite}
-    .gift-emoji{position:relative;z-index:1;font-size:43px;filter:drop-shadow(0 7px 8px #0009);animation:giftFloat 3.4s ease-in-out infinite}
+    .gift-svg{position:relative;z-index:1;width:88px;height:88px;overflow:visible;filter:drop-shadow(0 9px 10px #000b);animation:giftFloat 3.4s ease-in-out infinite}
+    .gift-art{width:104px;height:96px}
+    .gift-art-rose{filter:drop-shadow(0 0 13px #f06b9a88)}.gift-art-diamond{filter:drop-shadow(0 0 14px #6be5f588)}.gift-art-crown,.gift-art-lion{filter:drop-shadow(0 0 13px #e6bb5d99)}.gift-art-galaxy{filter:drop-shadow(0 0 14px #a78aff99)}
     .gift-ribbon{position:absolute;z-index:2;top:4px;right:8px;color:#f5d99b;font-size:17px;text-shadow:0 0 12px #e7c16a;animation:starTwinkle 2s infinite}
     .dream-gift-card>strong{color:#f2e4c7;font-size:12px}
     .gift-price{color:#e5c77f;font-size:11px;font-weight:800}
@@ -169,7 +171,8 @@
     .dream-event{display:flex;align-items:center;gap:12px;padding:11px;margin:9px 0;border:1px solid #ffffff17;border-radius:15px;background:linear-gradient(110deg,#1b1e29,#151720)}
     .dream-event.win-event{border-color:#e1bd6b88;background:linear-gradient(110deg,#342716,#1a1b24);animation:eventGlow 2.8s ease-in-out infinite}
     .dream-event.gift-event{border-color:#a58ad066;background:linear-gradient(110deg,#29203a,#171a26)}
-    .event-gift-icon{width:45px;height:45px;flex:0 0 45px;display:grid;place-items:center;border-radius:14px;background:#ffffff0b;font-size:25px}
+    .event-gift-icon{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:16px;background:radial-gradient(circle,#d8b36a20,transparent 72%),#ffffff0b;overflow:hidden}
+    .event-gift-icon .gift-svg{width:54px;height:54px;animation:none}
     .dream-event strong,.dream-event small{display:block}.dream-event strong{font-size:11px;color:#f4e6c7}.dream-event small{margin-top:5px;color:#b5b0bf;font-size:9px}
     .event-spark{margin-right:auto;color:#f3d58d;font-size:23px;animation:starTwinkle 1.7s infinite}
     .dream-gift-shop{margin-top:16px}
@@ -185,7 +188,7 @@
     @keyframes eventGlow{0%,100%{box-shadow:0 0 0 #e5c77f00}50%{box-shadow:0 0 20px #e5c77f1f}}
     @media(min-width:560px){.dream-seat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.room-gift-grid,.dream-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(min-width:760px){.dream-seat-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.room-gift-grid,.dream-gift-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-    @media(prefers-reduced-motion:reduce){.feature-content,.dream-seat,.dream-seat:after,.gift-emoji,.gift-glow,.gift-ribbon,.dream-event,.event-spark{animation:none!important;transition:none!important}}
+    @media(prefers-reduced-motion:reduce){.feature-content,.dream-seat,.dream-seat:after,.gift-svg,.gift-glow,.gift-ribbon,.dream-event,.event-spark{animation:none!important;transition:none!important}}
 
   
     /* ARAM COSMIC EXPERIENCE — cover, navigation and signature icon language */

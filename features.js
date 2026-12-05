@@ -26,6 +26,28 @@
     $("innerDetails").innerHTML = body;
     $("innerDetails").className = "feature-content";
   }
+  function giftArtwork(gift = {}) {
+    const key = String((gift.id || "") + " " + (gift.title || "")).toLowerCase();
+    const shapes = [
+      [/rose|وردة|زهرة/, "rose", '<path d="M50 78 C47 62 58 50 52 34" fill="none" stroke="#75d59a" stroke-width="4" stroke-linecap="round"/><path d="M51 58 Q34 48 29 58 Q42 69 51 58 M53 67 Q69 54 75 64 Q65 78 53 67" fill="#4da879"/><g fill="#ed668d" stroke="#ffb1c5" stroke-width="1.5"><ellipse cx="50" cy="28" rx="10" ry="15"/><ellipse cx="39" cy="31" rx="10" ry="13" transform="rotate(-42 39 31)"/><ellipse cx="61" cy="31" rx="10" ry="13" transform="rotate(42 61 31)"/><ellipse cx="50" cy="39" rx="10" ry="12"/></g><circle cx="50" cy="31" r="5" fill="#ffd36d"/>'],
+      [/coffee|قهوة|كوب/, "coffee", '<path d="M25 34 H72 V65 Q70 78 58 78 H39 Q25 76 25 63Z" fill="#c77d4c" stroke="#ffe0b3" stroke-width="3"/><path d="M72 42 H80 Q91 43 86 57 Q83 66 72 63" fill="none" stroke="#f6d8aa" stroke-width="5"/><path d="M31 43 H67" stroke="#ffe6c2" stroke-width="3" opacity=".8"/><path d="M39 26 Q32 16 40 9 M53 26 Q46 16 54 9 M66 26 Q59 16 67 9" fill="none" stroke="#e8c7ff" stroke-width="3" stroke-linecap="round"/>'],
+      [/heart|قلب/, "heart", '<path d="M50 78 C40 68 15 51 19 31 C22 13 43 12 50 29 C59 11 80 14 82 32 C84 51 61 69 50 78Z" fill="#ed4775" stroke="#ffc0d2" stroke-width="3"/><path d="M31 31 Q36 22 43 29" fill="none" stroke="#fff0f5" stroke-width="4" stroke-linecap="round"/><path d="M18 17 L21 8 M84 18 L89 10 M50 8 V2" stroke="#ffe19b" stroke-width="3" stroke-linecap="round"/>'],
+      [/crown|تاج/, "crown", '<path d="M17 34 L32 47 L49 17 L67 47 L84 31 L76 72 H25Z" fill="#e9b94f" stroke="#fff0b5" stroke-width="3" stroke-linejoin="round"/><path d="M25 58 H77 V72 H25Z" fill="#b87925"/><circle cx="50" cy="47" r="6" fill="#9b72ef" stroke="#fff" stroke-width="2"/><circle cx="31" cy="39" r="4" fill="#68d7e7"/><circle cx="69" cy="39" r="4" fill="#f27b9d"/>'],
+      [/diamond|ألماس|الماسة/, "diamond", '<path d="M20 35 L34 17 H66 L81 35 L50 80Z" fill="#63d9e7" stroke="#d9fbff" stroke-width="3" stroke-linejoin="round"/><path d="M20 35 H81 M34 17 L42 35 L50 80 L59 35 L66 17" fill="none" stroke="#efffff" stroke-width="2.5"/><path d="M34 17 L50 8 L66 17" fill="#b9f6ff" stroke="#eaffff" stroke-width="2"/>'],
+      [/car|سيارة|سياره/, "car", '<path d="M20 55 L28 34 Q31 27 40 27 H63 Q70 27 74 36 L82 55 V68 H17 V57Z" fill="#b8c5d9" stroke="#fff0c5" stroke-width="3"/><path d="M34 33 H62 L71 50 H27Z" fill="#344b70" stroke="#d8f3ff" stroke-width="2"/><path d="M18 54 H82" stroke="#f3d17b" stroke-width="4"/><circle cx="32" cy="68" r="8" fill="#151923" stroke="#e6c16f" stroke-width="3"/><circle cx="68" cy="68" r="8" fill="#151923" stroke="#e6c16f" stroke-width="3"/>'],
+      [/castle|قلعة|قصر/, "castle", '<path d="M18 77 V38 H29 V26 H40 V39 H60 V26 H71 V39 H82 V77Z" fill="#a99ae0" stroke="#e8dcff" stroke-width="3"/><path d="M39 77 V57 Q50 42 61 57 V77" fill="#332b54" stroke="#f5dba1" stroke-width="3"/><path d="M18 38 L24 20 L30 38 M60 39 L66 20 L72 39" fill="#e7bd68" stroke="#ffe8b2" stroke-width="2"/><path d="M12 78 H88" stroke="#f2d58d" stroke-width="4" stroke-linecap="round"/>'],
+      [/rocket|صاروخ/, "rocket", '<path d="M50 10 Q76 27 64 60 L50 76 L36 60 Q24 27 50 10Z" fill="#e6e8f5" stroke="#fff0c4" stroke-width="3"/><circle cx="50" cy="39" r="8" fill="#6bcde4" stroke="#fff" stroke-width="3"/><path d="M36 52 L20 66 L38 65 M64 52 L80 66 L62 65" fill="#d56b87" stroke="#ffc2ce" stroke-width="2"/><path d="M43 72 L50 91 L57 72" fill="#ff9b45" stroke="#ffe2a0" stroke-width="2"/>'],
+      [/lion|أسد|اسد/, "lion", '<circle cx="50" cy="48" r="36" fill="#bd7937" stroke="#f7d28c" stroke-width="4"/><circle cx="50" cy="48" r="25" fill="#f0c27a" stroke="#ffe7b4" stroke-width="3"/><path d="M36 43 Q41 37 45 43 M55 43 Q60 37 65 43" fill="none" stroke="#4a2c24" stroke-width="4" stroke-linecap="round"/><path d="M45 55 Q50 61 55 55 Q50 68 45 55Z" fill="#74413a"/><path d="M27 48 L16 42 M73 48 L84 42 M32 64 L23 72 M68 64 L77 72" stroke="#f7d28c" stroke-width="3" stroke-linecap="round"/>'],
+      [/galaxy|كون|مجرة/, "galaxy", '<ellipse cx="50" cy="49" rx="38" ry="17" transform="rotate(-28 50 49)" fill="none" stroke="#a88aff" stroke-width="8" opacity=".8"/><ellipse cx="50" cy="49" rx="35" ry="14" transform="rotate(38 50 49)" fill="none" stroke="#67d9e7" stroke-width="4"/><circle cx="50" cy="49" r="16" fill="#f2c96d" stroke="#fff0bd" stroke-width="3"/><circle cx="50" cy="49" r="8" fill="#fff4c8"/><circle cx="18" cy="23" r="3" fill="#fff"/><circle cx="82" cy="76" r="3" fill="#fff"/>']
+    ];
+    const match = shapes.find(([pattern]) => pattern.test(key));
+    const slug = match ? match[1] : "royal";
+    const art = match ? match[2] : '<path d="M20 36 L50 20 L80 36 V72 H20Z" fill="#a987d8" stroke="#f6e2ad" stroke-width="3"/><path d="M20 36 L50 52 L80 36 M50 52 V81" fill="none" stroke="#ffe5a4" stroke-width="3"/><path d="M39 20 V11 H61 V20" fill="none" stroke="#f5d68e" stroke-width="4"/><path d="M50 11 C40 1 31 12 50 22 C69 12 60 1 50 11Z" fill="#e9bd62"/>';
+    return '<svg class="gift-svg gift-art-' + slug + '" viewBox="0 0 100 100" role="img" aria-label="' +
+      escapeHtml(gift.title || "هدية فاخرة") + '" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="43" fill="#ffffff" opacity=".035"/><g filter="drop-shadow(0 8px 7px #0009)">' +
+      art + '</g><path d="M14 84 Q50 94 86 84" fill="none" stroke="#f3d58d" stroke-width="1.5" opacity=".55"/></svg>';
+  }
+
   function card(title, body, meta = "") {
     return '<article class="feature-card"><div class="feature-card-head"><strong>' +
       escapeHtml(title) + '</strong><small>' + escapeHtml(meta) +
@@ -254,7 +276,7 @@
     target.innerHTML = (data || []).map(event => {
       const p = event.payload || {};
       if (event.event_type === "gift_sent") {
-        return '<article class="dream-event gift-event"><div class="event-gift-icon">' + escapeHtml(p.emoji || "🎁") +
+        return '<article class="dream-event gift-event"><div class="event-gift-icon">' + giftArtwork({id:p.gift_id,title:p.gift_title,emoji:p.emoji}) +
           '</div><div><strong>' + escapeHtml(p.gift_title || "هدية جديدة") + '</strong><small>هدية وصلت إلى أحد الأصدقاء داخل الغرفة</small></div><span class="event-spark">✧</span></article>';
       }
       const winner = escapeHtml(p.winner_name || "أحد الأعضاء");
@@ -288,8 +310,7 @@
       '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.display_name || p.username || "عضو") + '</option>'
     ).join("");
     target.innerHTML = (giftResult.data || []).map(g =>
-      '<article class="dream-gift-card"><div class="gift-art"><span class="gift-glow"></span><span class="gift-emoji">' +
-      escapeHtml(g.emoji || "🎁") + '</span><span class="gift-ribbon">✦</span></div><strong>' +
+      '<article class="dream-gift-card"><div class="gift-art"><span class="gift-glow"></span>' + giftArtwork(g) + '<span class="gift-ribbon">✦</span></div><strong>' +
       escapeHtml(g.title) + '</strong><span class="gift-price">' + Number(g.coin_price) + ' 🪙</span>' +
       '<select id="room-gift-recipient-' + escapeHtml(g.id) + '" aria-label="مستلم الهدية">' + peopleOptions + '</select>' +
       button("أرسل الهدية", "room-gift-send", 'data-id="' + escapeHtml(g.id) + '" data-room-id="' + escapeHtml(roomId) + '"') +
@@ -354,7 +375,7 @@
       balance.toLocaleString() + ' 🪙</strong><p class="feature-empty">50 عملة ترحيبية تُمنح مرة واحدة لكل حساب جديد.</p>');
     const gifts = (giftsResult.data || []).map(g =>
       '<article class="dream-gift-card gift-shop-card"><div class="gift-art"><span class="gift-glow"></span>' +
-      '<span class="gift-emoji">' + escapeHtml(g.emoji || "🎁") + '</span><span class="gift-ribbon">✦</span></div>' +
+      giftArtwork(g) + '<span class="gift-ribbon">✦</span></div>' +
       '<strong>' + escapeHtml(g.title) + '</strong><span class="gift-price">' + Number(g.coin_price) + ' 🪙</span>' +
       '<label for="gift-recipient-' + escapeHtml(g.id) + '">إهداء إلى</label>' +
       '<select id="gift-recipient-' + escapeHtml(g.id) + '" class="gift-recipient">' + options + '</select>' +
