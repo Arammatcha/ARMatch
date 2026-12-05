@@ -3,6 +3,7 @@ name: Validate ARAM CHAT feature layer
 on:
   push:
     branches:
+      - main
       - develop/aram-chat-full-build
   pull_request:
     branches:
@@ -21,4 +22,4 @@ jobs:
       - name: Validate feature JavaScript syntax
         run: node --check features.js
       - name: Verify feature script is loaded by the app
-        run: grep -F '<script src="./features.js"></script>' index.html
+        run: grep -E '<script src="\\./features\\.js(\\?[^\"]*)?"> </script>' index.html
