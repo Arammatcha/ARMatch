@@ -404,7 +404,7 @@
       '<small>' + (balance >= Number(g.coin_price) ? 'جاهزة لتصل إلى صديقك' : 'ينقصك ' +
       (Number(g.coin_price)-balance).toLocaleString() + ' عملة') + '</small></article>'
     ).join("") || '<p class="feature-empty">لا توجد هدايا متاحة حالياً.</p>';
-    $("innerDetails").innerHTML = walletCard + '<section class="dream-gift-shop"><div class="dream-section-head"><div><small>كل هدية تحمل حكاية</small><h3>اختر هديتك</h3></div><span>10 تصاميم</span></div><div class="dream-gift-grid">' + gifts + '</div></section>';
+    $("innerDetails").innerHTML = walletCard + '<section class="dream-gift-shop"><div class="dream-section-head"><div><small>كل هدية تحمل حكاية</small><h3>اختر هديتك</h3></div><span>' + (giftsResult.data || []).length + ' هدايا متاحة</span></div><div class="dream-gift-grid">' + gifts + '</div></section>';
   }
 
   async function sendGift(giftId, trigger, roomId = null) {
