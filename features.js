@@ -260,7 +260,7 @@
       '<label for="gift-recipient-' + escapeHtml(g.id) + '">إرسال إلى</label>' +
       '<select id="gift-recipient-' + escapeHtml(g.id) + '" class="gift-recipient">' + options + '</select>' +
       '<div class="feature-actions">' + button("إرسال الهدية", "gift-send", 'data-id="' + escapeHtml(g.id) + '"' +
-      (balance < Number(g.coin_price) || !people.length ? ' disabled' : '') + ' class="feature-btn primary"') + '</div>' +
+      (balance < Number(g.coin_price) || !people.length ? ' disabled' : '') + '') + '</div>' +
       '<small>' + (balance >= Number(g.coin_price) ? 'رصيدك يكفي للإرسال.' : 'ينقصك ' +
       (Number(g.coin_price) - balance).toLocaleString() + ' عملة.') + '</small>'
     )).join("") || '<p class="feature-empty">لا توجد هدايا متاحة حالياً.</p>';
