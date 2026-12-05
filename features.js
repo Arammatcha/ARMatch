@@ -1,0 +1,419 @@
+/* ARAM CHAT - feature layer
+ * Uses the existing Supabase client and existing RLS policies.
+ * No privileged keys are used in the browser.
+ */
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+  const message = (text, error = false) => {
+    const host = $("innerDescription");
+    if (!host) return;
+    host.textContent = text;
+    host.style.color = error ? "#ff9c9c" : "";
+  };
+  const db = () => window.aramDb || null;
+  const user = () => window.aramUser || null;
+  const host = () => $("innerPage");
+
+  function setPage(title, description, body) {
+    $("innerTitle").textContent = title;
+    $("innerDescription").textContent = description;
+    $("innerIcon").textContent = "✦";
+    $("innerStatus").textContent = "";
+    $("innerDetails").innerHTML = body;
+    $("innerDetails").className = "feature-content";
+  }
+  function card(title, body, meta = "") {
+    return '<article class="feature-card"><div class="feature-card-head"><strong>' +
+      escapeHtml(title) + '</strong><small>' + escapeHtml(meta) +
+      '</small></div><div>' + body + '</div></article>';
+  }
+  function button(label, action, attrs = "") {
+    return '<button type="button" class="feature-btn" data-action="' + action + '" ' + attrs + '>' +
+      escapeHtml(label) + '</button>';
+  }
+
+  async function storiesPage() {
+    setPage("القصص", "قصص الأصدقاء النشطة — تختفي تلقائياً بعد 24 ساعة.", '<div class="feature-loading">جارٍ تحميل القصص…</div>');
+    const client = db();
+    if (!client) return message("تعذر الاتصال بقاعدة البيانات.", true);
+    const { data, error } = await client.from("stories")
+      .select("id,user_id,media_url,media_type,created_at,expires_at")
+      .gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(50);
+    if (error) return message("تعذر تحميل القصص: " + error.message, true);
+    const stories = data || [];
+    const list = stories.length ? stories.map(s => card(
+      "قصة " + s.media_type,
+      '<a href="' + escapeHtml(s.media_url) + '" target="_blank" rel="noopener noreferrer">فتح الوسائط</a>' +
+      '<div class="feature-actions">' +
+      button("إعجاب", "story-like", 'data-id="' + escapeHtml(s.id) + '"') +
+      button("تعليق", "story-comment", 'data-id="' + escapeHtml(s.id) + '"') +
+      button("مشاهدة", "story-view", 'data-id="' + escapeHtml(s.id) + '"') +
+      '</div><small>تنتهي: ' + new Date(s.expires_at).toLocaleString() + '</small>',
+      new Date(s.created_at).toLocaleString()
+    )).join("") : '<p class="feature-empty">لا توجد قصص نشطة حالياً.</p>';
+    const form = '<form id="storyCreateForm" class="feature-form"><label>رابط صورة أو فيديو HTTPS</label>' +
+      '<input name="media_url" type="url" required placeholder="https://…" pattern="https://.+" />' +
+      '<label>نوع الوسائط</label><select name="media_type"><option value="image">صورة</option><option value="video">فيديو</option></select>' +
+      '<button class="feature-btn primary" type="submit">نشر قصة</button></form>';
+    $("innerDetails").innerHTML = form + list;
+    $("storyCreateForm").addEventListener("submit", createStory);
+  }
+
+  async function createStory(event) {
+    event.preventDefault();
+    const client = db(), current = user();
+    if (!client || !current) return;
+    const form = new FormData(event.currentTarget);
+    const url = String(form.get("media_url") || "").trim();
+    if (!url.startsWith("https://")) return message("يجب أن يبدأ رابط الوسائط بـ HTTPS.", true);
+    const { error } = await client.from("stories").insert({
+      user_id: current.id, media_url: url, media_type: form.get("media_type")
+    });
+    if (error) return message("تعذر نشر القصة: " + error.message, true);
+    await storiesPage();
+  }
+
+  async function storyAction(action, id) {
+    const client = db(), current = user();
+    if (!client || !current) return;
+    if (action === "story-like") {
+      const { error } = await client.from("story_likes").insert({ story_id: id, user_id: current.id });
+      if (error && !String(error.message).toLowerCase().includes("duplicate"))
+        return message("تعذر تسجيل الإعجاب: " + error.message, true);
+      return message("تم تسجيل إعجابك.");
+    }
+    if (action === "story-view") {
+      const { error } = await client.from("story_views").insert({ story_id: id, viewer_id: current.id });
+      if (error && !String(error.message).toLowerCase().includes("duplicate"))
+        return message("تعذر تسجيل المشاهدة: " + error.message, true);
+      return message("تم تسجيل المشاهدة.");
+    }
+    const content = window.prompt("اكتب تعليقك على القصة:");
+    if (!content || !content.trim()) return;
+    const { error } = await client.from("story_comments").insert({
+      story_id: id, user_id: current.id, content: content.trim().slice(0, 500)
+    });
+    if (error) return message("تعذر إضافة التعليق: " + error.message, true);
+    message("تم نشر تعليقك.");
+  }
+
+  async function roomsPage() {
+    setPage("الغرف الصوتية", "تصفح الغرف العامة وانضم إليها. واجهة الصوت الحي تحتاج تفعيل مزود صوت آمن قبل تشغيل المايك.", '<div class="feature-loading">جارٍ تحميل الغرف…</div>');
+    const client = db();
+    if (!client) return message("تعذر الاتصال بقاعدة البيانات.", true);
+    const { data, error } = await client.from("rooms")
+      .select("id,title,description,created_at,created_by,is_public,is_active")
+      .eq("is_public", true).eq("is_active", true).order("created_at", { ascending: false }).limit(50);
+    if (error) return message("تعذر تحميل الغرف: " + error.message, true);
+    const list = (data || []).map(r => card(
+      r.title,
+      '<p>' + escapeHtml(r.description || "غرفة أصدقاء ارام شات") + '</p>' +
+      button("انضم إلى الغرفة", "room-join", 'data-id="' + escapeHtml(r.id) + '"'),
+      new Date(r.created_at).toLocaleString()
+    )).join("") || '<p class="feature-empty">لا توجد غرف عامة حالياً. أنشئ أول غرفة!</p>';
+    const form = '<form id="roomCreateForm" class="feature-form"><label>اسم الغرفة</label>' +
+      '<input name="title" maxlength="60" minlength="2" required placeholder="مثلاً: سهرة الأصدقاء" />' +
+      '<label>وصف الغرفة</label><input name="description" maxlength="300" placeholder="وصف مختصر" />' +
+      '<button class="feature-btn primary" type="submit">إنشاء غرفة عامة</button></form>';
+    $("innerDetails").innerHTML = form + list;
+    $("roomCreateForm").addEventListener("submit", createRoom);
+  }
+
+  async function createRoom(event) {
+    event.preventDefault();
+    const client = db(), current = user();
+    if (!client || !current) return;
+    const form = new FormData(event.currentTarget);
+    const { data, error } = await client.from("rooms").insert({
+      title: String(form.get("title") || "").trim(),
+      description: String(form.get("description") || "").trim(),
+      created_by: current.id, is_public: true, is_active: true
+    }).select("id").single();
+    if (error) return message("تعذر إنشاء الغرفة: " + error.message, true);
+    const joined = await client.from("room_members").insert({
+      room_id: data.id, user_id: current.id, role: "host", is_muted: true
+    });
+    if (joined.error) return message("أنشئت الغرفة لكن تعذر تسجيل دخولك إليها: " + joined.error.message, true);
+    await roomsPage();
+  }
+
+  let activeRoomChannel = null;
+
+  async function renderRoomMembers(id) {
+    const target = $("roomMemberList");
+    if (!target) return;
+    const { data: members, error } = await db().from("room_members")
+      .select("user_id,role,seat,is_muted,joined_at").eq("room_id", id).order("joined_at");
+    if (error) { target.textContent = "تعذر تحديث الأعضاء: " + error.message; return; }
+    const ids = (members || []).map(m => m.user_id);
+    let profiles = [];
+    if (ids.length) {
+      const result = await db().from("profiles").select("id,display_name,username,avatar_url").in("id", ids);
+      if (result.error) { target.textContent = "تعذر تحميل أسماء الأعضاء: " + result.error.message; return; }
+      profiles = result.data || [];
+    }
+    const byId = new Map(profiles.map(p => [p.id, p]));
+    target.innerHTML = (members || []).map(m => {
+      const p = byId.get(m.user_id) || {};
+      const name = p.display_name || p.username || ("عضو " + m.user_id.slice(0, 8));
+      const seat = m.seat ? (" · المقعد " + m.seat) : "";
+      const status = m.is_muted ? "مكتوم" : "الميكروفون مفتوح";
+      return '<div class="feature-card"><strong>' + escapeHtml(name) + '</strong><small>' +
+        escapeHtml(m.role + seat + " · " + status) + '</small></div>';
+    }).join("") || '<p class="feature-empty">لا يوجد أعضاء حالياً.</p>';
+  }
+
+  async function joinRoom(id) {
+    const client = db(), current = user();
+    if (!client || !current) return;
+    const { error } = await client.from("room_members").upsert({
+      room_id: id, user_id: current.id, role: "listener", is_muted: true
+    }, { onConflict: "room_id,user_id", ignoreDuplicates: true });
+    if (error) return message("تعذر الانضمام: " + error.message, true);
+    const { data, error: roomError } = await client.from("rooms")
+      .select("id,title,description").eq("id", id).maybeSingle();
+    if (roomError || !data) return message("تعذر فتح الغرفة.", true);
+    setPage(data.title, "أنت داخل الغرفة كمستمع. ستتحدث قائمة الأعضاء والموسيقى لحظياً؛ المايك الحي يحتاج مزود WebRTC آمن.", 
+      '<div class="feature-card"><p>' + escapeHtml(data.description || "") + '</p>' +
+      '<strong>الأعضاء داخل الغرفة</strong><div id="roomMemberList">جارٍ تحديث الأعضاء…</div>' +
+      button("مغادرة الغرفة", "room-leave", 'data-id="' + escapeHtml(id) + '"') +
+      '</div><form id="roomMusicForm" class="feature-form"><strong>إضافة موسيقى مرخصة</strong>' +
+      '<label>اسم المقطع</label><input name="title" maxlength="120" required />' +
+      '<label>الفنان</label><input name="artist" maxlength="120" required />' +
+      '<label>رابط ملف صوتي HTTPS</label><input name="media_url" type="url" pattern="https://.+" required placeholder="https://…" />' +
+      '<label>مصدر الحقوق</label><select name="source"><option value="user_owned">أملك الحقوق</option><option value="public_domain">ملكية عامة</option><option value="licensed">مرخص</option></select>' +
+      '<button class="feature-btn primary" type="submit">إضافة إلى قائمة التشغيل</button></form>' +
+      '<h3>قائمة تشغيل الغرفة</h3><div id="roomMusicList" class="feature-content">جارٍ التحميل…</div>' +
+      '<p class="feature-empty">التشغيل عبر مشغل المتصفح محلي حالياً؛ لم تتم مزامنة الصوت بين الأعضاء بعد.</p>');
+    $("roomMusicForm").addEventListener("submit", addRoomMusic.bind(null,id));
+    if (activeRoomChannel) await client.removeChannel(activeRoomChannel);
+    activeRoomChannel = client.channel("room-live-" + id)
+      .on("postgres_changes", {event:"*",schema:"public",table:"room_members",filter:"room_id=eq." + id}, () => renderRoomMembers(id))
+      .on("postgres_changes", {event:"*",schema:"public",table:"room_music_queue",filter:"room_id=eq." + id}, () => renderRoomMusic(id))
+      .subscribe();
+    await renderRoomMembers(id);
+    await renderRoomMusic(id);
+  }
+
+  async function renderRoomMusic(id) {
+    const {data,error}=await db().from("room_music_queue").select("id,title,artist,media_url,source,created_at")
+      .eq("room_id",id).eq("is_active",true).order("position").order("created_at");
+    const target=$("roomMusicList");
+    if (!target) return;
+    if (error) { target.textContent="تعذر تحميل الموسيقى: "+error.message; return; }
+    target.innerHTML=(data||[]).map(track=>card(
+      track.title,
+      '<p>'+escapeHtml(track.artist)+' · '+escapeHtml(track.source)+'</p>' +
+      '<audio controls preload="none" style="width:100%" src="'+escapeHtml(track.media_url)+'"></audio>',
+      new Date(track.created_at).toLocaleString()
+    )).join("") || '<p class="feature-empty">قائمة التشغيل فارغة.</p>';
+  }
+
+  async function addRoomMusic(id,event) {
+    event.preventDefault();
+    const form=new FormData(event.currentTarget);
+    const url=String(form.get("media_url")||"").trim();
+    if (!url.startsWith("https://")) return message("يجب أن يكون رابط الصوت HTTPS.",true);
+    const {error}=await db().from("room_music_queue").insert({
+      room_id:id, added_by:user().id, title:String(form.get("title")||"").trim(),
+      artist:String(form.get("artist")||"").trim(), media_url:url,
+      source:form.get("source"), position:Date.now()%1000000, is_active:true
+    });
+    if (error) return message("تعذرت إضافة الموسيقى: "+error.message,true);
+    event.currentTarget.reset();
+    await renderRoomMusic(id);
+  }
+
+  async function leaveRoom(id) {
+    if (activeRoomChannel) { await db().removeChannel(activeRoomChannel); activeRoomChannel = null; }
+    const { error } = await db().from("room_members").delete().eq("room_id", id).eq("user_id", user().id);
+    if (error) return message("تعذر مغادرة الغرفة: " + error.message, true);
+    await roomsPage();
+  }
+
+  async function giftsPage() {
+    setPage("الهدايا والمحفظة", "أرسل الهدايا للأصدقاء باستخدام رصيدك. كل عملية تُنفّذ وتُراجع داخل قاعدة البيانات.", '<div class="feature-loading">جارٍ تحميل المحفظة والهدايا…</div>');
+    const [walletResult, giftsResult, peopleResult] = await Promise.all([
+      db().from("wallet_balances").select("balance").eq("user_id", user().id).maybeSingle(),
+      db().from("gifts_catalog").select("id,title,emoji,coin_price").eq("is_active", true).order("sort_order"),
+      db().from("profiles").select("id,display_name,username,aram_id").neq("id", user().id).order("display_name").limit(100)
+    ]);
+    if (walletResult.error) return message("تعذر تحميل رصيدك: " + walletResult.error.message, true);
+    if (giftsResult.error) return message("تعذر تحميل الهدايا: " + giftsResult.error.message, true);
+    if (peopleResult.error) return message("تعذر تحميل قائمة الأصدقاء: " + peopleResult.error.message, true);
+    const balance = walletResult.data ? Number(walletResult.data.balance) : 0;
+    const people = peopleResult.data || [];
+    const options = '<option value="">اختر المستلم</option>' + people.map(p =>
+      '<option value="' + escapeHtml(p.id) + '">' +
+      escapeHtml(p.display_name || p.username || ("عضو #" + (p.aram_id || ""))) +
+      (p.aram_id ? " · ARAM " + escapeHtml(p.aram_id) : "") + '</option>'
+    ).join("");
+    const walletCard = card("محفظتك", '<strong style="font-size:1.35rem;color:#d8b45a">' +
+      balance.toLocaleString() + ' 🪙</strong><p class="feature-empty">50 عملة ترحيبية تُمنح مرة واحدة لكل حساب جديد.</p>');
+    const gifts = (giftsResult.data || []).map(g => card(
+      g.emoji + " " + g.title,
+      '<strong>' + Number(g.coin_price) + ' عملة</strong>' +
+      '<label for="gift-recipient-' + escapeHtml(g.id) + '">إرسال إلى</label>' +
+      '<select id="gift-recipient-' + escapeHtml(g.id) + '" class="gift-recipient">' + options + '</select>' +
+      '<div class="feature-actions">' + button("إرسال الهدية", "gift-send", 'data-id="' + escapeHtml(g.id) + '"' +
+      (balance < Number(g.coin_price) || !people.length ? ' disabled' : '') + '') + '</div>' +
+      '<small>' + (balance >= Number(g.coin_price) ? 'رصيدك يكفي للإرسال.' : 'ينقصك ' +
+      (Number(g.coin_price) - balance).toLocaleString() + ' عملة.') + '</small>'
+    )).join("") || '<p class="feature-empty">لا توجد هدايا متاحة حالياً.</p>';
+    $("innerDetails").innerHTML = walletCard + '<h3>الهدايا المتاحة</h3>' + gifts;
+  }
+
+  async function sendGift(giftId, trigger) {
+    const recipientSelect = $("gift-recipient-" + giftId);
+    const recipientId = recipientSelect && recipientSelect.value;
+    if (!recipientId) return message("اختر صديقاً قبل إرسال الهدية.", true);
+    if (recipientId === user().id) return message("لا يمكنك إرسال هدية إلى نفسك.", true);
+    trigger.disabled = true;
+    trigger.textContent = "جارٍ الإرسال…";
+    const { data, error } = await db().rpc("send_gift", {
+      p_recipient_id: recipientId,
+      p_gift_id: giftId,
+      p_room_id: null,
+      p_request_id: crypto.randomUUID()
+    });
+    if (error) {
+      trigger.disabled = false;
+      trigger.textContent = "إرسال الهدية";
+      const known = {
+        insufficient_funds: "رصيدك غير كافٍ لهذه الهدية.",
+        gift_unavailable: "هذه الهدية لم تعد متاحة.",
+        recipient_not_found: "لم يتم العثور على المستلم."
+      };
+      const reason = Object.keys(known).find(k => error.message.includes(k));
+      return message(reason ? known[reason] : "تعذر إرسال الهدية: " + error.message, true);
+    }
+    message("تم إرسال الهدية بنجاح! رصيدك الجديد: " +
+      Number(data.sender_balance).toLocaleString() + " عملة.");
+    await giftsPage();
+  }
+
+  let activeConversationId = null;
+  let activeChatChannel = null;
+
+  async function chatsPage() {
+    activeConversationId = null;
+    if (activeChatChannel) { await db().removeChannel(activeChatChannel); activeChatChannel = null; }
+    setPage("المحادثات", "محادثاتك الخاصة — اختر صديقاً لبدء محادثة.", '<div class="feature-loading">جارٍ تحميل المحادثات…</div>');
+    const client = db(), current = user();
+    const { data: memberships, error } = await client.from("conversation_members")
+      .select("conversation_id,joined_at").eq("user_id", current.id).order("joined_at", { ascending: false });
+    if (error) return message("تعذر تحميل المحادثات: " + error.message, true);
+    const ids = (memberships || []).map(x => x.conversation_id);
+    let conversations = [];
+    if (ids.length) {
+      const result = await client.from("conversations").select("id,created_at").in("id", ids).order("created_at", {ascending:false});
+      if (result.error) return message("تعذر تحميل المحادثات: " + result.error.message, true);
+      conversations = result.data || [];
+    }
+    const { data: profiles, error: profileError } = await client.from("profiles")
+      .select("id,username,display_name,aram_id").neq("id", current.id).order("display_name").limit(40);
+    if (profileError) return message("تعذر تحميل قائمة الأصدقاء: " + profileError.message, true);
+    const convoHtml = conversations.map(x => card("محادثة خاصة", 
+      button("فتح المحادثة", "chat-open", 'data-id="' + escapeHtml(x.id) + '"'),
+      new Date(x.created_at).toLocaleString()
+    )).join("") || '<p class="feature-empty">لا توجد محادثات بعد. ابدأ محادثتك الأولى من قائمة الأصدقاء.</p>';
+    const peopleHtml = (profiles || []).map(p => card(
+      p.display_name || p.username || ("عضو #" + (p.aram_id || "")),
+      button("بدء محادثة", "chat-start", 'data-user-id="' + escapeHtml(p.id) + '"'),
+      p.aram_id ? ("ARAM ID: " + p.aram_id) : (p.username || "")
+    )).join("") || '<p class="feature-empty">لا يوجد أعضاء آخرون بعد.</p>';
+    $("innerDetails").innerHTML = '<h3>محادثاتي</h3>' + convoHtml + '<h3>ابدأ محادثة جديدة</h3>' + peopleHtml;
+  }
+
+  async function startConversation(peerId) {
+    const client = db(), current = user();
+    if (!peerId || peerId === current.id) return;
+    const id = crypto.randomUUID();
+    const created = await client.from("conversations").insert({id, created_by: current.id});
+    if (created.error) return message("تعذر إنشاء المحادثة: " + created.error.message, true);
+    const members = await client.from("conversation_members").insert([
+      {conversation_id:id,user_id:current.id},
+      {conversation_id:id,user_id:peerId}
+    ]);
+    if (members.error) return message("تم إنشاء المحادثة لكن تعذرت إضافة المشاركين: " + members.error.message, true);
+    await openConversation(id);
+  }
+
+  async function openConversation(id) {
+    const client = db(), current = user();
+    const allowed = await client.from("conversation_members").select("conversation_id")
+      .eq("conversation_id", id).eq("user_id", current.id).maybeSingle();
+    if (allowed.error || !allowed.data) return message("هذه المحادثة ليست ضمن عضويتك.", true);
+    activeConversationId = id;
+    if (activeChatChannel) await client.removeChannel(activeChatChannel);
+    setPage("المحادثة الخاصة", "تُنقل الرسائل عبر اتصال HTTPS وتظهر فقط لأعضاء المحادثة وفق سياسات قاعدة البيانات؛ التشفير التام بين الطرفين غير مفعّل حالياً.", '<div class="feature-loading">جارٍ تحميل الرسائل…</div>');
+    await refreshMessages();
+    activeChatChannel = client.channel("chat-" + id)
+      .on("postgres_changes", {event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq." + id}, () => refreshMessages())
+      .subscribe();
+  }
+
+  async function refreshMessages() {
+    if (!activeConversationId) return;
+    const {data,error} = await db().from("messages").select("id,sender_id,content,created_at")
+      .eq("conversation_id",activeConversationId).order("created_at",{ascending:true}).limit(150);
+    if (error) return message("تعذر تحميل الرسائل: " + error.message, true);
+    const items = (data || []).map(m => card(
+      m.sender_id === user().id ? "أنت" : "الطرف الآخر",
+      '<p style="white-space:pre-wrap;overflow-wrap:anywhere">' + escapeHtml(m.content) + '</p>',
+      new Date(m.created_at).toLocaleString()
+    )).join("") || '<p class="feature-empty">ابدأ المحادثة بإرسال أول رسالة.</p>';
+    $("innerDetails").innerHTML =
+      button("العودة إلى المحادثات", "chat-back") +
+      '<form id="messageForm" class="feature-form"><label>رسالتك</label><textarea name="content" rows="3" maxlength="4000" required placeholder="اكتب رسالتك هنا…"></textarea><button class="feature-btn primary" type="submit">إرسال الرسالة</button></form>' + items;
+    $("messageForm").addEventListener("submit", sendMessage);
+  }
+
+  async function sendMessage(event) {
+    event.preventDefault();
+    const content = String(new FormData(event.currentTarget).get("content") || "").trim();
+    if (!content || !activeConversationId) return;
+    const {error} = await db().from("messages").insert({
+      conversation_id:activeConversationId, sender_id:user().id, content:content.slice(0,4000)
+    });
+    if (error) return message("تعذر إرسال الرسالة: " + error.message, true);
+    event.currentTarget.reset();
+    await refreshMessages();
+  }
+
+  async function render(page) {
+    if (page !== "rooms" && activeRoomChannel) { await db().removeChannel(activeRoomChannel); activeRoomChannel = null; }
+    if (page === "stories") return storiesPage();
+    if (page === "rooms") return roomsPage();
+    if (page === "gifts") return giftsPage();
+    if (page === "chats") return chatsPage();
+    if (page === "games") return setPage("الألعاب", "سيتم بناء ألعاب الغرف بعد استقرار الصوت والغرف ونظام الرصيد.", '<p class="feature-empty">الألعاب غير مفعّلة بعد؛ لا نعرض لعبة وهمية أو نتائج غير حقيقية.</p>');
+  }
+
+  document.addEventListener("click", (event) => {
+    const el = event.target.closest("[data-action]");
+    if (!el) return;
+    const { action, id } = el.dataset;
+    if (action.startsWith("story-")) storyAction(action, id);
+    if (action === "gift-send") sendGift(id, el);
+    if (action === "room-join") joinRoom(id);
+    if (action === "room-leave") leaveRoom(id);
+    if (action === "chat-start") startConversation(el.dataset.userId);
+    if (action === "chat-open") openConversation(id);
+    if (action === "chat-back") chatsPage();
+  });
+  document.addEventListener("click", (event) => {
+    const nav = event.target.closest("[data-page]");
+    if (!nav) return;
+    const page = nav.dataset.page;
+    if (page !== "home") setTimeout(() => render(page), 0);
+  });
+  window.addEventListener("aram:ready", () => {
+    const userNow = user();
+    if (userNow) render("home");
+  });
+})();

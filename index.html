@@ -84,7 +84,7 @@
       background:linear-gradient(145deg,#e8cd91,#9b7134);color:#17120a;font-size:19px;font-weight:800}
     .profile-row strong{display:block;font-size:14px}
     .profile-row small{display:block;margin-top:5px;color:var(--muted);font-size:11px;direction:ltr;text-align:right}
-    .bottom-nav{position:fixed;z-index:8;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);
+    .bottom-nav{position:fixed;z-index:8;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);
       padding:9px 7px calc(9px + env(safe-area-inset-bottom));border-top:1px solid #ffffff12;
       background:rgba(14,16,20,.96);backdrop-filter:blur(18px)}
     .nav-btn{display:grid;justify-items:center;gap:4px;border:0;background:transparent;color:#858994;font-size:10px;padding:4px 0}
@@ -98,6 +98,18 @@
     .empty-state p{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.8}
     .logout{border:1px solid #7a3838;background:#241719;color:#ffb2b2;border-radius:12px;padding:10px 14px;font-size:12px}
     @media(min-width:620px){.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.content{padding-top:28px}}
+    .feature-content{display:grid;gap:12px;margin-top:14px}
+    .feature-card{background:#14171d;border:1px solid rgba(216,179,106,.2);border-radius:14px;padding:14px}
+    .feature-card-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .feature-card small,.feature-empty{color:#a7a8ad;font-size:12px}
+    .feature-form{display:grid;gap:9px;padding:14px;background:#14171d;border:1px solid rgba(216,179,106,.2);border-radius:14px}
+    .feature-form input,.feature-form select{width:100%;padding:12px;border-radius:10px;border:1px solid #353943;background:#0c0e12;color:#f5f2eb}
+    .feature-btn{border:1px solid rgba(216,179,106,.4);border-radius:10px;padding:9px 13px;background:#252018;color:#f2d99d;cursor:pointer;margin:4px 4px 4px 0}
+    .feature-btn.primary{background:linear-gradient(135deg,#e6c783,#bd9148);color:#17120a;font-weight:700}
+    .feature-actions{display:flex;flex-wrap:wrap;margin:8px 0}
+    .feature-loading{color:#d8b36a;padding:14px}
+    .feature-content a{color:#f2d99d}
+    .nav-btn{min-width:0}.nav-btn span{font-size:10px}
   </style>
 </head>
 <body>
@@ -158,6 +170,7 @@
       <button class="nav-btn" data-page="rooms"><b>◉</b><span>الغرف</span></button>
       <button class="nav-btn" data-page="games"><b>♟</b><span>الألعاب</span></button>
       <button class="nav-btn" data-page="gifts"><b>♧</b><span>الهدايا</span></button>
+      <button class="nav-btn" data-page="stories"><b>◉</b><span>القصص</span></button>
     </nav>
   </section>
 
@@ -171,6 +184,7 @@
     const loginForm = document.getElementById("loginForm");
     const signupForm = document.getElementById("signupForm");
     let db = null;
+    window.aramUser = null;
 
     function showNotice(message, isError=false) {
       authNotice.textContent = message;
@@ -191,6 +205,7 @@
       button.textContent = busy ? "يرجى الانتظار..." : (form === loginForm ? "دخول إلى ارام شات" : "إنشاء حساب");
     }
     function showApp(user) {
+      window.aramUser = user;
       const meta = user.user_metadata || {};
       const name = meta.display_name || meta.full_name || (user.email ? user.email.split("@")[0] : "صديقنا");
       document.getElementById("welcomeName").textContent = "أهلاً، " + name;
@@ -200,6 +215,7 @@
       authView.classList.add("hidden");
       appView.classList.remove("hidden");
       navigate("home");
+      window.dispatchEvent(new Event("aram:ready"));
     }
     function showAuth() {
       appView.classList.add("hidden");
@@ -279,6 +295,7 @@
       db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
+      window.aramDb = db;
       const {data, error} = await db.auth.getSession();
       if (error) showNotice("تعذر التحقق من الجلسة: " + error.message, true);
       else if (data.session && data.session.user) showApp(data.session.user);
@@ -288,5 +305,6 @@
     }
     init();
   </script>
+  <script src="./features.js"></script>
 </body>
 </html>
