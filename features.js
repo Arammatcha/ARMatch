@@ -43,8 +43,9 @@
     const match = shapes.find(([pattern]) => pattern.test(key));
     const slug = match ? match[1] : "royal";
     const art = match ? match[2] : '<path d="M50 9 L61 34 L88 38 L68 57 L73 85 L50 72 L27 85 L32 57 L12 38 L39 34Z" fill="url(#gold)" stroke="#fff0bf" stroke-width="2.5"/><circle cx="50" cy="48" r="11" fill="#9a78d9" stroke="#fff" stroke-width="2"/>';
-    return '<svg class="gift-svg gift-art-' + slug + '" viewBox="0 0 100 100" role="img" aria-label="' +
-      escapeHtml(gift.title || "هدية فاخرة") + '" xmlns="http://www.w3.org/2000/svg">' +
+    return '<span class="gift-object-shell gift-object-' + slug + '" role="img" aria-label="' +
+      escapeHtml(gift.title || "هدية فاخرة") + '"><span class="gift-object-halo"></span>' +
+      '<span class="gift-object-floor"></span><svg class="gift-svg gift-art-' + slug + '" viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' +
       '<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2bd"/><stop offset=".32" stop-color="#e9c36e"/><stop offset=".68" stop-color="#a66a2e"/><stop offset="1" stop-color="#ffe6a1"/></linearGradient>' +
       '<linearGradient id="petal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0f4"/><stop offset=".4" stop-color="#f16b91"/><stop offset="1" stop-color="#8e244c"/></linearGradient>' +
       '<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f0b5"/><stop offset="1" stop-color="#236a52"/></linearGradient>' +
@@ -62,7 +63,7 @@
       '<circle cx="50" cy="50" r="46" fill="#fff" opacity=".025"/><circle cx="50" cy="50" r="44" fill="none" stroke="#f4d58b" stroke-width=".8" opacity=".35"/>' +
       '<g filter="drop-shadow(0 8px 5px #000b)">' + art + '</g>' +
       '<path d="M13 87 Q50 96 87 87" fill="none" stroke="#f3d58d" stroke-width="1.4" opacity=".65"/>' +
-      '<path d="M13 15 L16 20 L21 22 L16 24 L13 29 L11 24 L6 22 L11 20Z M84 73 L86 77 L90 79 L86 81 L84 85 L82 81 L78 79 L82 77Z" fill="#fff0bd" opacity=".9"/></svg>';
+      '<path d="M13 15 L16 20 L21 22 L16 24 L13 29 L11 24 L6 22 L11 20Z M84 73 L86 77 L90 79 L86 81 L84 85 L82 81 L78 79 L82 77Z" fill="#fff0bd" opacity=".9"/></svg></span>';
   }
 
   function card(title, body, meta = "") {
