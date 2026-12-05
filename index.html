@@ -520,8 +520,17 @@
       const {data, error} = await db.auth.getSession();
       if (error) showNotice("تعذر التحقق من الجلسة: " + error.message, true);
       else if (data.session && data.session.user) showApp(data.session.user);
-      db.auth.onAuthStateChange((_event, session) => {
-        if (session && session.user) showApp(session.user);
+      db.auth.onAuthStateChange((event, session) => {
+        if (session && session.user) {
+          if (event === "SIGNED_IN" && window.aramUser?.id !== session.user.id) {
+            showApp(session.user);
+          }
+          return;
+        }
+        if (event === "SIGNED_OUT" || event === "USER_DELETED") {
+          window.aramUser = null;
+          showAuth();
+        }
       });
     }
     init();
