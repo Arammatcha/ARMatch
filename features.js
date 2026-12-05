@@ -373,7 +373,7 @@
   }
 
   async function giftsPage() {
-    setPage("الهدايا والمحفظة", "أرسل الهدايا للأصدقاء باستخدام رصيدك. كل عملية تُنفّذ وتُراجع داخل قاعدة البيانات.", '<div class="feature-loading">جارٍ تحميل المحفظة والهدايا…</div>');
+    setPage("متجر الهدايا الملكي", "اختر هدية استثنائية وأرسلها إلى أصدقائك — كل عملية إرسال تُنفّذ بأمان عبر قاعدة البيانات.", '<div class="feature-loading">جارٍ تجهيز متجر الهدايا…</div>');
     const [walletResult, giftsResult, peopleResult] = await Promise.all([
       db().from("wallet_balances").select("balance").eq("user_id", user().id).maybeSingle(),
       db().from("gifts_catalog").select("id,title,emoji,coin_price").eq("is_active", true).order("sort_order"),
@@ -389,20 +389,32 @@
       escapeHtml(p.display_name || p.username || ("عضو #" + (p.aram_id || ""))) +
       (p.aram_id ? " · ARAM " + escapeHtml(p.aram_id) : "") + '</option>'
     ).join("");
-    const walletCard = card("محفظتك", '<strong style="font-size:1.35rem;color:#d8b45a">' +
-      balance.toLocaleString() + ' 🪙</strong><p class="feature-empty">50 عملة ترحيبية تُمنح مرة واحدة لكل حساب جديد.</p>');
-    const gifts = (giftsResult.data || []).map(g =>
-      '<article class="dream-gift-card gift-shop-card"><div class="gift-art"><span class="gift-glow"></span>' +
-      giftArtwork(g) + '<span class="gift-ribbon">✦</span></div>' +
-      '<strong>' + escapeHtml(g.title) + '</strong><span class="gift-price">' + Number(g.coin_price) + ' 🪙</span>' +
-      '<label for="gift-recipient-' + escapeHtml(g.id) + '">إهداء إلى</label>' +
-      '<select id="gift-recipient-' + escapeHtml(g.id) + '" class="gift-recipient">' + options + '</select>' +
-      button("إرسال الهدية ✨", "gift-send", 'data-id="' + escapeHtml(g.id) + '"' +
-      (balance < Number(g.coin_price) || !people.length ? ' disabled' : '')) +
-      '<small>' + (balance >= Number(g.coin_price) ? 'جاهزة لتصل إلى صديقك' : 'ينقصك ' +
-      (Number(g.coin_price)-balance).toLocaleString() + ' عملة') + '</small></article>'
-    ).join("") || '<p class="feature-empty">لا توجد هدايا متاحة حالياً.</p>';
-    $("innerDetails").innerHTML = walletCard + '<section class="dream-gift-shop"><div class="dream-section-head"><div><small>كل هدية تحمل حكاية</small><h3>اختر هديتك</h3></div><span>10 تصاميم</span></div><div class="dream-gift-grid">' + gifts + '</div></section>';
+    const classify = (gift) => {
+      const key = String((gift.title || "") + " " + (gift.emoji || "")).toLowerCase();
+      if (/lion|أسد|اسد|galaxy|مجرة|كون|dragon|تنين|castle|قلعة|سيارة|car|يخت|طائرة/.test(key)) return "royal";
+      if (/rose|وردة|زهرة|heart|قلب|love|حب|خاتم|ring/.test(key)) return "love";
+      return "spark";
+    };
+    const featured = (giftsResult.data || []).find(g => /lion|أسد|اسد|galaxy|مجرة/.test(String(g.title || ""))) || (giftsResult.data || [])[0];
+    const wallet = '<section class="gift-wallet-hero"><div class="gift-wallet-copy"><span class="gift-kicker">ARAM PREMIUM GIFTS</span><strong>محفظتك الملكية</strong><small>رصيدك جاهز لتصنع لحظة لا تُنسى</small></div><div class="gift-wallet-balance"><b>' + balance.toLocaleString() + '</b><span>🪙 عملة</span></div><span class="gift-wallet-orbit gift-orbit-a"></span><span class="gift-wallet-orbit gift-orbit-b"></span></section>';
+    const featuredHtml = featured ? '<section class="gift-featured-stage"><div class="gift-featured-copy"><span class="gift-kicker">هدية اليوم المختارة</span><h3>' + escapeHtml(featured.title) + '</h3><p>تأثير ملكي يلفت الأنظار ويترك بصمة في الغرفة</p><strong>' + Number(featured.coin_price).toLocaleString() + ' 🪙</strong></div><div class="gift-featured-art"><span class="gift-featured-aura"></span>' + giftArtwork(featured) + '</div><span class="gift-featured-corner">✦</span></section>' : '';
+    const gifts = (giftsResult.data || []).map(g => {
+      const category = classify(g);
+      const affordable = balance >= Number(g.coin_price);
+      return '<article class="dream-gift-card gift-shop-card" data-gift-category="' + category + '"><div class="gift-card-topline"><span>' + (category === "royal" ? "✦ ملكية" : category === "love" ? "♡ رومانسية" : "✧ مميزة") + '</span><span class="gift-card-rarity">EXCLUSIVE</span></div><div class="gift-art"><span class="gift-glow"></span>' +
+        giftArtwork(g) + '<span class="gift-ribbon">✦</span></div>' +
+        '<strong>' + escapeHtml(g.title) + '</strong><span class="gift-price">' + Number(g.coin_price).toLocaleString() + ' 🪙</span>' +
+        '<label for="gift-recipient-' + escapeHtml(g.id) + '">إهداء إلى</label>' +
+        '<select id="gift-recipient-' + escapeHtml(g.id) + '" class="gift-recipient">' + options + '</select>' +
+        button("إرسال الهدية", "gift-send", 'data-id="' + escapeHtml(g.id) + '"' +
+        (!affordable || !people.length ? ' disabled' : '')) +
+        '<small>' + (affordable ? 'جاهزة لتصل إلى صديقك' : 'ينقصك ' +
+        (Number(g.coin_price)-balance).toLocaleString() + ' عملة') + '</small></article>';
+    }).join("") || '<p class="feature-empty">لا توجد هدايا متاحة حالياً.</p>';
+    $("innerDetails").innerHTML = wallet + featuredHtml +
+      '<section class="dream-gift-shop"><div class="gift-shop-heading"><div><span class="gift-kicker">THE ARAM COLLECTION</span><h3>اختر هديتك الأسطورية</h3><p>تفاصيل لامعة، حضور ملكي، ولحظات لا تُنسى</p></div><span class="gift-count">' + (giftsResult.data || []).length + ' هدية</span></div>' +
+      '<div class="gift-filter-bar" role="group" aria-label="تصنيف الهدايا"><button type="button" class="gift-filter active" data-gift-filter="all">الكل</button><button type="button" class="gift-filter" data-gift-filter="royal">الهدايا الملكية</button><button type="button" class="gift-filter" data-gift-filter="love">الرومانسية</button><button type="button" class="gift-filter" data-gift-filter="spark">المميزة</button></div>' +
+      '<div class="dream-gift-grid">' + gifts + '</div></section>';
   }
 
   async function sendGift(giftId, trigger, roomId = null) {
