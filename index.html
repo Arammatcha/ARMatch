@@ -133,6 +133,23 @@
     .dream-seat{position:relative;min-width:0;min-height:142px;padding:12px 6px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
       border:1px solid #ffffff18;border-radius:17px;background:radial-gradient(circle at 50% 0%,#ffffff12,transparent 65%),linear-gradient(160deg,#202334,#141721);
       box-shadow:inset 0 1px #ffffff12,0 8px 18px #0004;transition:transform .25s,border-color .25s,box-shadow .25s}
+    /* ARAM ROYAL SEATS — sculpted chair silhouettes, layered upholstery and gold trim */
+    .dream-seat{isolation:isolate;overflow:hidden;min-height:154px;
+      background:radial-gradient(ellipse at 50% 12%,#e5c77b20,transparent 48%),linear-gradient(155deg,#292236 0%,#171a25 58%,#10131b 100%);
+      border:1px solid #d9b66b55;box-shadow:inset 0 1px #fff2,inset 0 -14px 24px #0005,0 12px 24px #0006}
+    .dream-seat:before{content:"";position:absolute;z-index:-1;top:7px;left:22%;right:22%;height:48px;
+      border:2px solid #e7c77e88;border-bottom:0;border-radius:24px 24px 9px 9px;
+      background:linear-gradient(145deg,#80613d55,#30263d88 48%,#171923);
+      box-shadow:inset 0 0 18px #f5d99418,0 0 14px #d8b36a12}
+    .dream-seat:after{content:"";position:absolute;z-index:-1;left:16%;right:16%;bottom:5px;height:13px;
+      border:1px solid #e4c57b88;border-radius:50%;background:linear-gradient(90deg,#6f4b2b,#f2d38b 48%,#704b2a);
+      box-shadow:0 5px 12px #0008}
+    .dream-seat .seat-avatar{width:46px;height:46px;border:2px solid #e8ca83;box-shadow:0 0 0 3px #e8ca831c,0 5px 14px #0009}
+    .dream-seat.occupied{background:radial-gradient(ellipse at 50% 30%,#d8b36a2b,transparent 62%),linear-gradient(155deg,#3a2b35,#1a1b27 70%)}
+    .dream-seat.mine{border-color:#a8e8ca;box-shadow:inset 0 0 20px #65e0a812,0 0 0 1px #8ce2bf55,0 0 24px #65e0a822}
+    .dream-seat .seat-number{position:relative;z-index:1;color:#f1d99f;text-shadow:0 1px 6px #000}
+    .dream-seat .seat-avatar,.dream-seat strong,.dream-seat small,.dream-seat .seat-action,.dream-seat .seat-state{position:relative;z-index:1}
+    @media(prefers-reduced-motion:reduce){.dream-seat:before,.dream-seat:after{transition:none!important}}
     .dream-seat.empty{border-style:dashed;border-color:#a58c5a66}
     .dream-seat.empty:after{content:"";position:absolute;inset:4px;border-radius:13px;pointer-events:none;background:linear-gradient(125deg,transparent 35%,#ffffff08 50%,transparent 65%);background-size:220% 100%;animation:seatShimmer 4.5s ease-in-out infinite}
     .dream-seat.occupied{background:radial-gradient(circle at 50% 5%,#d8b36a20,transparent 65%),linear-gradient(160deg,#282338,#171923);border-color:#d8b36a55}
