@@ -71,8 +71,7 @@
     const url = String(form.get("media_url") || "").trim();
     if (!url.startsWith("https://")) return message("يجب أن يبدأ رابط الوسائط بـ HTTPS.", true);
     const { error } = await client.from("stories").insert({
-      user_id: current.id, media_url: url, media_type: form.get("media_type"),
-      expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+      user_id: current.id, media_url: url, media_type: form.get("media_type")
     });
     if (error) return message("تعذر نشر القصة: " + error.message, true);
     await storiesPage();
