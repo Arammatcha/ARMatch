@@ -269,7 +269,7 @@
     if (allowed.error || !allowed.data) return message("هذه المحادثة ليست ضمن عضويتك.", true);
     activeConversationId = id;
     if (activeChatChannel) await client.removeChannel(activeChatChannel);
-    setPage("المحادثة الخاصة", "رسائلك مشفّرة أثناء النقل عبر HTTPS وتخضع لسياسات عضوية المحادثة.", '<div class="feature-loading">جارٍ تحميل الرسائل…</div>');
+    setPage("المحادثة الخاصة", "تُنقل الرسائل عبر اتصال HTTPS وتظهر فقط لأعضاء المحادثة وفق سياسات قاعدة البيانات؛ التشفير التام بين الطرفين غير مفعّل حالياً.", '<div class="feature-loading">جارٍ تحميل الرسائل…</div>');
     await refreshMessages();
     activeChatChannel = client.channel("chat-" + id)
       .on("postgres_changes", {event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq." + id}, () => refreshMessages())
@@ -318,7 +318,10 @@
     const { action, id } = el.dataset;
     if (action.startsWith("story-")) storyAction(action, id);
     if (action === "room-join") joinRoom(id);
-    if (action === "room-leave") leaveRoom(id);\n    if (action === "chat-start") startConversation(el.dataset.userId);\n    if (action === "chat-open") openConversation(id);\n    if (action === "chat-back") chatsPage();
+    if (action === "room-leave") leaveRoom(id);
+    if (action === "chat-start") startConversation(el.dataset.userId);
+    if (action === "chat-open") openConversation(id);
+    if (action === "chat-back") chatsPage();
   });
   document.addEventListener("click", (event) => {
     const nav = event.target.closest("[data-page]");
