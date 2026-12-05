@@ -262,6 +262,25 @@
     @media(prefers-reduced-motion:reduce){.orbit-one,.cover-stars,#homePage:not(.hidden),#innerPage:not(.hidden){animation:none!important}
       .quick-card,.cosmic-nav .nav-btn,.cosmic-nav .nav-btn b{transition:none!important}}
 
+  
+    /* ARAM premium cinematic gift finish */
+    .gift-shop-card{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 8%,rgba(151,113,220,.16),transparent 52%),linear-gradient(155deg,#201b2a,#12141c 65%,#19150f);border-color:rgba(230,194,117,.34);box-shadow:inset 0 1px 0 #fff2,0 14px 32px #0005}
+    .dream-gift-card:before{background:linear-gradient(110deg,transparent 18%,#fff2 48%,transparent 72%)}
+    .gift-art{width:112px;height:104px;perspective:700px}
+    .gift-glow{width:88px;height:88px;background:radial-gradient(circle,#ffe5a866 0%,#a887ef44 42%,transparent 72%);filter:blur(10px)}
+    .gift-svg{width:104px;height:104px;filter:drop-shadow(0 12px 8px #000c) drop-shadow(0 0 10px #e8c67b55);transform-style:preserve-3d}
+    .gift-art-lion{filter:drop-shadow(0 0 15px #e8b65b99) drop-shadow(0 12px 8px #000c)}
+    .gift-art-galaxy{filter:drop-shadow(0 0 16px #a98affbb) drop-shadow(0 12px 8px #000c)}
+    .gift-art-diamond{filter:drop-shadow(0 0 15px #75eaffaa) drop-shadow(0 12px 8px #000c)}
+    .gift-art-crown{filter:drop-shadow(0 0 14px #e8c16caa) drop-shadow(0 12px 8px #000c)}
+    .gift-ribbon{top:0;right:2px}
+    .dream-gift-card>strong{font-size:13px;letter-spacing:.2px;text-shadow:0 1px 10px #e6c77a22}
+    .dream-event.gift-event{border-color:#c8a0ff77;background:radial-gradient(circle at 12% 50%,#9b70df30,transparent 45%),linear-gradient(110deg,#29203a,#171a26);box-shadow:inset 0 1px 0 #fff1,0 8px 25px #0004}
+    .event-gift-icon{background:radial-gradient(circle,#e7c77b30,transparent 72%),#ffffff0b;border:1px solid #e8c77a33}
+    .event-gift-icon .gift-svg{width:62px;height:62px;filter:drop-shadow(0 0 8px #e8c77b66)}
+    @keyframes giftArrival{0%{transform:scale(.45) rotate(-18deg);opacity:0;filter:blur(7px)}65%{transform:scale(1.13) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0);filter:none}}
+    .dream-event.gift-event .event-gift-icon{animation:giftArrival .65s cubic-bezier(.2,.8,.2,1) both}
+
   </style>
 </head>
 <body>
