@@ -229,6 +229,7 @@
   }
 
   async function leaveRoom(id) {
+    if (activeRoomChannel) { await db().removeChannel(activeRoomChannel); activeRoomChannel = null; }
     const { error } = await db().from("room_members").delete().eq("room_id", id).eq("user_id", user().id);
     if (error) return message("تعذر مغادرة الغرفة: " + error.message, true);
     await roomsPage();
@@ -335,6 +336,7 @@
   }
 
   async function render(page) {
+    if (page !== "rooms" && activeRoomChannel) { await db().removeChannel(activeRoomChannel); activeRoomChannel = null; }
     if (page === "stories") return storiesPage();
     if (page === "rooms") return roomsPage();
     if (page === "gifts") return giftsPage();
