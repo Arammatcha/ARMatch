@@ -598,6 +598,19 @@
   }
 
   document.addEventListener("click", (event) => {
+    const filter = event.target.closest("[data-gift-filter]");
+    if (!filter) return;
+    const selected = filter.dataset.giftFilter;
+    document.querySelectorAll("[data-gift-filter]").forEach(button => {
+      const active = button === filter;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    document.querySelectorAll(".dream-gift-card[data-gift-category]").forEach(card => {
+      card.hidden = selected !== "all" && card.dataset.giftCategory !== selected;
+    });
+  });
+  document.addEventListener("click", (event) => {
     const el = event.target.closest("[data-action]");
     if (!el) return;
     const { action, id } = el.dataset;
