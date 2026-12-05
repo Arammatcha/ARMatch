@@ -187,6 +187,78 @@
     @media(min-width:760px){.dream-seat-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.room-gift-grid,.dream-gift-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
     @media(prefers-reduced-motion:reduce){.feature-content,.dream-seat,.dream-seat:after,.gift-emoji,.gift-glow,.gift-ribbon,.dream-event,.event-spark{animation:none!important;transition:none!important}}
 
+  
+    /* ARAM COSMIC EXPERIENCE — cover, navigation and signature icon language */
+    .cosmic-cover{min-height:270px;padding:25px 22px 18px;isolation:isolate;overflow:hidden;
+      border:1px solid rgba(226,190,116,.34);
+      background:radial-gradient(ellipse at 78% 22%,rgba(118,73,207,.35),transparent 34%),
+        radial-gradient(ellipse at 15% 88%,rgba(28,146,164,.20),transparent 38%),
+        linear-gradient(135deg,#090b16 0%,#171126 48%,#17130e 100%);
+      box-shadow:inset 0 1px 0 #ffffff12,0 18px 55px #0008,0 0 34px #9164d51a}
+    .cosmic-cover:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.45;
+      background-image:radial-gradient(1px 1px at 12% 22%,#fff 98%,transparent),
+      radial-gradient(2px 2px at 72% 18%,#f4dca5 98%,transparent),
+      radial-gradient(1px 1px at 84% 62%,#fff 98%,transparent),
+      radial-gradient(1px 1px at 34% 76%,#d7c7ff 98%,transparent),
+      radial-gradient(2px 2px at 56% 42%,#fff 98%,transparent);background-size:190px 150px}
+    .cover-orbit{position:absolute;z-index:-1;border:1px solid #d8b36a35;border-radius:50%;pointer-events:none}
+    .orbit-one{width:290px;height:290px;left:-115px;top:-150px;box-shadow:0 0 0 16px #d8b36a08,0 0 0 42px #a77aff08;animation:orbitDrift 18s linear infinite}
+    .orbit-two{width:190px;height:190px;right:-92px;bottom:-115px;border-color:#a98bff4a;box-shadow:0 0 32px #9b6cff20}
+    .cover-stars{position:absolute;left:18px;top:24px;color:#f3d99d;font-size:14px;letter-spacing:8px;opacity:.72;animation:starPulse 3.8s ease-in-out infinite}
+    .cover-emblem{position:absolute;left:22px;top:82px;width:104px;height:104px;display:grid;place-items:center;
+      border:1px solid #e6c77b70;border-radius:34px 34px 42px 42px;transform:rotate(-8deg);
+      background:linear-gradient(145deg,#f3d99d20,#8c65df20 60%,#0b0c14);
+      box-shadow:0 0 0 7px #d8b36a0a,0 0 35px #a27aff35,inset 0 0 25px #fff1}
+    .cover-emblem b{font-size:43px;color:#f5d992;text-shadow:0 0 18px #f1c96d99;transform:rotate(8deg)}
+    .cover-emblem span,.cover-emblem i{position:absolute;color:#d8c1ff;font-style:normal}
+    .cover-emblem span{top:9px;right:15px;font-size:20px}.cover-emblem i{bottom:10px;left:16px}
+    .cover-copy{position:relative;z-index:1;max-width:70%}
+    .cover-copy .eyebrow{display:flex;align-items:center;gap:8px;color:#e9d49e;font-size:11px;letter-spacing:.4px}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:#77e5c1;box-shadow:0 0 12px #77e5c1;display:inline-block}
+    .cosmic-cover h2{margin:22px 0 8px;font-size:clamp(23px,5vw,31px);font-weight:800;letter-spacing:.2px;
+      background:linear-gradient(90deg,#fff4cf,#e4c47e 48%,#c7aaff);-webkit-background-clip:text;background-clip:text;color:transparent;
+      filter:drop-shadow(0 4px 15px #d5b46b35)}
+    .cosmic-cover p{font-size:12px;line-height:1.9;color:#d0cadc;max-width:340px}
+    .cover-signature{display:flex;align-items:center;gap:8px;margin-top:17px;color:#e9d39c;font-size:9px;letter-spacing:4px;font-weight:800}
+    .cover-signature i{font-style:normal;color:#b69bff;font-size:13px}
+    .cover-bottom{position:absolute;right:22px;left:22px;bottom:16px;display:flex;justify-content:space-between;gap:10px;
+      color:#bcb3ce;font-size:9px;letter-spacing:.2px;border-top:1px solid #ffffff17;padding-top:10px}
+    .quick-card{position:relative;overflow:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s}
+    .quick-card:before{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;
+      background:radial-gradient(circle at 15% 10%,#b68aff2b,transparent 52%);transition:opacity .3s}
+    .quick-card:active{transform:scale(.965)}
+    .quick-card:hover{transform:translateY(-3px);border-color:#c7a4ff66;box-shadow:0 12px 28px #0006,0 0 22px #9a72ff16}
+    .quick-card:hover:before{opacity:1}
+    .quick-card .symbol{width:46px;height:46px;border-radius:16px;
+      background:linear-gradient(145deg,#d8b36a24,#9c78ef25);border:1px solid #d8b36a28;
+      box-shadow:inset 0 1px 0 #ffffff19,0 5px 18px #0004;font-size:23px}
+    .cosmic-nav{padding:8px 5px calc(8px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg,rgba(17,15,25,.94),rgba(8,9,14,.985));
+      border-top:1px solid #c6a1ff35;box-shadow:0 -12px 36px #0007,0 -1px 18px #a77aff12}
+    .cosmic-nav .nav-btn{position:relative;min-width:0;gap:5px;padding:5px 1px 4px;
+      color:#8f8b9c;transition:color .25s,transform .25s}
+    .cosmic-nav .nav-btn b{width:36px;height:32px;display:grid;place-items:center;border-radius:12px;
+      font-size:19px;font-weight:400;filter:saturate(.8);transition:transform .3s,filter .3s,background .3s,box-shadow .3s}
+    .cosmic-nav .nav-btn span{font-size:9px;white-space:nowrap;transition:letter-spacing .25s}
+    .cosmic-nav .nav-btn.active{color:#f1d89e;transform:translateY(-3px)}
+    .cosmic-nav .nav-btn.active b{background:linear-gradient(145deg,#d9b66d30,#9e7be936);
+      box-shadow:0 0 0 1px #d8b36a4a,0 0 19px #b08aff35;filter:saturate(1.25);transform:translateY(-2px) scale(1.08)}
+    .cosmic-nav .nav-btn.active:after{content:"";position:absolute;top:-8px;width:17px;height:2px;border-radius:5px;
+      background:linear-gradient(90deg,#d8b36a,#c2a3ff);box-shadow:0 0 10px #c4a0ff}
+    #homePage:not(.hidden),#innerPage:not(.hidden){animation:pagePortal .42s cubic-bezier(.2,.75,.25,1) both}
+    #innerPage .empty-state{border-style:solid;border-color:#a987d33b;
+      background:radial-gradient(ellipse at 50% 0%,#9d72df16,transparent 65%),linear-gradient(145deg,#15131d,#101116)}
+    #innerIcon{filter:drop-shadow(0 0 12px #b88cff88)}
+    @keyframes pagePortal{from{opacity:0;transform:translateY(13px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+    @keyframes orbitDrift{to{transform:rotate(360deg)}}
+    @keyframes starPulse{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+    @media(max-width:390px){.cosmic-cover{min-height:258px;padding-right:17px;padding-left:17px}
+      .cover-emblem{left:14px;top:91px;width:82px;height:82px;border-radius:28px}
+      .cover-emblem b{font-size:34px}.cover-copy{max-width:73%}.cosmic-nav .nav-btn b{width:31px;font-size:17px}
+      .cosmic-nav .nav-btn span{font-size:8px}.cover-bottom{right:17px;left:17px}}
+    @media(prefers-reduced-motion:reduce){.orbit-one,.cover-stars,#homePage:not(.hidden),#innerPage:not(.hidden){animation:none!important}
+      .quick-card,.cosmic-nav .nav-btn,.cosmic-nav .nav-btn b{transition:none!important}}
+
   </style>
 </head>
 <body>
@@ -224,13 +296,22 @@
     </header>
     <main class="content">
       <section id="homePage">
-        <div class="welcome"><div class="eyebrow">أهلاً بك في عالمك</div><h2 id="welcomeName">مرحباً بك</h2><p>مساحة تجمع الأصدقاء والمحادثات والألعاب في تجربة واحدة.</p></div>
+        <div class="welcome cosmic-cover">
+          <div class="cover-orbit orbit-one"></div><div class="cover-orbit orbit-two"></div>
+          <div class="cover-stars" aria-hidden="true">✦　·　✧　⋆　·　✦</div>
+          <div class="cover-emblem" aria-hidden="true"><span>✧</span><b>♛</b><i>✦</i></div>
+          <div class="cover-copy"><div class="eyebrow"><span class="live-dot"></span> بوابتك إلى عالم الخيال</div>
+          <h2 id="welcomeName">مرحباً بك</h2>
+          <p>هنا تبدأ الحكايات… وتلتقي الأرواح في عالم ارام شات.</p>
+          <div class="cover-signature"><span>ARAM</span><i>✦</i><span>CHAT</span></div></div>
+          <div class="cover-bottom"><span>✧ عالمك الخاص</span><span>∞ لحظات لا تُنسى</span></div>
+        </div>
         <div class="section-head"><h3>مساحتك في ارام شات</h3><span>اختر ما تريد</span></div>
         <div class="quick-grid">
-          <button class="quick-card" data-page="chats"><span class="symbol">✉</span><strong>المحادثات</strong><small>رسائلك ومحادثاتك</small></button>
-          <button class="quick-card" data-page="rooms"><span class="symbol">◉</span><strong>الغرف الصوتية</strong><small>تواصل مع الأصدقاء</small></button>
-          <button class="quick-card" data-page="games"><span class="symbol">♟</span><strong>الألعاب</strong><small>العب واربح الجوائز</small></button>
-          <button class="quick-card" data-page="gifts"><span class="symbol">♧</span><strong>هدايا الحظ</strong><small>مفاجآت وشارات نادرة</small></button>
+          <button class="quick-card" data-page="chats"><span class="symbol">🫧</span><strong>المحادثات</strong><small>رسائلك ومحادثاتك</small></button>
+          <button class="quick-card" data-page="rooms"><span class="symbol">🎙️</span><strong>الغرف الصوتية</strong><small>تواصل مع الأصدقاء</small></button>
+          <button class="quick-card" data-page="games"><span class="symbol">🧿</span><strong>الألعاب</strong><small>العب واربح الجوائز</small></button>
+          <button class="quick-card" data-page="gifts"><span class="symbol">💠</span><strong>هدايا الحظ</strong><small>مفاجآت وشارات نادرة</small></button>
         </div>
         <div class="section-head"><h3>حسابك</h3><span>بيانات تسجيل الدخول</span></div>
         <div class="profile-row"><div class="avatar" id="avatarLetter">A</div><div><strong id="profileName">مستخدم ارام شات</strong><small id="profileEmail"></small></div></div>
@@ -241,13 +322,13 @@
         <div class="empty-state"><div class="big" id="innerIcon">✦</div><strong id="innerStatus">هذه الميزة ضمن مراحل التفعيل</strong><p id="innerDetails">سنربط هذه الصفحة ببيانات Supabase الحقيقية بعد فحص بنية الجداول الحالية.</p></div>
       </section>
     </main>
-    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
-      <button class="nav-btn active" data-page="home"><b>⌂</b><span>الرئيسية</span></button>
-      <button class="nav-btn" data-page="chats"><b>✉</b><span>الدردشة</span></button>
-      <button class="nav-btn" data-page="rooms"><b>◉</b><span>الغرف</span></button>
-      <button class="nav-btn" data-page="games"><b>♟</b><span>الألعاب</span></button>
-      <button class="nav-btn" data-page="gifts"><b>♧</b><span>الهدايا</span></button>
-      <button class="nav-btn" data-page="stories"><b>◉</b><span>القصص</span></button>
+    <nav class="bottom-nav cosmic-nav" aria-label="التنقل الرئيسي">
+      <button class="nav-btn active" data-page="home" aria-label="الرئيسية"><b>🪐</b><span>الرئيسية</span></button>
+      <button class="nav-btn" data-page="chats" aria-label="الدردشة"><b>🫧</b><span>الدردشة</span></button>
+      <button class="nav-btn" data-page="rooms" aria-label="الغرف الصوتية"><b>🎙️</b><span>الغرف</span></button>
+      <button class="nav-btn" data-page="games" aria-label="الألعاب"><b>🧿</b><span>الألعاب</span></button>
+      <button class="nav-btn" data-page="gifts" aria-label="الهدايا"><b>💠</b><span>الهدايا</span></button>
+      <button class="nav-btn" data-page="stories" aria-label="القصص"><b>🌙</b><span>القصص</span></button>
     </nav>
   </section>
 
@@ -300,10 +381,10 @@
     }
     const pages = {
       home: {title:"الرئيسية"},
-      chats: {title:"المحادثات",desc:"ستظهر هنا محادثاتك الخاصة ورسائلك بعد ربط جدول conversations و messages والتحقق من سياسات الوصول.",icon:"✉"},
-      rooms: {title:"الغرف الصوتية",desc:"سنجهز الغرف العامة والانضمام والتحدث وإظهار الموجودين بعد فحص بنية الجداول وخدمة الصوت المناسبة.",icon:"◉"},
-      games: {title:"الألعاب",desc:"ستضاف الألعاب الجماعية ونظام النقاط ولوحة المتصدرين بعد تجهيز منطق اللعب والتحقق من النتائج.",icon:"♟"},
-      gifts: {title:"هدايا الحظ",desc:"ستضاف صناديق الحظ والجوائز العشوائية والشارات النادرة وإعلان الفوز بالصاعقة في الغرف العامة.",icon:"⚡"}
+      chats: {title:"المحادثات",desc:"ستظهر هنا محادثاتك الخاصة ورسائلك بعد ربط جدول conversations و messages والتحقق من سياسات الوصول.",icon:"🫧"},
+      rooms: {title:"الغرف الصوتية",desc:"سنجهز الغرف العامة والانضمام والتحدث وإظهار الموجودين بعد فحص بنية الجداول وخدمة الصوت المناسبة.",icon:"🎙️"},
+      games: {title:"الألعاب",desc:"ستضاف الألعاب الجماعية ونظام النقاط ولوحة المتصدرين بعد تجهيز منطق اللعب والتحقق من النتائج.",icon:"🧿"},
+      gifts: {title:"هدايا الحظ",desc:"ستضاف صناديق الحظ والجوائز العشوائية والشارات النادرة وإعلان الفوز بالصاعقة في الغرف العامة.",icon:"💠"}
     };
     function navigate(page) {
       const isHome = page === "home";
