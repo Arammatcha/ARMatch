@@ -154,11 +154,49 @@
     if (roomError || !data) return message("تعذر فتح الغرفة.", true);
     const { data: members } = await client.from("room_members")
       .select("user_id,role,seat,is_muted").eq("room_id", id);
-    setPage(data.title, "أنت داخل الغرفة كمستمع. الصوت الحي غير مفعّل بعد لأن مزود WebRTC لم يُربط.", 
+    setPage(data.title, "أنت داخل الغرفة كمستمع. الصوت الحي يحتاج مزود WebRTC، لكن قائمة الموسيقى متاحة للمصادر التي تملك حق استخدامها.", 
       '<div class="feature-card"><p>' + escapeHtml(data.description || "") + '</p><strong>الأعضاء: ' +
       ((members || []).length) + '</strong><p>المقاعد الصوتية: 12</p>' +
       button("مغادرة الغرفة", "room-leave", 'data-id="' + escapeHtml(id) + '"') +
-      '</div><p class="feature-empty">لن يظهر زر تشغيل المايك حتى نجهز خدمة صوت آمنة ومفاتيحها على الخادم.</p>');
+      '</div><form id="roomMusicForm" class="feature-form"><strong>إضافة موسيقى مرخصة</strong>' +
+      '<label>اسم المقطع</label><input name="title" maxlength="120" required />' +
+      '<label>الفنان</label><input name="artist" maxlength="120" required />' +
+      '<label>رابط ملف صوتي HTTPS</label><input name="media_url" type="url" pattern="https://.+" required placeholder="https://…" />' +
+      '<label>مصدر الحقوق</label><select name="source"><option value="user_owned">أملك الحقوق</option><option value="public_domain">ملكية عامة</option><option value="licensed">مرخص</option></select>' +
+      '<button class="feature-btn primary" type="submit">إضافة إلى قائمة التشغيل</button></form>' +
+      '<h3>قائمة تشغيل الغرفة</h3><div id="roomMusicList" class="feature-content">جارٍ التحميل…</div>' +
+      '<p class="feature-empty">التشغيل الحالي محلي عبر مشغل المتصفح؛ المزامنة الصوتية بين جميع الأعضاء تحتاج خدمة بث/صوت مخصصة.</p>');
+    $("roomMusicForm").addEventListener("submit", addRoomMusic.bind(null,id));
+    await renderRoomMusic(id);
+  }
+
+  async function renderRoomMusic(id) {
+    const {data,error}=await db().from("room_music_queue").select("id,title,artist,media_url,source,created_at")
+      .eq("room_id",id).eq("is_active",true).order("position").order("created_at");
+    const target=$("roomMusicList");
+    if (!target) return;
+    if (error) { target.textContent="تعذر تحميل الموسيقى: "+error.message; return; }
+    target.innerHTML=(data||[]).map(track=>card(
+      track.title,
+      '<p>'+escapeHtml(track.artist)+' · '+escapeHtml(track.source)+'</p>' +
+      '<audio controls preload="none" style="width:100%" src="'+escapeHtml(track.media_url)+'"></audio>',
+      new Date(track.created_at).toLocaleString()
+    )).join("") || '<p class="feature-empty">قائمة التشغيل فارغة.</p>';
+  }
+
+  async function addRoomMusic(id,event) {
+    event.preventDefault();
+    const form=new FormData(event.currentTarget);
+    const url=String(form.get("media_url")||"").trim();
+    if (!url.startsWith("https://")) return message("يجب أن يكون رابط الصوت HTTPS.",true);
+    const {error}=await db().from("room_music_queue").insert({
+      room_id:id, added_by:user().id, title:String(form.get("title")||"").trim(),
+      artist:String(form.get("artist")||"").trim(), media_url:url,
+      source:form.get("source"), position:Date.now()%1000000, is_active:true
+    });
+    if (error) return message("تعذرت إضافة الموسيقى: "+error.message,true);
+    event.currentTarget.reset();
+    await renderRoomMusic(id);
   }
 
   async function leaveRoom(id) {
