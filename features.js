@@ -624,7 +624,7 @@
     if (action === "open-gifts") $("roomGiftSheet")?.classList.remove("hidden");
     if (action === "open-luck") { installLuckStyles(); $("roomLuckSheet")?.classList.remove("hidden"); renderRoomEvents(el.dataset.roomId); }
     if (action === "close-luck") $("roomLuckSheet")?.classList.add("hidden");
-    if (action === "luck-roll-open") $("luckRollButton")?.scrollIntoView({behavior:"smooth",block:"center"});
+    if (action === "luck-roll-open") $("luckRollButton")?.click();
     if (action === "luck-history-focus") $("luckEvents")?.scrollIntoView({behavior:"smooth",block:"center"});
     if (action === "close-gifts") $("roomGiftSheet")?.classList.add("hidden");
     if (action === "open-music") $("roomMusicSheet")?.classList.remove("hidden");
