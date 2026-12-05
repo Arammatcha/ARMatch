@@ -180,6 +180,8 @@
     setPage(data.title, "أنت داخل الغرفة كمستمع. ستتحدث قائمة الأعضاء والموسيقى لحظياً؛ المايك الحي يحتاج مزود WebRTC آمن.", 
       '<div class="feature-card"><p>' + escapeHtml(data.description || "") + '</p>' +
       '<strong>الأعضاء داخل الغرفة</strong><div id="roomMemberList">جارٍ تحديث الأعضاء…</div>' +
+      '<h3>⚡ إعلانات هدايا الحظ</h3><div id="roomLiveEvents">جارٍ تحميل النتائج…</div>' +
+      button("لعبة هدايا الحظ · 5 عملات", "lucky-play", 'data-room-id="' + escapeHtml(id) + '"') +
       button("مغادرة الغرفة", "room-leave", 'data-id="' + escapeHtml(id) + '"') +
       '</div><form id="roomMusicForm" class="feature-form"><strong>إضافة موسيقى مرخصة</strong>' +
       '<label>اسم المقطع</label><input name="title" maxlength="120" required />' +
@@ -194,9 +196,31 @@
     activeRoomChannel = client.channel("room-live-" + id)
       .on("postgres_changes", {event:"*",schema:"public",table:"room_members",filter:"room_id=eq." + id}, () => renderRoomMembers(id))
       .on("postgres_changes", {event:"*",schema:"public",table:"room_music_queue",filter:"room_id=eq." + id}, () => renderRoomMusic(id))
+      .on("postgres_changes", {event:"INSERT",schema:"public",table:"room_events",filter:"room_id=eq." + id}, () => renderRoomEvents(id))
       .subscribe();
     await renderRoomMembers(id);
     await renderRoomMusic(id);
+    await renderRoomEvents(id);
+  }
+
+  async function renderRoomEvents(id) {
+    const target = $("roomLiveEvents");
+    if (!target) return;
+    const {data,error} = await db().from("room_events")
+      .select("id,event_type,payload,created_at").eq("room_id",id)
+      .eq("event_type","lucky_win").order("created_at",{ascending:false}).limit(5);
+    if (error) { target.textContent = "تعذر تحميل إعلانات الفوز."; return; }
+    target.innerHTML = (data || []).map(event => {
+      const p = event.payload || {};
+      const winner = escapeHtml(p.winner_name || "أحد الأعضاء");
+      const title = escapeHtml(p.reward_title || "شارك في هدايا الحظ");
+      const won = Boolean(p.is_winner);
+      return '<div class="feature-card" style="border-color:' + (won ? '#d8b36a' : '#444') +
+        ';background:' + (won ? 'linear-gradient(120deg,#292114,#17191f)' : '#14171d') + '">' +
+        (won ? '⚡ ' : '🎲 ') + '<strong>' + winner + '</strong> — ' + title +
+        (won ? ' <span style="color:#f3d28b">+' + Number(p.reward_coins || 0) + ' 🪙</span>' : '') +
+        '</div>';
+    }).join("") || '<p class="feature-empty">لا توجد نتائج حظ بعد في هذه الغرفة.</p>';
   }
 
   async function renderRoomMusic(id) {
@@ -291,9 +315,9 @@
       const reason = Object.keys(known).find(k => error.message.includes(k));
       return message(reason ? known[reason] : "تعذر إرسال الهدية: " + error.message, true);
     }
+    await giftsPage();
     message("تم إرسال الهدية بنجاح! رصيدك الجديد: " +
       Number(data.sender_balance).toLocaleString() + " عملة.");
-    await giftsPage();
   }
 
   let activeConversationId = null;
@@ -385,13 +409,62 @@
     await refreshMessages();
   }
 
+  async function gamesPage() {
+    setPage("هدايا الحظ", "الجولة تكلف 5 عملات. النتائج تُسحب داخل قاعدة البيانات، وتُعلن الجوائز في الغرف العامة النشطة.", '<div class="feature-loading">جارٍ تحميل غرفك…</div>');
+    const {data: memberships,error: memberError} = await db().from("room_members")
+      .select("room_id").eq("user_id",user().id);
+    if (memberError) return message("تعذر تحميل عضوياتك: " + memberError.message,true);
+    const ids = [...new Set((memberships || []).map(x => x.room_id))];
+    if (!ids.length) {
+      $("innerDetails").innerHTML = '<p class="feature-empty">انضم إلى غرفة عامة أولاً حتى تتمكن من لعب هدايا الحظ.</p>';
+      return;
+    }
+    const {data: rooms,error} = await db().from("rooms")
+      .select("id,title,description").in("id",ids).eq("is_public",true).eq("is_active",true);
+    if (error) return message("تعذر تحميل الغرف: " + error.message,true);
+    $("innerDetails").innerHTML = (rooms || []).map(r => card(
+      r.title,
+      '<p>' + escapeHtml(r.description || "العب جولة حظ مع أصدقائك داخل الغرفة.") + '</p>' +
+      button("العب الآن · 5 عملات", "lucky-play", 'data-room-id="' + escapeHtml(r.id) + '"')
+    )).join("") || '<p class="feature-empty">لا توجد غرف نشطة متاحة لك.</p>';
+  }
+
+  async function playLuckyDraw(roomId, trigger) {
+    if (!roomId || !user()) return;
+    trigger.disabled = true;
+    trigger.textContent = "جارٍ سحب النتيجة…";
+    const {data,error} = await db().rpc("play_lucky_draw", {
+      p_room_id: roomId,
+      p_request_id: crypto.randomUUID()
+    });
+    if (error) {
+      trigger.disabled = false;
+      trigger.textContent = "العب الآن · 5 عملات";
+      const known = {
+        insufficient_funds: "رصيدك لا يكفي. تحتاج إلى 5 عملات على الأقل.",
+        room_membership_required: "يجب أن تكون عضواً في الغرفة.",
+        room_unavailable: "هذه الغرفة غير متاحة حالياً."
+      };
+      const reason = Object.keys(known).find(k => error.message.includes(k));
+      return message(reason ? known[reason] : "تعذر تنفيذ الجولة: " + error.message,true);
+    }
+    const won = Number(data.reward_coins || 0) > 0;
+    trigger.disabled = false;
+    trigger.textContent = "العب جولة أخرى · 5 عملات";
+    const resultText = won
+      ? "⚡ مبروك! " + data.reward_title + " — رصيدك الآن " + Number(data.balance).toLocaleString() + " عملة."
+      : "🎲 " + data.reward_title + " — رصيدك الآن " + Number(data.balance).toLocaleString() + " عملة.";
+    message(resultText,!won);
+    if (document.getElementById("roomLiveEvents")) await renderRoomEvents(roomId);
+  }
+
   async function render(page) {
     if (page !== "rooms" && activeRoomChannel) { await db().removeChannel(activeRoomChannel); activeRoomChannel = null; }
     if (page === "stories") return storiesPage();
     if (page === "rooms") return roomsPage();
     if (page === "gifts") return giftsPage();
     if (page === "chats") return chatsPage();
-    if (page === "games") return setPage("الألعاب", "سيتم بناء ألعاب الغرف بعد استقرار الصوت والغرف ونظام الرصيد.", '<p class="feature-empty">الألعاب غير مفعّلة بعد؛ لا نعرض لعبة وهمية أو نتائج غير حقيقية.</p>');
+    if (page === "games") return gamesPage();
   }
 
   document.addEventListener("click", (event) => {
@@ -400,6 +473,7 @@
     const { action, id } = el.dataset;
     if (action.startsWith("story-")) storyAction(action, id);
     if (action === "gift-send") sendGift(id, el);
+    if (action === "lucky-play") playLuckyDraw(el.dataset.roomId, el);
     if (action === "room-join") joinRoom(id);
     if (action === "room-leave") leaveRoom(id);
     if (action === "chat-start") startConversation(el.dataset.userId);
