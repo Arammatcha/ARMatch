@@ -236,23 +236,64 @@
   }
 
   async function giftsPage() {
-    setPage("الهدايا والحظ", "رصيدك الترحيبي وكتالوج هدايا ارام شات. إرسال الهدايا والسحب العشوائي سيُفعّلان بعد إضافة المعاملات الخادمية الآمنة.", '<div class="feature-loading">جارٍ تحميل المحفظة والهدايا…</div>');
-    const [walletResult, giftsResult] = await Promise.all([
+    setPage("الهدايا والمحفظة", "أرسل الهدايا للأصدقاء باستخدام رصيدك. كل عملية تُنفّذ وتُراجع داخل قاعدة البيانات.", '<div class="feature-loading">جارٍ تحميل المحفظة والهدايا…</div>');
+    const [walletResult, giftsResult, peopleResult] = await Promise.all([
       db().from("wallet_balances").select("balance").eq("user_id", user().id).maybeSingle(),
-      db().from("gifts_catalog").select("id,title,emoji,coin_price").eq("is_active", true).order("sort_order")
+      db().from("gifts_catalog").select("id,title,emoji,coin_price").eq("is_active", true).order("sort_order"),
+      db().from("profiles").select("id,display_name,username,aram_id").neq("id", user().id).order("display_name").limit(100)
     ]);
     if (walletResult.error) return message("تعذر تحميل رصيدك: " + walletResult.error.message, true);
     if (giftsResult.error) return message("تعذر تحميل الهدايا: " + giftsResult.error.message, true);
+    if (peopleResult.error) return message("تعذر تحميل قائمة الأصدقاء: " + peopleResult.error.message, true);
     const balance = walletResult.data ? Number(walletResult.data.balance) : 0;
+    const people = peopleResult.data || [];
+    const options = '<option value="">اختر المستلم</option>' + people.map(p =>
+      '<option value="' + escapeHtml(p.id) + '">' +
+      escapeHtml(p.display_name || p.username || ("عضو #" + (p.aram_id || ""))) +
+      (p.aram_id ? " · ARAM " + escapeHtml(p.aram_id) : "") + '</option>'
+    ).join("");
     const walletCard = card("محفظتك", '<strong style="font-size:1.35rem;color:#d8b45a">' +
       balance.toLocaleString() + ' 🪙</strong><p class="feature-empty">50 عملة ترحيبية تُمنح مرة واحدة لكل حساب جديد.</p>');
     const gifts = (giftsResult.data || []).map(g => card(
       g.emoji + " " + g.title,
-      '<strong>' + Number(g.coin_price) + ' عملة</strong><p class="feature-empty">' +
-      (balance >= Number(g.coin_price) ? 'رصيدك يكفي لهذه الهدية؛ الإرسال قيد التجهيز الآمن.' : 'تحتاج إلى ' +
-      (Number(g.coin_price) - balance).toLocaleString() + ' عملة إضافية.') + '</p>'
-    )).join("") || '<p class="feature-empty">سيتم إضافة الهدايا إلى الكتالوج قريباً.</p>';
+      '<strong>' + Number(g.coin_price) + ' عملة</strong>' +
+      '<label for="gift-recipient-' + escapeHtml(g.id) + '">إرسال إلى</label>' +
+      '<select id="gift-recipient-' + escapeHtml(g.id) + '" class="gift-recipient">' + options + '</select>' +
+      '<div class="feature-actions">' + button("إرسال الهدية", "gift-send", 'data-id="' + escapeHtml(g.id) + '"' +
+      (balance < Number(g.coin_price) || !people.length ? ' disabled' : '') + ' class="feature-btn primary"') + '</div>' +
+      '<small>' + (balance >= Number(g.coin_price) ? 'رصيدك يكفي للإرسال.' : 'ينقصك ' +
+      (Number(g.coin_price) - balance).toLocaleString() + ' عملة.') + '</small>'
+    )).join("") || '<p class="feature-empty">لا توجد هدايا متاحة حالياً.</p>';
     $("innerDetails").innerHTML = walletCard + '<h3>الهدايا المتاحة</h3>' + gifts;
+  }
+
+  async function sendGift(giftId, trigger) {
+    const recipientSelect = $("gift-recipient-" + giftId);
+    const recipientId = recipientSelect && recipientSelect.value;
+    if (!recipientId) return message("اختر صديقاً قبل إرسال الهدية.", true);
+    if (recipientId === user().id) return message("لا يمكنك إرسال هدية إلى نفسك.", true);
+    trigger.disabled = true;
+    trigger.textContent = "جارٍ الإرسال…";
+    const { data, error } = await db().rpc("send_gift", {
+      p_recipient_id: recipientId,
+      p_gift_id: giftId,
+      p_room_id: null,
+      p_request_id: crypto.randomUUID()
+    });
+    if (error) {
+      trigger.disabled = false;
+      trigger.textContent = "إرسال الهدية";
+      const known = {
+        insufficient_funds: "رصيدك غير كافٍ لهذه الهدية.",
+        gift_unavailable: "هذه الهدية لم تعد متاحة.",
+        recipient_not_found: "لم يتم العثور على المستلم."
+      };
+      const reason = Object.keys(known).find(k => error.message.includes(k));
+      return message(reason ? known[reason] : "تعذر إرسال الهدية: " + error.message, true);
+    }
+    message("تم إرسال الهدية بنجاح! رصيدك الجديد: " +
+      Number(data.sender_balance).toLocaleString() + " عملة.");
+    await giftsPage();
   }
 
   let activeConversationId = null;
@@ -358,6 +399,7 @@
     if (!el) return;
     const { action, id } = el.dataset;
     if (action.startsWith("story-")) storyAction(action, id);
+    if (action === "gift-send") sendGift(id, el);
     if (action === "room-join") joinRoom(id);
     if (action === "room-leave") leaveRoom(id);
     if (action === "chat-start") startConversation(el.dataset.userId);
