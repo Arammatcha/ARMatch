@@ -41,16 +41,9 @@ async function profilePage(){
      '<div class="aram-profile-badges"><span>✧ عضو أرام</span><span>◈ الرتبة: تُفعّل مع نظام الشحن</span></div>'+
     '</section>'+
     '<section class="aram-profile-stats">'+stat(storyCount,"قصصي المنشورة")+stat(roomCount,"مرات دخول الغرف")+stat(giftCount,"الهدايا المستلمة")+'</section>'+
-    '<section class="aram-wallet-card"><span class="aram-wallet-symbol">◆</span><div class="aram-wallet-copy"><small>رصيد عملات أرام</small><b>'+(balance===null?"غير متاح":balance.toLocaleString()+" 🪙")+'</b></div><button type="button" class="aram-wallet-link" data-profile-action="wallet">محفظتي ↗</button></section>'+
-    '<section class="aram-profile-panel"><div class="aram-panel-heading"><div><small>YOUR CONTROL CENTER</small><h3>أدواتك اليومية</h3></div><i>✦</i></div><div class="aram-action-grid">'+
-      tile("◉","الزوار","visitors")+tile("♧","العائلة","family")+tile("✧","الوكالات","agents")+tile("▣","المهام","tasks")+
-      tile("↗","دعوة الأصدقاء","invite")+tile("♛","المستوى","levels")+tile("ID","الآيدي","id")+tile("♡","الداعمون","supporters")+
-    '</div></section>'+
+    '<section class="aram-wallet-card"><span class="aram-wallet-symbol">◆</span><div class="aram-wallet-copy"><small>رصيد عملات أرام</small><b>'+(balance===null?"غير متاح":balance.toLocaleString()+" 🪙")+'</b></div><span class="aram-wallet-link">رصيدك</span></section>'+
     '<section class="aram-profile-panel"><div class="aram-panel-heading"><div><small>PLAY · CONNECT · WIN</small><h3>عالم الألعاب والغرف</h3></div><i>♢</i></div><div class="aram-action-grid">'+
       tile("🎮","ساحة الألعاب","games")+tile("🎙","الغرف الصوتية","rooms")+tile("🎁","الهدايا","gifts")+tile("✦","القصص","stories")+
-    '</div></section>'+
-    '<section class="aram-profile-panel"><div class="aram-panel-heading"><div><small>MEMBERSHIP & COLLECTION</small><h3>المزايا والمقتنيات</h3></div><i>◈</i></div><div class="aram-service-list">'+
-      row("♛","مركز VIP","اكتشف مزايا العضوية","vip")+row("▤","متجر أرام","العناصر والهدايا المتاحة","store")+row("▣","حقيبتي","مقتنياتك وهداياك","bag")+row("⚙","الإعدادات","إدارة حسابك وتجربتك","settings")+row("✉","خدمة العملاء","تواصل مع فريق أرام","support")+
     '</div></section>'+
     '<div class="aram-profile-foot">✦ ARAM CHAT · MADE FOR YOUR MOMENTS ✦</div>'+
    '</div>';
