@@ -557,23 +557,96 @@
   }
 
   async function gamesPage() {
-    setPage("هدايا الحظ", "الجولة تكلف 5 عملات. النتائج تُسحب داخل قاعدة البيانات، وتُعلن الجوائز في الغرف العامة النشطة.", '<div class="feature-loading">جارٍ تحميل غرفك…</div>');
-    const {data: memberships,error: memberError} = await db().from("room_members")
-      .select("room_id").eq("user_id",user().id);
-    if (memberError) return message("تعذر تحميل عضوياتك: " + memberError.message,true);
-    const ids = [...new Set((memberships || []).map(x => x.room_id))];
-    if (!ids.length) {
-      $("innerDetails").innerHTML = '<p class="feature-empty">انضم إلى غرفة عامة أولاً حتى تتمكن من لعب هدايا الحظ.</p>';
-      return;
+    installArcadeStyles();
+    setPage("ألعاب أرام", "تحديات مهارية وألعاب قصيرة بهوية أرام — العب واربح عملات من الإجابات الصحيحة.", '<div class="feature-loading">جارٍ تجهيز ساحة الألعاب…</div>');
+    const {data,error}=await db().from("wallet_balances").select("balance").eq("user_id",user().id).maybeSingle();
+    if(error) return message("تعذر تحميل رصيد العملات: "+error.message,true);
+    const balance=Number(data?.balance||0);
+    $("innerDetails").innerHTML=
+      '<section class="arcade-hero"><span class="arcade-eyebrow">ARAM ARCADE · SKILL ZONE</span><div class="arcade-hero-main"><div><h2>العب بذكاء.<br><em>اربح بمهارتك.</em></h2><p>تحديات يومية بلا رسوم دخول — المكافآت على الإجابات الصحيحة.</p></div><div class="arcade-orb">✦</div></div><div class="arcade-stats"><div><small>رصيدك الحالي</small><b>'+balance.toLocaleString()+' 🪙</b></div><div><small>مكافأة الإجابة الصحيحة</small><b>+3 عملات</b></div><div><small>الحد اليومي</small><b>5 مكافآت</b></div></div></section>'+
+      '<section class="arcade-feature-game"><div class="arcade-game-icon">🧠</div><div class="arcade-game-info"><span>لعبة المكافآت اليومية</span><h3>تحدي الذكاء</h3><p>أسئلة معلومات وحساب سريعة. أجب بشكل صحيح لتحصل على عملات.</p><div class="arcade-tags"><i>بدون رسوم</i><i>3 عملات للإجابة الصحيحة</i></div></div><button class="arcade-play-btn" data-action="quiz-start">ابدأ اللعب <b>↗</b></button></section>'+
+      '<div class="arcade-section-title"><div><small>MORE ARAM GAMES</small><h3>استراحة الأبطال</h3></div><span>ألعاب مهارة وسرعة</span></div>'+
+      '<section class="arcade-mini-grid">'+
+       '<button class="arcade-mini-card memory-card" data-action="memory-start"><span class="arcade-mini-art">💎</span><b>ذاكرة البلّورات</b><small>طابق الأزواج بأقل عدد حركات</small><i>ابدأ التحدي ←</i></button>'+
+       '<button class="arcade-mini-card reflex-card" data-action="reflex-start"><span class="arcade-mini-art">⚡</span><b>سرعة البرق</b><small>اختبر سرعة رد فعلك</small><i>ابدأ التحدي ←</i></button>'+
+      '</section>'+
+      '<div id="arcade-stage" class="arcade-stage"><div class="arcade-stage-empty"><span>✧</span><b>ساحة اللعب جاهزة</b><small>اختر لعبة من الأعلى وابدأ مغامرتك</small></div></div>'+
+      '<p class="arcade-fair-play">مكافآت العملات افتراضية داخل التطبيق، وتُضاف من الخادم بعد التحقق من النتيجة. لا يوجد شراء أو رهان للدخول في تحدي الذكاء.</p>';
+  }
+
+  function installArcadeStyles(){
+    if($("aram-arcade-css"))return;
+    const st=document.createElement("style");st.id="aram-arcade-css";
+    st.textContent=`
+      .arcade-hero{position:relative;overflow:hidden;padding:19px;border:1px solid #a78be65c;border-radius:25px;background:radial-gradient(ellipse at 82% 12%,#8e65dd55,transparent 38%),radial-gradient(ellipse at 12% 95%,#3cb7bd24,transparent 42%),linear-gradient(135deg,#211c3c,#15182b 62%,#101522);box-shadow:inset 0 1px #ffffff25,0 17px 32px #0007}
+      .arcade-eyebrow{font-size:9px;letter-spacing:2.5px;color:#d8c2ff}.arcade-hero-main{display:flex;align-items:center;justify-content:space-between;gap:8px}.arcade-hero h2{margin:14px 0 7px;color:#fff0d0;font-size:25px;line-height:1.35}.arcade-hero h2 em{font-style:normal;color:#c5a6ff}.arcade-hero p{max-width:230px;margin:0;color:#bcb7ca;font-size:11px;line-height:1.8}.arcade-orb{width:86px;height:86px;flex:0 0 86px;display:grid;place-items:center;border:1px solid #e7cb8b77;border-radius:27px 27px 34px 34px;background:radial-gradient(circle at 35% 25%,#fff6d2,#c7a45d 24%,#6e4c9e 58%,#292144 80%);color:#fff5c9;font-size:38px;text-shadow:0 0 20px #fff;box-shadow:inset 0 3px 8px #fff9,0 8px 0 #17152a,0 15px 25px #0008;transform:rotate(8deg)}
+      .arcade-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:17px}.arcade-stats div{min-width:0;padding:10px 8px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff0b}.arcade-stats small,.arcade-stats b{display:block}.arcade-stats small{color:#aaa5bb;font-size:8px}.arcade-stats b{margin-top:6px;color:#f4dda3;font-size:11px}
+      .arcade-feature-game{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;margin-top:14px;padding:15px;border:1px solid #e3c27a55;border-radius:21px;background:linear-gradient(145deg,#332b49,#1d2033 65%,#191a2b);box-shadow:inset 0 1px #ffffff20,0 9px 0 #131526,0 15px 22px #0006}
+      .arcade-game-icon{width:56px;height:56px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#f2d994,#a77842 60%,#563d42);font-size:29px;box-shadow:inset 0 3px 5px #fff9,0 6px 0 #523d36,0 10px 15px #0006}
+      .arcade-game-info{min-width:0}.arcade-game-info>span{color:#d7b978;font-size:9px}.arcade-game-info h3{margin:4px 0;color:#fff0d0;font-size:16px}.arcade-game-info p{margin:0;color:#bcb5c9;font-size:10px;line-height:1.7}.arcade-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.arcade-tags i{padding:4px 7px;border-radius:20px;background:#ffffff0c;color:#d9c9ef;font-size:8px;font-style:normal}
+      .arcade-play-btn{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #ffe7a0;border-radius:13px;background:linear-gradient(110deg,#f3d994,#bd8b47 65%,#8e633d);color:#261b11;font-weight:900;box-shadow:inset 0 2px 4px #fff9,0 5px 0 #674829,0 8px 13px #0005}.arcade-play-btn:active{transform:translateY(3px);box-shadow:inset 0 2px 4px #fff7,0 2px 0 #674829}
+      .arcade-section-title{display:flex;align-items:end;justify-content:space-between;margin:24px 2px 12px}.arcade-section-title small{color:#ad91e3;font-size:8px;letter-spacing:2px}.arcade-section-title h3{margin:4px 0 0;color:#f3e8ff;font-size:15px}.arcade-section-title>span{color:#a7a2b5;font-size:9px}
+      .arcade-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.arcade-mini-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:right;padding:13px;border:1px solid #ffffff1d;border-radius:19px;background:linear-gradient(150deg,#262944,#191d31);color:#eee8ff;box-shadow:inset 0 1px #ffffff20,0 7px 0 #111528,0 12px 17px #0005}.arcade-mini-card:active{transform:translateY(4px)}.arcade-mini-art{width:48px;height:48px;display:grid;place-items:center;margin-bottom:10px;border-radius:15px;background:linear-gradient(145deg,#9b83d8,#44356f 65%,#24203d);font-size:25px;box-shadow:inset 0 2px 4px #fff7,0 5px 0 #1b1935}.reflex-card .arcade-mini-art{background:linear-gradient(145deg,#7be0e7,#3874a5 65%,#203653)}.arcade-mini-card b{font-size:12px}.arcade-mini-card small{min-height:30px;margin-top:5px;color:#aaa7b9;font-size:9px;line-height:1.6}.arcade-mini-card i{margin-top:10px;color:#e9cc8d;font-size:9px;font-style:normal}
+      .arcade-stage{margin-top:15px}.arcade-stage-empty{display:grid;justify-items:center;gap:7px;padding:25px 12px;border:1px dashed #a98bdb55;border-radius:18px;background:#ffffff06;color:#eee6fa}.arcade-stage-empty span{color:#e9cc8d;font-size:25px}.arcade-stage-empty small{color:#aaa4b6;font-size:10px}
+      .arcade-quiz-card,.arcade-memory-board,.arcade-reflex-board{padding:16px;border:1px solid #b99be35c;border-radius:21px;background:radial-gradient(ellipse at 50% 0%,#7652a52a,transparent 60%),linear-gradient(145deg,#222039,#151a2a);box-shadow:inset 0 1px #ffffff18,0 13px 24px #0005}
+      .arcade-quiz-card h3{margin:8px 0 15px;color:#fff0d0;font-size:17px;line-height:1.7}.arcade-quiz-kicker{color:#c5a6ff;font-size:9px;letter-spacing:1.5px}.arcade-answer-list{display:grid;gap:9px}.arcade-answer{padding:12px;border:1px solid #ffffff20;border-radius:13px;background:linear-gradient(120deg,#302c4a,#20243a);color:#f1eaff;text-align:right;box-shadow:inset 0 1px #ffffff17,0 4px 0 #111426}.arcade-answer:active{transform:translateY(3px)}.arcade-answer:disabled{opacity:.55}.arcade-result{margin-top:12px;padding:12px;border-radius:13px;background:#ffffff0b;color:#f5e7c6;font-size:12px;line-height:1.8}.arcade-result.good{border:1px solid #70d5a477;color:#a8f0c9}.arcade-result.bad{border:1px solid #e59b8a66;color:#ffc2b2}
+      .arcade-memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}.arcade-memory-tile{aspect-ratio:1;border:1px solid #b99be355;border-radius:13px;background:linear-gradient(145deg,#55427f,#27213f);color:#fff;font-size:24px;box-shadow:inset 0 2px 4px #ffffff38,0 5px 0 #171329}.arcade-memory-tile.open{background:linear-gradient(145deg,#f1d99a,#a47bce);color:#231b36}.arcade-memory-tile:disabled{opacity:.8}
+      .arcade-reflex-pad{width:100%;min-height:145px;margin-top:13px;border:1px solid #a98bdb77;border-radius:18px;background:linear-gradient(145deg,#352d54,#1c2035);color:#f4e8ff;font-size:17px;font-weight:800}.arcade-reflex-pad.ready{background:linear-gradient(145deg,#2b9d83,#155c61);border-color:#a0ffe0}.arcade-reflex-pad.early{background:linear-gradient(145deg,#9b4b5d,#4a203c)}
+      .arcade-fair-play{margin:14px 2px;color:#9995a7;font-size:9px;line-height:1.8}
+      @media(max-width:360px){.arcade-hero{padding:15px}.arcade-orb{width:68px;height:68px;flex-basis:68px}.arcade-stats b{font-size:9px}.arcade-mini-card{padding:10px}}
+    `;
+    document.head.appendChild(st);
+  }
+
+  async function startCoinQuiz(){
+    const stage=$("arcade-stage");
+    if(!stage)return;
+    stage.innerHTML='<div class="feature-loading">يتم اختيار سؤال جديد…</div>';
+    const {data,error}=await db().rpc("start_coin_quiz");
+    if(error){stage.textContent="تعذر بدء التحدي: "+error.message;return;}
+    stage.innerHTML='<section class="arcade-quiz-card"><span class="arcade-quiz-kicker">ARAM DAILY CHALLENGE</span><h3>'+escapeHtml(data.question)+'</h3><div class="arcade-answer-list">'+(data.options||[]).map((o,i)=>'<button class="arcade-answer" data-action="quiz-answer" data-session="'+escapeHtml(data.session_id)+'" data-answer="'+escapeHtml(o)+'"><b>'+String.fromCharCode(65+i)+'.</b> '+escapeHtml(o)+'</button>').join('')+'</div><div id="arcade-quiz-result"></div><small style="display:block;margin-top:12px;color:#aaa5b8">لديك 5 دقائق للإجابة. المكافأة 3 عملات عند الإجابة الصحيحة.</small></section>';
+  }
+
+  async function submitCoinQuiz(el){
+    const stage=$("arcade-quiz-result");if(!stage||el.disabled)return;
+    const buttons=document.querySelectorAll(".arcade-answer");buttons.forEach(b=>b.disabled=true);
+    stage.textContent="جارٍ التحقق من إجابتك…";
+    const {data,error}=await db().rpc("submit_coin_quiz",{p_session_id:el.dataset.session,p_answer:el.dataset.answer});
+    if(error){buttons.forEach(b=>b.disabled=false);stage.textContent="تعذر التحقق: "+error.message;return;}
+    const good=Boolean(data.correct),reward=Number(data.reward_coins||0);
+    stage.className="arcade-result "+(good?"good":"bad");
+    stage.textContent=good?(reward>0?"إجابة صحيحة! ربحت "+reward+" عملات. رصيدك الآن "+Number(data.balance).toLocaleString()+" 🪙":"إجابة صحيحة، لكنك وصلت إلى حد مكافآت اليوم."):"ليست الإجابة الصحيحة. الإجابة: "+data.correct_answer+". جرّب سؤالاً جديداً.";
+    const bal=document.querySelector(".arcade-stats div b");if(bal)bal.textContent=Number(data.balance).toLocaleString()+" 🪙";
+    stage.insertAdjacentHTML("afterend",'<button type="button" class="arcade-play-btn" style="width:100%;margin-top:12px" data-action="quiz-start">سؤال جديد ↗</button>');
+  }
+
+  let memoryState=null, reflexTimer=null, reflexStart=0;
+  function startMemoryGame(){
+    const icons=["💎","🌙","⭐","🪐","🔮","👑"];
+    const deck=[...icons,...icons].sort(()=>Math.random()-.5);
+    memoryState={deck,open:[],matched:[],moves:0,locked:false};
+    const stage=$("arcade-stage");
+    stage.innerHTML='<section class="arcade-memory-board"><span class="arcade-quiz-kicker">MEMORY OF STARS</span><h3>ذاكرة البلّورات</h3><p style="color:#aaa;font-size:10px">اكشف البطاقات وطابق الأزواج الستة.</p><b id="memory-moves">الحركات: 0</b><div class="arcade-memory-grid">'+deck.map((_,i)=>'<button class="arcade-memory-tile" data-action="memory-tile" data-index="'+i+'">✦</button>').join('')+'</div><div id="memory-result" class="arcade-result">ابحث عن 6 أزواج متطابقة.</div></section>';
+  }
+  function flipMemoryTile(el){
+    const s=memoryState;if(!s||s.locked)return;
+    const i=Number(el.dataset.index);if(s.open.includes(i)||s.matched.includes(i))return;
+    s.open.push(i);el.textContent=s.deck[i];el.classList.add("open");
+    if(s.open.length===2){s.moves++;$("memory-moves").textContent="الحركات: "+s.moves;
+      const [a,b]=s.open;
+      if(s.deck[a]===s.deck[b]){s.matched.push(a,b);s.open=[];if(s.matched.length===s.deck.length)$("memory-result").textContent="أحسنت! أكملت ذاكرة النجوم في "+s.moves+" حركة.";}
+      else{s.locked=true;setTimeout(()=>{[a,b].forEach(n=>{const x=document.querySelector('[data-action="memory-tile"][data-index="'+n+'"]');if(x){x.textContent="✦";x.classList.remove("open");}});s.open=[];s.locked=false;},750);}
     }
-    const {data: rooms,error} = await db().from("rooms")
-      .select("id,title,description").in("id",ids).eq("is_public",true).eq("is_active",true);
-    if (error) return message("تعذر تحميل الغرف: " + error.message,true);
-    $("innerDetails").innerHTML = (rooms || []).map(r => card(
-      r.title,
-      '<p>' + escapeHtml(r.description || "العب جولة حظ مع أصدقائك داخل الغرفة.") + '</p>' +
-      button("العب الآن · 5 عملات", "lucky-play", 'data-room-id="' + escapeHtml(r.id) + '"')
-    )).join("") || '<p class="feature-empty">لا توجد غرف نشطة متاحة لك.</p>';
+  }
+  function startReflexGame(){
+    const stage=$("arcade-stage");stage.innerHTML='<section class="arcade-reflex-board"><span class="arcade-quiz-kicker">LIGHTNING REFLEX</span><h3>سرعة البرق</h3><p style="color:#aaa;font-size:10px">اضغط عندما يتحول اللون إلى الأخضر. لا تضغط مبكراً!</p><button id="reflex-pad" class="arcade-reflex-pad" data-action="reflex-hit">اضغط لبدء الاستعداد</button><div id="reflex-result" class="arcade-result">اختبر سرعة رد فعلك.</div></section>';
+    const pad=$("reflex-pad");pad.dataset.state="idle";
+  }
+  function reflexHit(){
+    const pad=$("reflex-pad"),result=$("reflex-result");if(!pad||!result)return;
+    if(pad.dataset.state==="idle"){pad.dataset.state="waiting";pad.textContent="انتظر الإشارة…";pad.classList.remove("ready","early");reflexTimer=setTimeout(()=>{if(!document.body.contains(pad))return;reflexStart=performance.now();pad.dataset.state="ready";pad.classList.add("ready");pad.textContent="اضغط الآن!";},1200+Math.random()*2600);return;}
+    if(pad.dataset.state==="waiting"){clearTimeout(reflexTimer);pad.dataset.state="idle";pad.classList.add("early");pad.textContent="بدأت مبكراً — حاول مجدداً";result.textContent="انتظر حتى تظهر الإشارة الخضراء.";return;}
+    if(pad.dataset.state==="ready"){const ms=Math.round(performance.now()-reflexStart);pad.dataset.state="idle";pad.classList.remove("ready");pad.textContent="جولة جديدة";result.textContent="زمن استجابتك: "+ms+" مللي ثانية. "+(ms<250?"رد فعل سريع جداً!":ms<400?"أداء جيد!":"تدرّب وحاول تحطيم رقمك.");}
   }
 
   async function playLuckyDraw(roomId, trigger) {
@@ -632,6 +705,12 @@
     if (action === "scroll-seats") $("roomSeatGrid")?.scrollIntoView({behavior:"smooth",block:"center"});
     if (action === "seat-claim") setRoomSeat(el.dataset.roomId, Number(el.dataset.seat));
     if (action === "seat-release") setRoomSeat(el.dataset.roomId, null);
+    if (action === "quiz-start") startCoinQuiz();
+    if (action === "quiz-answer") submitCoinQuiz(el);
+    if (action === "memory-start") startMemoryGame();
+    if (action === "memory-tile") flipMemoryTile(el);
+    if (action === "reflex-start") startReflexGame();
+    if (action === "reflex-hit") reflexHit();
     if (action === "lucky-play") playLuckyDraw(el.dataset.roomId, el);
     if (action === "room-join") joinRoom(id);
     if (action === "room-leave") leaveRoom(id);
