@@ -72,6 +72,19 @@ function injectProfileStyle(){
  @media(max-width:380px){.aram-profile-identity{gap:9px}.aram-profile-avatar{width:68px;height:68px;flex-basis:68px}.aram-profile-name h2{font-size:18px}.aram-edit-btn{padding:8px;font-size:10px}.aram-profile-stat small{font-size:8px}.aram-wallet-copy b{font-size:18px}}
  @media(min-width:560px){.aram-profile-hub{gap:16px}.aram-profile-hero{padding:24px}.aram-profile-avatar{width:92px;height:92px;flex-basis:92px}.aram-action-tile{min-height:105px}}
  `;
+ premium.textContent+=`
+ .aram-level-panel{position:relative;overflow:hidden;padding:17px;border:1px solid #d9bd7b55;border-radius:21px;background:radial-gradient(ellipse at 100% 0%,#8b6ad633,transparent 48%),linear-gradient(145deg,#211d2a,#141720 70%,#201b18);box-shadow:inset 0 1px #ffffff16,0 12px 28px #0005}
+ .aram-level-head{display:flex;align-items:center;gap:12px}
+ .aram-level-emblem{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#f0d89b,#9d7336);color:#21180b;font-size:26px;box-shadow:0 7px 20px #c49b4b35}
+ .aram-level-meta{flex:1;min-width:0}.aram-level-meta small{display:block;color:#c9b57f;font-size:9px;letter-spacing:1.5px}.aram-level-meta b{display:block;margin-top:4px;color:#f5e3b8;font-size:16px}.aram-level-no{color:#f0d38b;font-weight:800;font-size:22px}
+ .aram-level-progress{height:9px;margin:15px 0 8px;border-radius:20px;background:#ffffff13;overflow:hidden}.aram-level-progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#9270c4,#e9ce8b);box-shadow:0 0 14px #e9ce8b66}
+ .aram-level-caption{display:flex;justify-content:space-between;gap:8px;color:#b8b1a2;font-size:9px}
+ .aram-level-perk{display:flex;align-items:center;gap:9px;margin-top:13px;padding:11px;border:1px solid #e5c78324;border-radius:13px;background:#ffffff08;color:#e9d5a7;font-size:10px}.aram-level-perk i{font-style:normal;font-size:18px}
+ .aram-level-ladder{margin-top:12px;border-top:1px solid #ffffff12;padding-top:11px}.aram-level-ladder summary{cursor:pointer;color:#d9c28e;font-size:10px}.aram-level-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}.aram-level-item{display:flex;align-items:center;gap:7px;padding:9px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff05}.aram-level-item i{font-style:normal;font-size:16px}.aram-level-item b{display:block;color:#e7d8b6;font-size:9px}.aram-level-item small{display:block;margin-top:3px;color:#96939b;font-size:8px}.aram-level-item.locked{opacity:.45}.aram-rank-tag{display:inline-flex;align-items:center;gap:5px;margin-top:6px;color:#f0d38b;font-size:10px;font-weight:700}
+ .aram-rank-2 .aram-profile-avatar{box-shadow:0 0 0 4px #b8c6d533,0 0 18px #b8c6d555}.aram-rank-3 .aram-profile-avatar{box-shadow:0 0 0 4px #b98ae044,0 0 22px #b98ae077}.aram-rank-4 .aram-profile-avatar{box-shadow:0 0 0 4px #66cbe044,0 0 22px #66cbe077}.aram-rank-5 .aram-profile-name h2{color:#f4d77f;text-shadow:0 0 14px #e4bd5b55}.aram-rank-6 .aram-profile-avatar{box-shadow:0 0 0 5px #e6a45b44,0 0 26px #e6a45b88}.aram-rank-7 .aram-profile-name h2,.aram-rank-8 .aram-profile-name h2,.aram-rank-9 .aram-profile-name h2,.aram-rank-10 .aram-profile-name h2{color:#f3d78c;text-shadow:0 0 18px #eacb7a88}
+ .aram-rank-7 .aram-profile-avatar,.aram-rank-8 .aram-profile-avatar,.aram-rank-9 .aram-profile-avatar,.aram-rank-10 .aram-profile-avatar{box-shadow:0 0 0 5px #e9cf8b55,0 0 27px #e9cf8b99}
+ @media(max-width:380px){.aram-level-item{padding:7px}.aram-level-item b{font-size:8px}}
+ `;
  document.head.appendChild(premium);
 
 }
@@ -94,32 +107,63 @@ async function profile(){
 function home(p){const n=p.display_name||p.username||"عضو أرام";$("profileName").textContent=n;$("welcomeName").textContent="أهلاً، "+n;const a=$("avatarLetter");if(p.avatar_url)a.innerHTML='<img alt="الصورة الشخصية" src="'+esc(p.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';else a.textContent=[...n][0]||"A";
  let b=$("aramProfileShortcut");if(!b){b=document.createElement("button");b.id="aramProfileShortcut";b.type="button";b.className="feature-btn";b.textContent="تعديل الملف";document.querySelector(".profile-row").appendChild(b);b.addEventListener("click",profilePage);}
 }
+const ARAM_LEVELS=[
+ {level:1,name:"وافد أرام",xp:0,icon:"✦",perk:"شارة البداية وهوية العضو"},
+ {level:2,name:"عضو مميز",xp:100,icon:"◇",perk:"إطار فضي للصورة الشخصية"},
+ {level:3,name:"متألق",xp:300,icon:"✧",perk:"هالة بنفسجية حول الصورة"},
+ {level:4,name:"نجم أرام",xp:650,icon:"✦",perk:"إطار سماوي مميز"},
+ {level:5,name:"نخبوي",xp:1100,icon:"♛",perk:"اسم ذهبي متوهج"},
+ {level:6,name:"أسطوري",xp:1800,icon:"⚜",perk:"شارة الأسطورة وهالة نارية"},
+ {level:7,name:"VIP",xp:2800,icon:"👑",perk:"تاج VIP وإطار ذهبي"},
+ {level:8,name:"ملكي",xp:4200,icon:"♕",perk:"هالة ملكية بنفسجية ولقب ملكي"},
+ {level:9,name:"إمبراطوري",xp:6000,icon:"💠",perk:"إطار إمبراطوري نادر"},
+ {level:10,name:"إمبراطور أرام",xp:8500,icon:"👑",perk:"تاج الإمبراطور وشارة القمة"}
+];
+function getAramLevel(xp){
+ let current=ARAM_LEVELS[0];
+ for(const item of ARAM_LEVELS){if(xp>=item.xp)current=item;else break;}
+ const next=ARAM_LEVELS.find(x=>x.level===current.level+1)||null;
+ const progress=next?Math.max(0,Math.min(100,((xp-current.xp)/(next.xp-current.xp))*100)):100;
+ return {current,next,progress};
+}
 async function profilePage(){
  injectProfileStyle();
- page("ملفي الشخصي","هويتك ومقتنياتك ومساحتك في عالم أرام.",'<div class="feature-loading">جارٍ تجهيز ملفك الملكي…</div>');
+ page("ملفي الشخصي","هويتك ومقتنياتك ومستواك في عالم أرام.",'<div class="feature-loading">جارٍ تجهيز ملفك الملكي…</div>');
  try{
   const p=await profile(),u=me(),n=p.display_name||p.username||"عضو أرام";
-  const [wallet,stories,rooms,gifts]=await Promise.all([
+  const [wallet,stories,rooms,gifts,levelRow]=await Promise.all([
    db().from("wallet_balances").select("balance").eq("user_id",u.id).maybeSingle(),
    db().from("stories").select("id",{count:"exact",head:true}).eq("user_id",u.id),
    db().from("room_members").select("room_id",{count:"exact",head:true}).eq("user_id",u.id),
-   db().from("gift_transactions").select("id",{count:"exact",head:true}).eq("recipient_id",u.id)
+   db().from("gift_transactions").select("id",{count:"exact",head:true}).eq("recipient_id",u.id),
+   db().from("aram_level_progress").select("xp_total").eq("user_id",u.id).maybeSingle()
   ]);
   const balance=wallet.error?null:Number(wallet.data?.balance||0);
   const storyCount=stories.error?null:Number(stories.count||0),roomCount=rooms.error?null:Number(rooms.count||0),giftCount=gifts.error?null:Number(gifts.count||0);
+  const xp=levelRow.error?0:Number(levelRow.data?.xp_total||0),rank=getAramLevel(xp),rankClass="aram-rank-"+rank.current.level;
   const avatar=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="الصورة الشخصية">':'<span>'+esc([...n][0]||"A")+'</span>';
   const memberDate=p.created_at?new Date(p.created_at).toLocaleDateString("ar",{year:"numeric",month:"long"}):"عضوية أرام";
   const stat=(v,label,icon)=>'<div class="aram-profile-stat"><b>'+(v===null?"—":Number(v).toLocaleString("ar"))+'</b><small>'+icon+' '+label+'</small></div>';
   const tile=(icon,label,key,sub)=>'<button type="button" class="aram-action-tile" data-profile-action="'+key+'"><i>'+icon+'</i><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button>';
   const extra=(icon,label,sub,key)=>'<button type="button" data-profile-action="'+key+'"><i>'+icon+'</i><span><b>'+label+'</b><small>'+sub+'</small></span></button>';
   const aramId=p.aram_id||p.username||"—";
+  const nextText=rank.next?rank.next.xp.toLocaleString("ar")+" XP":"وصلت إلى أعلى مستوى";
+  const levelList=ARAM_LEVELS.map(item=>'<div class="aram-level-item '+(xp>=item.xp?"":"locked")+'"><i>'+item.icon+'</i><span><b>'+item.level+". "+item.name+'</b><small>'+item.xp.toLocaleString("ar")+' XP · '+item.perk+'</small></span></div>').join("");
+  const levelPanel='<section class="aram-level-panel">'+
+   '<div class="aram-level-head"><div class="aram-level-emblem">'+rank.current.icon+'</div><div class="aram-level-meta"><small>ARAM ROYAL RANK</small><b>'+rank.current.name+'</b><span class="aram-rank-tag">✦ المستوى '+rank.current.level+'</span></div><div class="aram-level-no">LV.'+rank.current.level+'</div></div>'+
+   '<div class="aram-level-progress"><span style="width:'+rank.progress.toFixed(1)+'%"></span></div>'+
+   '<div class="aram-level-caption"><span>'+xp.toLocaleString("ar")+' XP</span><span>'+(rank.next?("التالي: "+nextText):nextText)+'</span></div>'+
+   '<div class="aram-level-perk"><i>♛</i><span><b>امتياز مستواك:</b> '+rank.current.perk+'</span></div>'+
+   '<details class="aram-level-ladder"><summary>استكشف سلم الهيبة · المستويات العشرة</summary><div class="aram-level-list">'+levelList+'</div></details>'+
+  '</section>';
   $("innerDetails").innerHTML=
-   '<div class="aram-profile-hub">'+
+   '<div class="aram-profile-hub '+rankClass+'">'+
     '<section class="aram-profile-hero">'+
      '<div class="aram-profile-top"><span class="aram-profile-kicker">ARAM CHAT · YOUR UNIVERSE</span><span class="aram-profile-spark">✦</span></div>'+
      '<div class="aram-profile-identity"><div class="aram-profile-avatar">'+avatar+'</div><div class="aram-profile-name"><h2>'+esc(n)+'</h2><span>ARAM ID · '+esc(aramId)+'</span><small>حسابك، عالمك، بصمتك في أرام</small></div><button id="aramEditProfile" type="button" class="aram-edit-btn">✎ تعديل</button></div>'+
-     '<div class="aram-profile-badges"><span>✧ عضو أرام</span><span>◈ منذ '+esc(memberDate)+'</span><span>'+(p.is_online?'● متصل':'◌ عضو في أرام')+'</span></div>'+
+     '<div class="aram-profile-badges"><span>'+rank.current.icon+' '+rank.current.name+'</span><span>◈ منذ '+esc(memberDate)+'</span><span>'+(p.is_online?'● متصل':'◌ عضو في أرام')+'</span></div>'+
     '</section>'+
+    levelPanel+
     (p.bio?'<section class="aram-profile-bio"><small>نبذة عني</small>'+esc(p.bio)+'</section>':'')+
     '<section class="aram-profile-stats">'+stat(storyCount,"قصصي المنشورة","✦")+stat(roomCount,"مرات دخول الغرف","◉")+stat(giftCount,"الهدايا المستلمة","♛")+'</section>'+
     '<section class="aram-wallet-card"><span class="aram-wallet-symbol">◆</span><div class="aram-wallet-copy"><small>رصيد عملات أرام</small><b>'+(balance===null?"غير متاح":balance.toLocaleString("ar")+" 🪙")+'</b></div><span class="aram-wallet-link">محفظتي</span></section>'+
