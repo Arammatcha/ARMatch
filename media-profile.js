@@ -6,6 +6,37 @@ const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const say=(s,bad)=>{const e=$("innerDescription");if(e){e.textContent=s;e.style.color=bad?"#ff9c9c":"#e4ce9e";}};
 const page=(title,desc,html)=>{$("homePage").classList.add("hidden");$("innerPage").classList.remove("hidden");$("innerTitle").textContent=title;$("innerDescription").textContent=desc;$("innerIcon").textContent="✦";$("innerStatus").textContent="";$("innerDetails").className="feature-content";$("innerDetails").innerHTML=html;};
 const ext=f=>(f.name.split(".").pop()||"").toLowerCase();
+
+function injectProfileStyle(){
+ if($("aram-media-profile-style"))return;
+ const s=document.createElement("style");s.id="aram-media-profile-style";
+ s.textContent=`
+ .aram-profile-hub,.aram-story-compose{display:grid;gap:14px}
+ .aram-profile-hero{padding:20px;border:1px solid #d8b36a55;border-radius:22px;background:radial-gradient(ellipse at 85% 5%,#8b6ad633,transparent 42%),linear-gradient(145deg,#211b30,#11151e 72%,#211b18);box-shadow:0 16px 35px #0006}
+ .aram-profile-top,.aram-profile-identity{display:flex;align-items:center;gap:12px}.aram-profile-top{justify-content:space-between;color:#e9ce91;font-size:10px;letter-spacing:1px}
+ .aram-profile-spark{font-size:22px}.aram-profile-identity{margin:20px 0 14px}.aram-profile-avatar{width:72px;height:72px;flex:0 0 72px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:2px solid #e5c77f;background:#30263c;color:#f7dfaa;font-size:27px}
+ .aram-profile-avatar img{width:100%;height:100%;object-fit:cover}.aram-profile-name{min-width:0;flex:1}.aram-profile-name h2{margin:0 0 6px;font-size:18px;color:#fff0cf;overflow-wrap:anywhere}.aram-profile-name span,.aram-profile-name small{display:block;color:#cbb985;font-size:10px;overflow-wrap:anywhere}.aram-profile-name small{margin-top:5px;color:#aaa6b5}
+ .aram-edit-btn,.aram-action-tile,.aram-service-row{border:1px solid #d8b36a55;background:#ffffff0a;color:#f2d99d;border-radius:12px;padding:9px;font-size:11px}
+ .aram-profile-badges{display:flex;gap:7px;flex-wrap:wrap}.aram-profile-badges span{padding:7px 10px;border-radius:20px;background:#ffffff0b;color:#dfc68f;font-size:9px}
+ .aram-profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.aram-profile-stat{padding:14px 5px;text-align:center;border:1px solid #ffffff18;border-radius:15px;background:#151821}.aram-profile-stat b,.aram-profile-stat small{display:block}.aram-profile-stat b{font-size:20px;color:#f3d795}.aram-profile-stat small{margin-top:5px;color:#a9a8b2;font-size:9px}
+ .aram-wallet-card{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #d8b36a55;border-radius:17px;background:linear-gradient(110deg,#302416,#171923)}.aram-wallet-symbol{font-size:27px;color:#f3d795}.aram-wallet-copy{flex:1}.aram-wallet-copy small,.aram-wallet-copy b{display:block}.aram-wallet-copy small{color:#c8b88f;font-size:10px}.aram-wallet-copy b{margin-top:5px;color:#ffe3a0;font-size:18px}.aram-wallet-link{color:#c9b17d;font-size:10px}
+ .aram-profile-panel{padding:16px;border:1px solid #ffffff18;border-radius:18px;background:#141720}.aram-panel-heading{display:flex;justify-content:space-between;color:#e5c985}.aram-panel-heading small{font-size:9px;letter-spacing:1px}.aram-panel-heading h3{margin:5px 0 14px;font-size:15px}.aram-action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.aram-action-tile{min-height:76px;display:grid;place-items:center;gap:6px;background:linear-gradient(145deg,#242233,#171923)}.aram-action-tile i{font-style:normal;font-size:22px}.aram-action-tile b{font-size:11px}.aram-profile-foot{text-align:center;color:#a58b59;font-size:9px;letter-spacing:1px;padding:8px}
+ .aram-prof-editor{display:grid;gap:11px}.aram-prof-editor label{color:#e5c985;font-size:12px}.aram-prof-editor input,.aram-prof-editor textarea{width:100%;padding:12px;border:1px solid #ffffff24;border-radius:11px;background:#0c0f15;color:#fff}.aram-prof-preview{width:92px;height:92px;border-radius:50%;object-fit:cover;border:2px solid #d8b36a}.aram-avatar-picker input{display:none}.aram-avatar-pick-btn{display:flex;align-items:center;gap:10px;padding:13px;border:1px dashed #b99a5d;border-radius:13px}.aram-avatar-pick-btn small{display:block;color:#aaa;font-size:10px}.aram-avatar-pick-gem{font-size:23px}
+ .aram-story-compose{padding:17px;border:1px solid #d8b36a44;border-radius:19px;background:linear-gradient(145deg,#1d1b28,#11151d)}.aram-story-heading{display:flex;align-items:center;gap:11px;color:#f3d99d}.aram-story-heading>span{font-size:25px}.aram-story-heading strong,.aram-story-heading small{display:block}.aram-story-heading small{margin-top:5px;color:#aaa;font-size:10px}.aram-story-picks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.aram-story-picks button{padding:14px 8px;border:1px solid #d8b36a44;border-radius:13px;background:#ffffff08;color:#f2d99d;font-size:11px}.aram-story-picks b{display:block;font-size:22px;margin-bottom:6px}.aram-story-picks small{display:block;color:#aaa;font-size:9px;margin-top:5px}
+ .aram-story-preview{display:none;margin-top:13px}.aram-story-preview.show{display:block}.aram-story-preview img,.aram-story-preview video{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:13px;background:#08090c}.aram-story-preview-actions{display:flex;gap:8px;margin-top:10px}.aram-story-hint{margin:12px 0;color:#b7a77f;font-size:9px}.aram-story-compose>small{color:#aaa;font-size:10px}
+ .aram-story-card{margin:12px 0;padding:12px;border:1px solid #ffffff1b;border-radius:16px;background:#151821}.aram-story-user{display:flex;align-items:center;gap:9px;margin-bottom:10px;color:#f0d9a2;font-size:11px}.aram-story-user img,.aram-story-user i{width:32px;height:32px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#342943;font-style:normal}.aram-story-card>img,.aram-story-card>video{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#08090c}.aram-story-time{color:#92939d;font-size:9px;margin-right:auto}
+ @media(min-width:560px){.aram-action-grid{grid-template-columns:repeat(4,1fr)}}
+ `;
+ document.head.appendChild(s);
+}
+function storyCard(story,owner){
+ const name=owner?.display_name||owner?.username||"عضو أرام";
+ const avatar=owner?.avatar_url?'<img src="'+esc(owner.avatar_url)+'" alt="">':'<i>'+esc([...name][0]||"A")+'</i>';
+ const media=story.media_type==="video"?'<video controls playsinline preload="metadata" src="'+esc(story.media_url)+'"></video>':'<img loading="lazy" src="'+esc(story.media_url)+'" alt="قصة '+esc(name)+'">';
+ const when=story.created_at?new Date(story.created_at).toLocaleString("ar",{dateStyle:"short",timeStyle:"short"}):"";
+ return '<article class="aram-story-card"><div class="aram-story-user">'+avatar+'<b>'+esc(name)+'</b><span class="aram-story-time">'+esc(when)+'</span></div>'+media+'</article>';
+}
+
 async function profile(){
  const u=me();if(!u)throw Error("سجّل الدخول أولاً.");
  const r=await db().from("profiles").select("id,username,display_name,avatar_url,bio,aram_id").eq("id",u.id).maybeSingle();
