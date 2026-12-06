@@ -9,7 +9,8 @@
     {id:"phoenix",name:"العنقاء",unlock:4,icon:"🔥",desc:"أجنحة نارية ذهبية"},
     {id:"lion",name:"الأسد الملكي",unlock:6,icon:"♛",desc:"هيبة الأسد الذهبي"},
     {id:"galaxy",name:"المجرة",unlock:8,icon:"✧",desc:"بوابة كونية ونجوم"},
-    {id:"emperor",name:"الإمبراطور",unlock:10,icon:"👑",desc:"تاج ووهج إمبراطوري"}
+    {id:"emperor",name:"الإمبراطور",unlock:10,icon:"👑",desc:"تاج ووهج إمبراطوري"},
+    {id:"secret",name:"بوابة العرش الخفي",unlock:10,minXp:12000,secret:true,icon:"◈",desc:"دخولية سرية للنخبة"}
   ];
   const thresholds=[0,100,300,650,1100,1800,2800,4200,6000,8500];
   const levelFor=xp=>thresholds.reduce((n,t,i)=>Number(xp||0)>=t?i+1:n,1);
@@ -39,10 +40,10 @@
       db().from("aram_level_progress").select("xp_total").eq("user_id",user().id).maybeSingle()
     ]);
     if(p.error||x.error){root.dataset.entranceLoading="0";return;}
-    level=levelFor(x.data?.xp_total);selected=p.data?.selected_entrance||"spark";
+    const currentXp=Number(x.data?.xp_total||0);level=levelFor(currentXp);selected=p.data?.selected_entrance||"spark";
     const box=document.createElement("section");box.className="aram-entrance-picker";
-    box.innerHTML='<h3>👑 دخوليتك الملكية</h3><p>افتح دخوليات جديدة مع تقدم مستواك، واختر أي دخولية اكتسبتها لتظهر عند دخولك الغرف.</p><div class="aram-entrance-options">'+tiers.map(t=>
-      '<button type="button" class="aram-entrance-option '+(selected===t.id?"selected":"")+'" data-entrance="'+t.id+'" '+(level<t.unlock?"disabled":"")+'><i>'+t.icon+'</i><b>'+t.name+'</b><small>'+(level>=t.unlock?"مفتوحة · "+t.desc:"تُفتح عند LV."+t.unlock)+'</small></button>'
+    box.innerHTML='<h3>👑 دخوليتك الملكية</h3><p>افتح دخوليات جديدة مع تقدم مستواك، واختر أي دخولية اكتسبتها لتظهر عند دخولك الغرف.</p><div class="aram-entrance-options">'+tiers.filter(t=>!t.secret||currentXp>=(t.minXp||0)).map(t=>
+      '<button type="button" class="aram-entrance-option '+(selected===t.id?"selected":"")+'" data-entrance="'+t.id+'" '+(level<t.unlock||currentXp<(t.minXp||0)?"disabled":"")+'><i>'+t.icon+'</i><b>'+t.name+'</b><small>'+(level>=t.unlock&&currentXp>=(t.minXp||0)?"مفتوحة · "+t.desc:(t.secret?"تُفتح بعد "+Number(t.minXp).toLocaleString("ar")+" XP":"تُفتح عند LV."+t.unlock))+'</small></button>'
     ).join("")+'</div><button type="button" class="aram-entrance-save">حفظ الدخولية المختارة</button><p class="aram-entrance-status" aria-live="polite"></p>';
     root.insertAdjacentElement("afterend",box);
     box.addEventListener("click",e=>{
