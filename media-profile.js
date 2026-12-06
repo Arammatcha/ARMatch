@@ -28,6 +28,52 @@ function injectProfileStyle(){
  @media(min-width:560px){.aram-action-grid{grid-template-columns:repeat(4,1fr)}}
  `;
  document.head.appendChild(s);
+
+ const premium=document.createElement("style");premium.id="aram-profile-premium-v2";
+ premium.textContent=`
+ .aram-profile-hub{gap:13px;padding-bottom:18px}
+ .aram-profile-hero{position:relative;isolation:isolate;overflow:hidden;padding:19px;border-radius:25px;background:radial-gradient(ellipse at 88% 0%,#8764bc3b,transparent 42%),radial-gradient(ellipse at 0% 100%,#b88b3b1c,transparent 42%),linear-gradient(145deg,#211c30 0%,#151721 56%,#201b18 100%);box-shadow:inset 0 1px #ffffff20,0 18px 45px #0008}
+ .aram-profile-hero:after{content:"";position:absolute;z-index:-1;width:180px;height:180px;border:1px solid #e8ce8b26;border-radius:50%;left:-84px;bottom:-112px;box-shadow:0 0 0 18px #e8ce8b08,0 0 0 38px #e8ce8b06}
+ .aram-profile-top{font-size:9px;letter-spacing:2px;color:#e9d39f}
+ .aram-profile-top span:last-child{font-size:18px;text-shadow:0 0 18px #f1d58c}
+ .aram-profile-identity{margin:22px 0 18px;align-items:center}
+ .aram-profile-avatar{width:82px;height:82px;flex-basis:82px;border:2px solid #f0d58f;box-shadow:0 0 0 5px #e8ce8b12,0 9px 25px #0008;font-size:29px}
+ .aram-profile-name h2{font-size:21px;letter-spacing:.1px}
+ .aram-profile-name span{font-size:10px;letter-spacing:.5px;color:#e3c98e}
+ .aram-profile-name small{font-size:10px;line-height:1.7}
+ .aram-edit-btn{flex:0 0 auto;padding:10px 12px;border-radius:14px;background:linear-gradient(145deg,#e8d19a20,#ffffff08);font-weight:700;box-shadow:inset 0 1px #ffffff16}
+ .aram-profile-badges{gap:7px}
+ .aram-profile-badges span{border:1px solid #e5cb8b24;background:#ffffff09;padding:7px 10px;color:#ead7a9}
+ .aram-profile-stats{gap:9px}
+ .aram-profile-stat{position:relative;overflow:hidden;padding:15px 5px 13px;border-radius:17px;background:linear-gradient(155deg,#1c202b,#12151c);box-shadow:inset 0 1px #ffffff12,0 8px 22px #0004}
+ .aram-profile-stat:before{content:"";position:absolute;top:0;left:22%;right:22%;height:1px;background:linear-gradient(90deg,transparent,#d8b36a88,transparent)}
+ .aram-profile-stat b{font-size:22px;text-shadow:0 0 18px #e9ce8b28}
+ .aram-profile-stat small{font-size:9px;line-height:1.5}
+ .aram-wallet-card{position:relative;overflow:hidden;min-height:105px;padding:17px 18px;border-radius:21px;background:radial-gradient(ellipse at 100% 0%,#b88b3b25,transparent 48%),linear-gradient(110deg,#2b2116,#171923 75%);box-shadow:inset 0 1px #ffffff1c,0 13px 28px #0005}
+ .aram-wallet-card:after{content:"";position:absolute;width:90px;height:90px;border:1px solid #f0d58f30;transform:rotate(45deg);left:-48px;top:9px;box-shadow:0 0 0 12px #f0d58f08}
+ .aram-wallet-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#f3dda7,#b98a3e);color:#21180b;font-size:24px;box-shadow:0 7px 20px #c49b4b33}
+ .aram-wallet-copy small{font-size:10px;letter-spacing:.3px}.aram-wallet-copy b{font-size:21px;letter-spacing:.2px}
+ .aram-wallet-link{font-size:9px;border:1px solid #e5c78344;padding:8px 10px;border-radius:12px;background:#ffffff08}
+ .aram-profile-panel{padding:17px;border-radius:21px;background:linear-gradient(145deg,#181b25,#11141b);box-shadow:inset 0 1px #ffffff0c,0 12px 28px #0004}
+ .aram-panel-heading{align-items:flex-start}.aram-panel-heading small{font-size:8px;letter-spacing:2px;color:#c7a96c}.aram-panel-heading h3{font-size:16px;color:#f4e2b9}
+ .aram-panel-heading>i{font-style:normal;color:#e3c88c;font-size:20px}
+ .aram-action-grid{gap:9px}
+ .aram-action-tile{position:relative;overflow:hidden;min-height:91px;border-radius:17px;background:radial-gradient(ellipse at 50% 0%,#8d6cb027,transparent 70%),linear-gradient(145deg,#252337,#171923);box-shadow:inset 0 1px #ffffff16,0 7px 16px #0004;transition:transform .2s,border-color .2s}
+ .aram-action-tile:active{transform:scale(.97);border-color:#f0d58f}
+ .aram-action-tile i{font-size:25px;filter:drop-shadow(0 5px 7px #0008)}.aram-action-tile b{font-size:11px;color:#f2dfb5}
+ .aram-profile-extra{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .aram-profile-extra button{display:flex;align-items:center;gap:10px;min-width:0;text-align:right;padding:13px;border:1px solid #ffffff16;border-radius:16px;background:linear-gradient(145deg,#1b1e27,#13161d);color:#ead7a9}
+ .aram-profile-extra button>i{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#d8b36a18;font-style:normal;font-size:17px}
+ .aram-profile-extra b,.aram-profile-extra small{display:block}.aram-profile-extra b{font-size:10px}.aram-profile-extra small{margin-top:4px;color:#9698a3;font-size:8px;line-height:1.4}
+ .aram-profile-bio{padding:13px 15px;border:1px solid #ffffff13;border-radius:16px;background:#151821;color:#c7c2b7;font-size:11px;line-height:1.9}
+ .aram-profile-bio small{display:block;margin-bottom:4px;color:#d9bd7f;font-size:9px;letter-spacing:1px}
+ .aram-profile-foot{padding:10px;color:#b59a65;font-size:8px;letter-spacing:2px}
+ .aram-profile-foot:before{content:"";display:block;width:54px;height:1px;margin:0 auto 12px;background:linear-gradient(90deg,transparent,#d8b36a,transparent)}
+ @media(max-width:380px){.aram-profile-identity{gap:9px}.aram-profile-avatar{width:68px;height:68px;flex-basis:68px}.aram-profile-name h2{font-size:18px}.aram-edit-btn{padding:8px;font-size:10px}.aram-profile-stat small{font-size:8px}.aram-wallet-copy b{font-size:18px}}
+ @media(min-width:560px){.aram-profile-hub{gap:16px}.aram-profile-hero{padding:24px}.aram-profile-avatar{width:92px;height:92px;flex-basis:92px}.aram-action-tile{min-height:105px}}
+ `;
+ document.head.appendChild(premium);
+
 }
 function storyCard(story,owner){
  const name=owner?.display_name||owner?.username||"عضو أرام";
@@ -50,9 +96,9 @@ function home(p){const n=p.display_name||p.username||"عضو أرام";$("profil
 }
 async function profilePage(){
  injectProfileStyle();
- page("ملفي الشخصي","هويتك ومقتنياتك ومساحتك في عالم أرام.",'<div class="feature-loading">جارٍ تجهيز ملفك…</div>');
+ page("ملفي الشخصي","هويتك ومقتنياتك ومساحتك في عالم أرام.",'<div class="feature-loading">جارٍ تجهيز ملفك الملكي…</div>');
  try{
-  const p=await profile(), u=me(), n=p.display_name||p.username||"عضو أرام";
+  const p=await profile(),u=me(),n=p.display_name||p.username||"عضو أرام";
   const [wallet,stories,rooms,gifts]=await Promise.all([
    db().from("wallet_balances").select("balance").eq("user_id",u.id).maybeSingle(),
    db().from("stories").select("id",{count:"exact",head:true}).eq("user_id",u.id),
@@ -60,26 +106,33 @@ async function profilePage(){
    db().from("gift_transactions").select("id",{count:"exact",head:true}).eq("recipient_id",u.id)
   ]);
   const balance=wallet.error?null:Number(wallet.data?.balance||0);
-  const storyCount=stories.error?null:Number(stories.count||0), roomCount=rooms.error?null:Number(rooms.count||0), giftCount=gifts.error?null:Number(gifts.count||0);
+  const storyCount=stories.error?null:Number(stories.count||0),roomCount=rooms.error?null:Number(rooms.count||0),giftCount=gifts.error?null:Number(gifts.count||0);
   const avatar=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="الصورة الشخصية">':'<span>'+esc([...n][0]||"A")+'</span>';
-  const stat=(v,label)=>'<div class="aram-profile-stat"><b>'+ (v===null?"—":Number(v).toLocaleString()) +'</b><small>'+label+'</small></div>';
-  const tile=(icon,label,key)=>'<button type="button" class="aram-action-tile" data-profile-action="'+key+'"><i>'+icon+'</i><b>'+label+'</b></button>';
-  const row=(icon,label,sub,key)=>'<button type="button" class="aram-service-row" data-profile-action="'+key+'"><i>'+icon+'</i><span><b>'+label+'</b><small>'+sub+'</small></span><em>‹</em></button>';
+  const memberDate=p.created_at?new Date(p.created_at).toLocaleDateString("ar",{year:"numeric",month:"long"}):"عضوية أرام";
+  const stat=(v,label,icon)=>'<div class="aram-profile-stat"><b>'+(v===null?"—":Number(v).toLocaleString("ar"))+'</b><small>'+icon+' '+label+'</small></div>';
+  const tile=(icon,label,key,sub)=>'<button type="button" class="aram-action-tile" data-profile-action="'+key+'"><i>'+icon+'</i><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button>';
+  const extra=(icon,label,sub,key)=>'<button type="button" data-profile-action="'+key+'"><i>'+icon+'</i><span><b>'+label+'</b><small>'+sub+'</small></span></button>';
+  const aramId=p.aram_id||p.username||"—";
   $("innerDetails").innerHTML=
    '<div class="aram-profile-hub">'+
-    '<section class="aram-profile-hero"><div class="aram-profile-top"><span class="aram-profile-kicker">ARAM CHAT · YOUR UNIVERSE</span><span class="aram-profile-spark">✦</span></div>'+
-     '<div class="aram-profile-identity"><div class="aram-profile-avatar">'+avatar+'</div><div class="aram-profile-name"><h2>'+esc(n)+'</h2><span>ARAM ID · '+esc(p.aram_id||p.username||"—")+'</span><small>حسابك، عالمك، بصمتك في أرام</small></div><button id="aramEditProfile" type="button" class="aram-edit-btn">تعديل ✎</button></div>'+
-     '<div class="aram-profile-badges"><span>✧ عضو أرام</span><span>◈ الرتبة: تُفعّل مع نظام الشحن</span></div>'+
+    '<section class="aram-profile-hero">'+
+     '<div class="aram-profile-top"><span class="aram-profile-kicker">ARAM CHAT · YOUR UNIVERSE</span><span class="aram-profile-spark">✦</span></div>'+
+     '<div class="aram-profile-identity"><div class="aram-profile-avatar">'+avatar+'</div><div class="aram-profile-name"><h2>'+esc(n)+'</h2><span>ARAM ID · '+esc(aramId)+'</span><small>حسابك، عالمك، بصمتك في أرام</small></div><button id="aramEditProfile" type="button" class="aram-edit-btn">✎ تعديل</button></div>'+
+     '<div class="aram-profile-badges"><span>✧ عضو أرام</span><span>◈ منذ '+esc(memberDate)+'</span><span>'+(p.is_online?'● متصل':'◌ عضو في أرام')+'</span></div>'+
     '</section>'+
-    '<section class="aram-profile-stats">'+stat(storyCount,"قصصي المنشورة")+stat(roomCount,"مرات دخول الغرف")+stat(giftCount,"الهدايا المستلمة")+'</section>'+
-    '<section class="aram-wallet-card"><span class="aram-wallet-symbol">◆</span><div class="aram-wallet-copy"><small>رصيد عملات أرام</small><b>'+(balance===null?"غير متاح":balance.toLocaleString()+" 🪙")+'</b></div><span class="aram-wallet-link">رصيدك</span></section>'+
-    '<section class="aram-profile-panel"><div class="aram-panel-heading"><div><small>PLAY · CONNECT · WIN</small><h3>عالم الألعاب والغرف</h3></div><i>♢</i></div><div class="aram-action-grid">'+
-      tile("🎮","ساحة الألعاب","games")+tile("🎙","الغرف الصوتية","rooms")+tile("🎁","الهدايا","gifts")+tile("✦","القصص","stories")+
+    (p.bio?'<section class="aram-profile-bio"><small>نبذة عني</small>'+esc(p.bio)+'</section>':'')+
+    '<section class="aram-profile-stats">'+stat(storyCount,"قصصي المنشورة","✦")+stat(roomCount,"مرات دخول الغرف","◉")+stat(giftCount,"الهدايا المستلمة","♛")+'</section>'+
+    '<section class="aram-wallet-card"><span class="aram-wallet-symbol">◆</span><div class="aram-wallet-copy"><small>رصيد عملات أرام</small><b>'+(balance===null?"غير متاح":balance.toLocaleString("ar")+" 🪙")+'</b></div><span class="aram-wallet-link">محفظتي</span></section>'+
+    '<section class="aram-profile-panel"><div class="aram-panel-heading"><div><small>YOUR WORLD · YOUR MOMENTS</small><h3>مساحتك في أرام</h3></div><i>✧</i></div><div class="aram-action-grid">'+
+      tile("🌙","قصصي","stories","لحظاتك اليومية")+tile("🎁","الهدايا","gifts","أرسل واستقبل")+tile("🎙","الغرف الصوتية","rooms","التقِ بالأصدقاء")+tile("🎮","ساحة الألعاب","games","العب واربح")+
+    '</div></section>'+
+    '<section class="aram-profile-panel"><div class="aram-panel-heading"><div><small>ACCOUNT & CONNECTION</small><h3>الحساب والتواصل</h3></div><i>♢</i></div><div class="aram-profile-extra">'+
+      extra("✎","تعديل الملف","الصورة والاسم والنبذة","edit")+extra("↗","دعوة الأصدقاء","شارك عالم أرام","invite")+
     '</div></section>'+
     '<div class="aram-profile-foot">✦ ARAM CHAT · MADE FOR YOUR MOMENTS ✦</div>'+
    '</div>';
   $("aramEditProfile").onclick=()=>renderProfileEditor(p);
-  $("innerDetails").querySelectorAll("[data-profile-action]").forEach(btn=>btn.onclick=()=>profileAction(btn.dataset.profileAction));
+  $("innerDetails").querySelectorAll("[data-profile-action]").forEach(btn=>btn.onclick=()=>btn.dataset.profileAction==="edit"?renderProfileEditor(p):profileAction(btn.dataset.profileAction));
  }catch(e){say("تعذر تحميل الملف الشخصي: "+e.message,true);}
 }
 function renderProfileEditor(p){
