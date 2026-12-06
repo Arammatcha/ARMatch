@@ -300,12 +300,45 @@
     activeRoomChannel = client.channel("room-live-" + id)
       .on("postgres_changes", {event:"*",schema:"public",table:"room_members",filter:"room_id=eq." + id}, () => { renderRoomMembers(id); renderRoomGiftTray(id); })
       .on("postgres_changes", {event:"*",schema:"public",table:"room_music_queue",filter:"room_id=eq." + id}, () => renderRoomMusic(id))
-      .on("postgres_changes", {event:"INSERT",schema:"public",table:"room_events",filter:"room_id=eq." + id}, () => renderRoomEvents(id))
+      .on("postgres_changes", {event:"INSERT",schema:"public",table:"room_events",filter:"room_id=eq." + id}, (payload) => {
+        if (payload.new && payload.new.event_type === "royal_entry" && window.ARAM_ROYAL_ENTRANCES) {
+          window.ARAM_ROYAL_ENTRANCES.play(payload.new.payload || {});
+        }
+        renderRoomEvents(id);
+      })
       .subscribe();
     await renderRoomMembers(id);
     await renderRoomMusic(id);
     await renderRoomEvents(id);
     await renderRoomGiftTray(id);
+    await publishRoyalEntrance(id);
+  }
+
+  async function publishRoyalEntrance(roomId) {
+    const client = db(), current = user();
+    if (!client || !current) return;
+    const [profileResult, levelResult] = await Promise.all([
+      client.from("profiles").select("display_name,username,selected_entrance").eq("id", current.id).maybeSingle(),
+      client.from("aram_level_progress").select("xp_total").eq("user_id", current.id).maybeSingle()
+    ]);
+    if (profileResult.error || levelResult.error) {
+      console.warn("Royal entrance data unavailable", profileResult.error || levelResult.error);
+      return;
+    }
+    const xp = Number(levelResult.data?.xp_total || 0);
+    const thresholds = [0,100,300,650,1100,1800,2800,4200,6000,8500];
+    const level = thresholds.reduce((n, threshold, i) => xp >= threshold ? i + 1 : n, 1);
+    const entrance = String(profileResult.data?.selected_entrance || "spark");
+    const labels = {spark:"دخولية البداية",diamond:"دخولية الألماس",phoenix:"دخولية العنقاء",lion:"دخولية الأسد الملكي",galaxy:"دخولية المجرة",emperor:"دخولية الإمبراطور"};
+    const name = profileResult.data?.display_name || profileResult.data?.username || current.email?.split("@")[0] || "عضو أرام";
+    const { error } = await client.from("room_events").insert({
+      room_id: roomId, actor_id: current.id, event_type: "royal_entry",
+      payload: { user_id: current.id, winner_name: name, level, entrance_id: entrance, entrance_title: labels[entrance] || labels.spark }
+    });
+    if (error) {
+      console.warn("Royal entrance event was not published:", error.message);
+      if (window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.play({winner_name:name,level,entrance_id:entrance,entrance_title:labels[entrance]||labels.spark});
+    }
   }
 
   async function renderRoomEvents(id) {
@@ -313,10 +346,15 @@
     if (!target && !luckTarget) return;
     const {data,error} = await db().from("room_events")
       .select("id,event_type,payload,created_at").eq("room_id",id)
-      .in("event_type",["lucky_win","gift_sent"]).order("created_at",{ascending:false}).limit(8);
+      .in("event_type",["lucky_win","gift_sent","royal_entry"]).order("created_at",{ascending:false}).limit(8);
     if (error) { if(target) target.textContent="تعذر تحميل لحظات الغرفة."; if(luckTarget) luckTarget.textContent="تعذر تحميل لحظات الحظ."; return; }
     const renderedEvents = (data || []).map(event => {
       const p = event.payload || {};
+      if (event.event_type === "royal_entry") {
+        return '<article class="dream-event royal-entry-event"><div class="event-gift-icon">👑</div><div><strong>' +
+          escapeHtml(p.winner_name || "عضو أرام") + ' · ' + escapeHtml(p.entrance_title || "دخولية ملكية") +
+          '</strong><small>المستوى LV.' + Number(p.level || 1) + ' · دخل عالم أرام</small></div><span class="event-spark">✦</span></article>';
+      }
       if (event.event_type === "gift_sent") {
         return '<article class="dream-event gift-event"><div class="event-gift-icon">' + giftArtwork({id:p.gift_id,title:p.gift_title,emoji:p.emoji}) +
           '</div><div><strong>' + escapeHtml(p.gift_title || "هدية جديدة") + '</strong><small>هدية وصلت إلى أحد الأصدقاء داخل الغرفة</small></div><span class="event-spark">✧</span></article>';
