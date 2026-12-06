@@ -301,7 +301,7 @@
       .on("postgres_changes", {event:"*",schema:"public",table:"room_members",filter:"room_id=eq." + id}, () => { renderRoomMembers(id); renderRoomGiftTray(id); })
       .on("postgres_changes", {event:"*",schema:"public",table:"room_music_queue",filter:"room_id=eq." + id}, () => renderRoomMusic(id))
       .on("postgres_changes", {event:"INSERT",schema:"public",table:"room_events",filter:"room_id=eq." + id}, (payload) => {
-        if (payload.new && payload.new.event_type === "royal_entry" && window.ARAM_ROYAL_ENTRANCES) {
+        if (payload.new && payload.new.event_type === "royal_entry" && payload.new.actor_id !== user().id && window.ARAM_ROYAL_ENTRANCES) {
           window.ARAM_ROYAL_ENTRANCES.play(payload.new.payload || {});
         }
         renderRoomEvents(id);
@@ -338,7 +338,9 @@
     if (error) {
       console.warn("Royal entrance event was not published:", error.message);
       if (window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.play({winner_name:name,level,entrance_id:entrance,entrance_title:labels[entrance]||labels.spark});
+      return;
     }
+    if (window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.play({winner_name:name,level,entrance_id:entrance,entrance_title:labels[entrance]||labels.spark});
   }
 
   async function renderRoomEvents(id) {
