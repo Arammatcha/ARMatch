@@ -57,6 +57,18 @@
       .aram-entry-emperor .aram-entrance-art:before{content:"";position:absolute;inset:0;border:1px solid #eacb7b88;border-radius:50%;transform:scaleX(1.25);box-shadow:0 0 30px #e6a92866}
       .aram-entry-secret .aram-entrance-stage{--entry:#e3c6ff;--entry-glow:#985dff;border-width:2px;background:radial-gradient(ellipse at 50% 42%,#985dff55,transparent 65%),linear-gradient(145deg,#241538,#090b18);box-shadow:0 0 100px #9a64ff99}
       .aram-entry-secret .aram-entrance-art:before{content:"◈";position:absolute;font-size:150px;color:#b68bff44;text-shadow:0 0 25px #a875ff;animation:aramCrystalSpin 12s linear infinite}
+      .aram-entry-emperor .aram-entrance-stage{width:min(100%,520px);height:min(78vh,720px);min-height:520px;padding:0;border:1px solid #eacb7b;background-color:#090807;background-image:linear-gradient(180deg,rgba(5,5,8,.02) 35%,rgba(5,5,8,.22) 58%,rgba(5,5,8,.82) 100%),url("./assets/entrances/aram-emperor-gate.jpg");background-position:center;background-size:cover;background-repeat:no-repeat;border-radius:25px;box-shadow:0 0 90px #e6a92877,0 0 180px #e6a92822,inset 0 0 40px #f6d27a22}
+      .aram-entry-emperor .aram-entrance-stage:before{inset:10px;border:1px solid #ffe6a188;border-radius:18px}
+      .aram-entry-emperor .aram-entrance-stage:after{top:20px;z-index:2;text-shadow:0 0 14px #ffbd45}
+      .aram-entry-emperor .aram-entrance-art{display:none}
+      .aram-entry-emperor .aram-entrance-stage h2,.aram-entry-emperor .aram-entrance-stage p,.aram-entry-emperor .aram-entrance-stage>small{display:none}
+      .aram-entrance-avatar{position:absolute;z-index:4;top:45%;left:50%;transform:translate(-50%,-50%);width:clamp(68px,19vw,104px);height:clamp(68px,19vw,104px);border-radius:50%;object-fit:cover;border:3px solid #ffe2a0;box-shadow:0 0 0 5px #a56c2377,0 0 32px #ffbd45aa;background:#17121a}
+      .aram-entrance-avatar-fallback{position:absolute;z-index:4;top:45%;left:50%;transform:translate(-50%,-50%);width:clamp(68px,19vw,104px);height:clamp(68px,19vw,104px);display:grid;place-items:center;border-radius:50%;border:3px solid #ffe2a0;background:linear-gradient(145deg,#60451e,#161018);color:#ffe5a6;font-size:38px;box-shadow:0 0 32px #ffbd45aa}
+      .aram-entrance-royal-info{position:absolute;z-index:5;left:12%;right:12%;bottom:8%;padding:14px 12px 12px;border:1px solid #f4d58b99;border-radius:15px;background:linear-gradient(110deg,rgba(12,9,7,.94),rgba(44,28,10,.91),rgba(12,9,7,.94));box-shadow:0 0 30px #ffb52c55,inset 0 1px #fff2c455;text-align:center}
+      .aram-entrance-royal-info strong{display:block;color:#fff0c8;font-size:clamp(19px,5vw,27px);text-shadow:0 0 16px #ffb52c;overflow-wrap:anywhere}
+      .aram-entrance-royal-info span{display:block;margin-top:5px;color:#f5d58b;font-size:11px;letter-spacing:2px}
+      .aram-entrance-royal-info small{display:block;margin-top:5px;color:#e7d7b5;font-size:11px}
+      @media(max-height:650px){.aram-entry-emperor .aram-entrance-stage{height:84vh;min-height:0}.aram-entrance-royal-info{bottom:5%;padding:8px}.aram-entrance-avatar{top:43%}}
       .royal-entry-event{border-color:#d8b36a77!important;background:linear-gradient(110deg,#382b19,#1b1b27)!important}
       @keyframes aramEntryFade{from{opacity:0}to{opacity:1}}
       @keyframes aramEntryRise{from{opacity:0;transform:translateY(38px) scale(.86);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
@@ -94,7 +106,9 @@
     const crown=(id==="lion"||id==="emperor"||id==="secret")?'<span class="aram-entrance-crown">♛</span>':"";
     const wings=id==="phoenix"?'<span class="aram-entrance-wing left"></span><span class="aram-entrance-wing right"></span>':"";
     const art='<div class="aram-entrance-art">'+crown+wings+'<span class="aram-entrance-orbit"></span><div class="aram-entrance-symbol">'+tier.icon+'</div></div>';
-    overlay.innerHTML='<div class="aram-entrance-stage">'+art+'<h2>'+esc(data.winner_name||"عضو أرام")+'</h2><p>'+esc(data.entrance_title||tier.name)+'</p><small>ARAM CHAT · LV.'+Number(data.level||1)+'</small></div>';
+    const displayName=esc(data.winner_name||"عضو أرام"),displayLevel=Number(data.level||1),avatarUrl=/^https?:\/\//i.test(String(data.avatar_url||""))?esc(data.avatar_url):"";
+    const emperorInfo=id==="emperor"?'<div class="aram-entrance-avatar-fallback">'+esc(displayName.slice(0,1))+'</div>'+(avatarUrl?'<img class="aram-entrance-avatar" src="'+avatarUrl+'" alt="">':"")+'<div class="aram-entrance-royal-info"><strong>'+displayName+'</strong><span>دخولية الإمبراطور</span><small>ARAM CHAT · LV.'+displayLevel+'</small></div>':"";
+    overlay.innerHTML='<div class="aram-entrance-stage">'+art+emperorInfo+'<h2>'+displayName+'</h2><p>'+esc(data.entrance_title||tier.name)+'</p><small>ARAM CHAT · LV.'+displayLevel+'</small></div>';
     document.body.appendChild(overlay);
     playRoyalSound(id);
     window.setTimeout(()=>overlay.remove(),7000);
