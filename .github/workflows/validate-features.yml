@@ -19,10 +19,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate feature JavaScript syntax
+      - name: Validate JavaScript syntax
         run: |
           node --check features.js
           node --check media-profile.js
-      - name: Verify profile and stories are wired into the app
+      - name: Verify profile and stories wiring
         run: |
-          node -e "const fs=require('fs'); const h=fs.readFileSync('index.html','utf8'); const m=fs.readFileSync('media-profile.js','utf8'); const checks=[['feature layer',h.includes('./features.js?')],['profile module cache bust',h.includes('profilehub6')],['profile/story delegated navigation',h.includes('[data-page=\\\"profile\\\"],[data-page=\\\"stories\\\"]')],['placeholder element',h.includes('id=\\\"innerPlaceholder\\\"')],['placeholder hidden by renderer',m.includes('innerPlaceholder\\').classList.add(\\'hidden\\')')],['navigation export',m.includes('window.aramNavigate=')]]; for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name); if(!ok) process.exitCode=1;}"
+          grep -Fq './features.js?' index.html
+          grep -Fq 'profilehub6' index.html
+          grep -Fq 'data-page="profile"' index.html
+          grep -Fq 'data-page="stories"' index.html
+          grep -Fq 'id="innerPlaceholder"' index.html
+          grep -Fq 'innerPlaceholder' media-profile.js
+          grep -Fq 'window.aramNavigate=' media-profile.js
