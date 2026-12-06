@@ -517,7 +517,7 @@
       if (!aramMediaLoadPromise) {
         aramMediaLoadPromise = new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "./media-profile.js?v=20261206-profilehub8";
+          script.src = "./media-profile.js?v=20261206-profilehub9";
           script.onload = resolve;
           script.onerror = () => reject(new Error("تعذر تحميل ملف صفحات الملف والقصص."));
           document.body.appendChild(script);
@@ -614,7 +614,7 @@
   </script>
   <script src="./assets/aram-gift-artwork.js?v=20261205"></script>
   <script src="./features.js?v=20261206-aram-arcade1"></script>
-  <script src="./media-profile.js?v=20261206-profilehub8"></script>
+  <script src="./media-profile.js?v=20261206-profilehub9"></script>
   <script>
     // Reliable delegated routing for profile and stories, with a cache-busted module fallback.
     document.addEventListener("click", async function(event) {
@@ -634,7 +634,7 @@
         if (typeof window.aramNavigate !== "function") {
           await new Promise((resolve, reject) => {
             const script = document.createElement("script");
-            script.src = "./media-profile.js?v=20261206-profilehub8";
+            script.src = "./media-profile.js?v=20261206-profilehub9";
             script.onload = () => typeof window.aramNavigate === "function" ? resolve() : reject(new Error("تم تحميل الملف لكن لم يتم تشغيل وحدة الملف والقصص."));
             script.onerror = () => reject(new Error("تعذر تحميل وحدة الملف والقصص من GitHub Pages."));
             document.body.appendChild(script);
