@@ -341,7 +341,7 @@
       if (window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.play({winner_name:name,avatar_url:profileResult.data?.avatar_url||null,level,entrance_id:entrance,entrance_title:labels[entrance]||labels.spark});
       return;
     }
-    if (window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.play({winner_name:name,level,entrance_id:entrance,entrance_title:labels[entrance]||labels.spark});
+    if (window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.play({winner_name:name,avatar_url:profileResult.data?.avatar_url||null,level,entrance_id:entrance,entrance_title:labels[entrance]||labels.spark});
   }
 
   async function renderRoomEvents(id) {
