@@ -82,4 +82,5 @@ async function storiesPage(){
  try{const r=await db().from("stories").select("id,user_id,media_url,media_type,storage_path,created_at,expires_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(60);if(r.error)throw r.error;const rows=r.data||[],ids=[...new Set(rows.map(x=>x.user_id))];let ps=[];if(ids.length){const q=await db().from("profiles").select("id,username,display_name,avatar_url").in("id",ids);if(q.error)throw q.error;ps=q.data||[];}const map=new Map(ps.map(x=>[x.id,x]));$("storyList").innerHTML=rows.length?rows.map(x=>storyCard(x,map.get(x.user_id))).join(""):'<div class="empty-state"><div class="big">🌙</div><strong>لا توجد قصص نشطة</strong><p>أضف صورة أو فيديو لتكون أول من يشارك لحظته.</p></div>';}catch(e){$("storyList").textContent="تعذر تحميل القصص: "+e.message;}
 }
 
+window.aramNavigate=(target)=>{if(target==="profile"){profilePage();return true;}if(target==="stories"){storiesPage();return true;}return false;};
 })();
