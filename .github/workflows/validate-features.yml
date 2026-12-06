@@ -20,6 +20,9 @@ jobs:
         with:
           node-version: 22
       - name: Validate feature JavaScript syntax
-        run: node --check features.js
-      - name: Verify feature script is loaded by the app
-        run: grep -F '<script src="./features.js?' index.html
+        run: |
+          node --check features.js
+          node --check media-profile.js
+      - name: Verify profile and stories are wired into the app
+        run: |
+          node -e "const fs=require('fs'); const h=fs.readFileSync('index.html','utf8'); const m=fs.readFileSync('media-profile.js','utf8'); const checks=[['feature layer',h.includes('./features.js?')],['profile module cache bust',h.includes('profilehub6')],['profile/story delegated navigation',h.includes('[data-page=\\\"profile\\\"],[data-page=\\\"stories\\\"]')],['placeholder element',h.includes('id=\\\"innerPlaceholder\\\"')],['placeholder hidden by renderer',m.includes('innerPlaceholder\\').classList.add(\\'hidden\\')')],['navigation export',m.includes('window.aramNavigate=')]]; for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name); if(!ok) process.exitCode=1;}"
