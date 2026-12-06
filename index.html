@@ -510,6 +510,7 @@
       document.getElementById("homePage").classList.toggle("hidden", !isHome);
       document.getElementById("innerPage").classList.toggle("hidden", isHome);
       document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("active", el.dataset.page === page));
+      if (!isHome && window.aramNavigate && window.aramNavigate(page)) return;
       if (!isHome && pages[page]) {
         document.getElementById("innerTitle").textContent = pages[page].title;
         document.getElementById("innerDescription").textContent = pages[page].desc;
