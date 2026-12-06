@@ -329,7 +329,7 @@
     const thresholds = [0,100,300,650,1100,1800,2800,4200,6000,8500];
     const level = thresholds.reduce((n, threshold, i) => xp >= threshold ? i + 1 : n, 1);
     const entrance = String(profileResult.data?.selected_entrance || "spark");
-    const labels = {spark:"دخولية البداية",diamond:"دخولية الألماس",phoenix:"دخولية العنقاء",lion:"دخولية الأسد الملكي",galaxy:"دخولية المجرة",emperor:"دخولية الإمبراطور"};
+    const labels = {spark:"دخولية البداية",diamond:"دخولية الألماس",phoenix:"دخولية العنقاء",lion:"دخولية الأسد الملكي",galaxy:"دخولية المجرة",emperor:"دخولية الإمبراطور",secret:"بوابة العرش الخفي"};
     const name = profileResult.data?.display_name || profileResult.data?.username || current.email?.split("@")[0] || "عضو أرام";
     const { error } = await client.from("room_events").insert({
       room_id: roomId, actor_id: current.id, event_type: "royal_entry",
