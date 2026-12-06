@@ -437,7 +437,8 @@
       </section>
       <section id="innerPage" class="hidden">
         <h2 class="page-title" id="innerTitle"></h2><p class="page-sub" id="innerDescription"></p>
-        <div class="empty-state"><div class="big" id="innerIcon">✦</div><strong id="innerStatus">هذه الميزة ضمن مراحل التفعيل</strong><p id="innerDetails">سنربط هذه الصفحة ببيانات Supabase الحقيقية بعد فحص بنية الجداول الحالية.</p></div>
+        <div class="empty-state" id="innerPlaceholder"><div class="big" id="innerIcon">✦</div><strong id="innerStatus">اختر قسماً للبدء</strong><p id="innerPlaceholderText">ستظهر هنا بيانات القسم بعد فتحه.</p></div>
+        <div id="innerDetails" class="feature-content"></div>
       </section>
     </main>
     <nav class="bottom-nav cosmic-nav" aria-label="التنقل الرئيسي">
@@ -516,7 +517,7 @@
       if (!aramMediaLoadPromise) {
         aramMediaLoadPromise = new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "./media-profile.js?v=20261206-profilehub4";
+          script.src = "./media-profile.js?v=20261206-profilehub5";
           script.onload = resolve;
           script.onerror = () => reject(new Error("تعذر تحميل ملف صفحات الملف والقصص."));
           document.body.appendChild(script);
@@ -538,11 +539,13 @@
         return;
       }
       if (!isHome && pages[page]) {
+        document.getElementById("innerPlaceholder").classList.remove("hidden");
+        document.getElementById("innerDetails").innerHTML = "";
         document.getElementById("innerTitle").textContent = pages[page].title;
         document.getElementById("innerDescription").textContent = pages[page].desc;
         document.getElementById("innerIcon").textContent = pages[page].icon;
         document.getElementById("innerStatus").textContent = "هذه الميزة قيد البناء والربط";
-        document.getElementById("innerDetails").textContent = "لن نعرض بيانات تجريبية على أنها حقيقية. سنفعل هذه الصفحة بعد التأكد من الجداول والأعمدة والصلاحيات الموجودة في قاعدة بياناتك.";
+        document.getElementById("innerPlaceholderText").textContent = "لن نعرض بيانات تجريبية على أنها حقيقية. سنفعل هذه الصفحة بعد التأكد من الجداول والأعمدة والصلاحيات الموجودة في قاعدة بياناتك.";
       }
     }
     document.getElementById("loginTab").addEventListener("click", () => switchTab("login"));
@@ -611,18 +614,39 @@
   </script>
   <script src="./assets/aram-gift-artwork.js?v=20261205"></script>
   <script src="./features.js?v=20261206-aram-arcade1"></script>
-  <script src="./media-profile.js?v=20261206-profilehub4"></script>
+  <script src="./media-profile.js?v=20261206-profilehub5"></script>
   <script>
-    // Route profile/story taps directly to their implemented feature pages.
-    document.addEventListener("click", function(event) {
+    // Reliable delegated routing for profile and stories, with a cache-busted module fallback.
+    document.addEventListener("click", async function(event) {
       const button = event.target.closest('[data-page="profile"],[data-page="stories"]');
-      if (!button || typeof window.aramNavigate !== "function") return;
+      if (!button) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      const target = button.dataset.page;
       document.getElementById("homePage").classList.add("hidden");
       document.getElementById("innerPage").classList.remove("hidden");
       document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("active", el === button));
-      window.aramNavigate(button.dataset.page);
+      document.getElementById("innerTitle").textContent = target === "profile" ? "ملفي الشخصي" : "القصص";
+      document.getElementById("innerDescription").textContent = "جارٍ فتح القسم...";
+      document.getElementById("innerPlaceholder").classList.add("hidden");
+      document.getElementById("innerDetails").innerHTML = '<div class="feature-loading">جارٍ تحميل القسم...</div>';
+      try {
+        if (typeof window.aramNavigate !== "function") {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "./media-profile.js?v=20261206-profilehub5";
+            script.onload = () => typeof window.aramNavigate === "function" ? resolve() : reject(new Error("تم تحميل الملف لكن لم يتم تشغيل وحدة الملف والقصص."));
+            script.onerror = () => reject(new Error("تعذر تحميل وحدة الملف والقصص من GitHub Pages."));
+            document.body.appendChild(script);
+          });
+        }
+        const handled = window.aramNavigate(target);
+        if (!handled) throw new Error("القسم غير متاح في النسخة الحالية.");
+      } catch (error) {
+        document.getElementById("innerDescription").textContent = "تعذر فتح القسم";
+        document.getElementById("innerDetails").innerHTML = '<div class="empty-state"><div class="big">!</div><strong>تعذر تشغيل القسم</strong><p></p></div>';
+        document.querySelector("#innerDetails .empty-state p").textContent = error.message;
+      }
     }, true);
   </script>
 </body>
