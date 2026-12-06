@@ -586,5 +586,18 @@
   <script src="./assets/aram-gift-artwork.js?v=20261205"></script>
   <script src="./features.js?v=20261206-aram-arcade1"></script>
   <script src="./media-profile.js?v=20261206-profilehub2"></script>
+  <script>
+    // Route profile/story taps directly to their implemented feature pages.
+    document.addEventListener("click", function(event) {
+      const button = event.target.closest('[data-page="profile"],[data-page="stories"]');
+      if (!button || typeof window.aramNavigate !== "function") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      document.getElementById("homePage").classList.add("hidden");
+      document.getElementById("innerPage").classList.remove("hidden");
+      document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("active", el === button));
+      window.aramNavigate(button.dataset.page);
+    }, true);
+  </script>
 </body>
 </html>
