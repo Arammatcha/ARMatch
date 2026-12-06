@@ -254,6 +254,7 @@
   }
 
   async function joinRoom(id) {
+    if (window.ARAM_ROYAL_ENTRANCES && window.ARAM_ROYAL_ENTRANCES.unlockAudio) window.ARAM_ROYAL_ENTRANCES.unlockAudio();
     const client = db(), current = user();
     if (!client || !current) return;
     const { error } = await client.from("room_members").upsert({
