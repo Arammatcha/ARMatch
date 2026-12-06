@@ -505,12 +505,38 @@
       games: {title:"الألعاب",desc:"ستضاف الألعاب الجماعية ونظام النقاط ولوحة المتصدرين بعد تجهيز منطق اللعب والتحقق من النتائج.",icon:"🧿"},
       gifts: {title:"هدايا الحظ",desc:"ستضاف صناديق الحظ والجوائز العشوائية والشارات النادرة وإعلان الفوز بالصاعقة في الغرف العامة.",icon:"💠"}
     };
+    let aramMediaLoadPromise = null;
+    function openAramMediaPage(page) {
+      const open = () => {
+        if (typeof window.aramNavigate !== "function") throw new Error("تعذر تهيئة صفحات الملف والقصص.");
+        const handled = window.aramNavigate(page);
+        if (!handled) throw new Error("الصفحة المطلوبة غير متاحة.");
+      };
+      if (typeof window.aramNavigate === "function") { open(); return; }
+      if (!aramMediaLoadPromise) {
+        aramMediaLoadPromise = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "./media-profile.js?v=20261206-profilehub3";
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("تعذر تحميل ملف صفحات الملف والقصص."));
+          document.body.appendChild(script);
+        });
+      }
+      aramMediaLoadPromise.then(open).catch(error => {
+        document.getElementById("innerTitle").textContent = page === "profile" ? "ملفي الشخصي" : "القصص";
+        document.getElementById("innerDescription").textContent = error.message;
+        document.getElementById("innerDetails").textContent = "أعد المحاولة بعد تحديث الصفحة.";
+      });
+    }
     function navigate(page) {
       const isHome = page === "home";
       document.getElementById("homePage").classList.toggle("hidden", !isHome);
       document.getElementById("innerPage").classList.toggle("hidden", isHome);
       document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("active", el.dataset.page === page));
-      if (!isHome && window.aramNavigate && window.aramNavigate(page)) return;
+      if (page === "profile" || page === "stories") {
+        openAramMediaPage(page);
+        return;
+      }
       if (!isHome && pages[page]) {
         document.getElementById("innerTitle").textContent = pages[page].title;
         document.getElementById("innerDescription").textContent = pages[page].desc;
