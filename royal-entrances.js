@@ -62,13 +62,13 @@
       .aram-entry-emperor .aram-entrance-stage:after{top:20px;z-index:2;text-shadow:0 0 14px #ffbd45}
       .aram-entry-emperor .aram-entrance-art{display:none}
       .aram-entry-emperor .aram-entrance-stage h2,.aram-entry-emperor .aram-entrance-stage p,.aram-entry-emperor .aram-entrance-stage>small{display:none}
-      .aram-entrance-avatar{position:absolute;z-index:4;top:45%;left:50%;transform:translate(-50%,-50%);width:clamp(68px,19vw,104px);height:clamp(68px,19vw,104px);border-radius:50%;object-fit:cover;border:3px solid #ffe2a0;box-shadow:0 0 0 5px #a56c2377,0 0 32px #ffbd45aa;background:#17121a}
-      .aram-entrance-avatar-fallback{position:absolute;z-index:4;top:45%;left:50%;transform:translate(-50%,-50%);width:clamp(68px,19vw,104px);height:clamp(68px,19vw,104px);display:grid;place-items:center;border-radius:50%;border:3px solid #ffe2a0;background:linear-gradient(145deg,#60451e,#161018);color:#ffe5a6;font-size:38px;box-shadow:0 0 32px #ffbd45aa}
-      .aram-entrance-royal-info{position:absolute;z-index:5;left:12%;right:12%;bottom:8%;padding:14px 12px 12px;border:1px solid #f4d58b99;border-radius:15px;background:linear-gradient(110deg,rgba(12,9,7,.94),rgba(44,28,10,.91),rgba(12,9,7,.94));box-shadow:0 0 30px #ffb52c55,inset 0 1px #fff2c455;text-align:center}
+      .aram-entrance-avatar{position:absolute;z-index:4;top:44%;left:50%;transform:translate(-50%,-50%);width:clamp(68px,19vw,104px);height:clamp(68px,19vw,104px);border-radius:50%;object-fit:cover;border:3px solid #ffe2a0;box-shadow:0 0 0 5px #a56c2377,0 0 32px #ffbd45aa;background:#17121a}
+      .aram-entrance-avatar-fallback{position:absolute;z-index:4;top:44%;left:50%;transform:translate(-50%,-50%);width:clamp(68px,19vw,104px);height:clamp(68px,19vw,104px);display:grid;place-items:center;border-radius:50%;border:3px solid #ffe2a0;background:linear-gradient(145deg,#60451e,#161018);color:#ffe5a6;font-size:38px;box-shadow:0 0 32px #ffbd45aa}
+      .aram-entrance-royal-info{position:absolute;z-index:5;left:12%;right:12%;top:57%;bottom:auto;padding:14px 12px 12px;border:1px solid #f4d58b99;border-radius:15px;background:linear-gradient(110deg,rgba(12,9,7,.94),rgba(44,28,10,.91),rgba(12,9,7,.94));box-shadow:0 0 30px #ffb52c55,inset 0 1px #fff2c455;text-align:center}
       .aram-entrance-royal-info strong{display:block;color:#fff0c8;font-size:clamp(19px,5vw,27px);text-shadow:0 0 16px #ffb52c;overflow-wrap:anywhere}
       .aram-entrance-royal-info span{display:block;margin-top:5px;color:#f5d58b;font-size:11px;letter-spacing:2px}
       .aram-entrance-royal-info small{display:block;margin-top:5px;color:#e7d7b5;font-size:11px}
-      @media(max-height:650px){.aram-entry-emperor .aram-entrance-stage{height:84vh;min-height:0}.aram-entrance-royal-info{bottom:5%;padding:8px}.aram-entrance-avatar{top:43%}}
+      @media(max-height:650px){.aram-entry-emperor .aram-entrance-stage{height:84vh;min-height:0}.aram-entrance-royal-info{top:57%;padding:8px}.aram-entrance-avatar,.aram-entrance-avatar-fallback{top:44%}}
       .royal-entry-event{border-color:#d8b36a77!important;background:linear-gradient(110deg,#382b19,#1b1b27)!important}
       @keyframes aramEntryFade{from{opacity:0}to{opacity:1}}
       @keyframes aramEntryRise{from{opacity:0;transform:translateY(38px) scale(.86);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
