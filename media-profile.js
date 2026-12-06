@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id), db=()=>window.aramDb, me=()=>window.aramUser;
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(s,bad)=>{const e=$("innerDescription");if(e){e.textContent=s;e.style.color=bad?"#ff9c9c":"#e4ce9e";}};
-const page=(title,desc,html)=>{$("homePage").classList.add("hidden");$("innerPage").classList.remove("hidden");$("innerTitle").textContent=title;$("innerDescription").textContent=desc;$("innerIcon").textContent="✦";$("innerStatus").textContent="";$("innerDetails").className="feature-content";$("innerDetails").innerHTML=html;};
+const page=(title,desc,html)=>{$("homePage").classList.add("hidden");$("innerPage").classList.remove("hidden");$("innerTitle").textContent=title;$("innerDescription").textContent=desc;$("innerPlaceholder").classList.add("hidden");$("innerDetails").className="feature-content";$("innerDetails").innerHTML=html;};
 const ext=f=>(f.name.split(".").pop()||"").toLowerCase();
 
 function injectProfileStyle(){
