@@ -71,6 +71,21 @@
     `;
     document.head.appendChild(s);
   }
+  let royalAudioContext=null;
+  function unlockRoyalAudio(){
+    try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!royalAudioContext)royalAudioContext=new AC();if(royalAudioContext.state==="suspended")royalAudioContext.resume().catch(()=>{});}catch(e){console.warn("Royal entrance audio unavailable",e);}
+  }
+  function playRoyalSound(id){
+    try{
+      unlockRoyalAudio();const ctx=royalAudioContext;if(!ctx||ctx.state!=="running")return;
+      const now=ctx.currentTime,master=ctx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.22,now+.32);master.gain.setValueAtTime(.18,now+5.7);master.gain.exponentialRampToValueAtTime(.0001,now+6.9);master.connect(ctx.destination);
+      const tone=(freq,start,duration,wave,volume,slide)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=wave||"sine";osc.frequency.setValueAtTime(freq,start);if(slide)osc.frequency.exponentialRampToValueAtTime(slide,start+duration);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.08);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+duration+.03);};
+      const base=id==="diamond"?220:id==="phoenix"?164.8:id==="lion"?146.8:id==="galaxy"?130.8:id==="emperor"||id==="secret"?110:196;
+      tone(base,now,5.8,"sawtooth",.10,base*1.5);tone(base*2,now+.12,5.2,"sine",.07,base*2.4);tone(55,now+.05,1.4,"sine",.24,34);tone(880,now+.42,.9,"sine",.12,1320);
+      [0,.62,1.25,2.05,2.9,3.8,4.7].forEach((offset,index)=>{const notes=id==="diamond"?[659,784,988,1175,988,784,659]:id==="phoenix"?[392,523,659,784,659,523,392]:id==="galaxy"?[440,554,659,880,988,880,659]:[523,659,784,1046,784,659,523];tone(notes[index],now+offset,.9,"sine",.075);tone(notes[index]*2,now+offset+.035,.62,"triangle",.035);});
+      tone(id==="secret"||id==="emperor"?73.4:82.4,now+5.1,1.5,"sine",.16,55);
+    }catch(e){console.warn("Could not play royal entrance sound",e);}
+  }
   function play(data={}){
     styles();
     const id=tiers.some(t=>t.id===data.entrance_id)?data.entrance_id:"spark";
@@ -81,7 +96,8 @@
     const art='<div class="aram-entrance-art">'+crown+wings+'<span class="aram-entrance-orbit"></span><div class="aram-entrance-symbol">'+tier.icon+'</div></div>';
     overlay.innerHTML='<div class="aram-entrance-stage">'+art+'<h2>'+esc(data.winner_name||"عضو أرام")+'</h2><p>'+esc(data.entrance_title||tier.name)+'</p><small>ARAM CHAT · LV.'+Number(data.level||1)+'</small></div>';
     document.body.appendChild(overlay);
-    window.setTimeout(()=>overlay.remove(),3600);
+    playRoyalSound(id);
+    window.setTimeout(()=>overlay.remove(),7000);
   }
   let selected="spark",level=1;
   async function installPicker(){
@@ -112,5 +128,5 @@
   }
   const observer=new MutationObserver(()=>{if(document.querySelector("#innerDetails .aram-level-panel"))installPicker();});
   styles(); const profileHost=document.getElementById("innerDetails")||document.body; observer.observe(profileHost,{childList:true,subtree:true}); window.addEventListener("aram:ready",()=>{styles();installPicker();}); if(document.querySelector("#innerDetails .aram-level-panel"))installPicker();
-  window.ARAM_ROYAL_ENTRANCES={play,mount:installPicker};
+  window.ARAM_ROYAL_ENTRANCES={play,mount:installPicker,unlockAudio:unlockRoyalAudio};
 })();
