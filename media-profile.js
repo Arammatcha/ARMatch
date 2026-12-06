@@ -46,7 +46,7 @@ async function action(el){const a=el.dataset.media,id=el.dataset.id,u=me();try{i
  if(a==="view"){const r=await db().from("story_views").insert({story_id:id,viewer_id:u.id});if(r.error&&!r.error.message.toLowerCase().includes("duplicate"))throw r.error;say("تم تسجيل المشاهدة.");}
  if(a==="comment"){const t=prompt("اكتب تعليقك:");if(!t?.trim())return;const r=await db().from("story_comments").insert({story_id:id,user_id:u.id,content:t.trim().slice(0,500)});if(r.error)throw r.error;say("تم نشر التعليق.");}
  }catch(e){say("تعذر تنفيذ العملية: "+e.message,true);}}
-document.addEventListener("click",e=>{const p=e.target.closest("#aramProfileShortcut");if(p){e.preventDefault();e.stopImmediatePropagation();profilePage();return;}const n=e.target.closest("[data-page]");if(n&&n.dataset.page==="stories"){e.preventDefault();e.stopImmediatePropagation();storiesPage();return;}const a=e.target.closest("[data-media]");if(a){e.preventDefault();e.stopImmediatePropagation();action(a);}},true);
+document.addEventListener("click",e=>{const p=e.target.closest("#aramProfileShortcut");if(p){e.preventDefault();e.stopImmediatePropagation();profilePage();return;}const n=e.target.closest("[data-page]");if(n&&n.dataset.page==="profile"){e.preventDefault();e.stopImmediatePropagation();profilePage();return;}if(n&&n.dataset.page==="stories"){e.preventDefault();e.stopImmediatePropagation();storiesPage();return;}const a=e.target.closest("[data-media]");if(a){e.preventDefault();e.stopImmediatePropagation();action(a);}},true);
 window.addEventListener("aram:ready",()=>profile().then(home).catch(e=>console.error("Profile:",e.message)));
 
 /* UI refinement: direct gallery choices and a richer home profile */
