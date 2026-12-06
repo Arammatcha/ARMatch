@@ -18,7 +18,57 @@
   function styles(){
     if(document.getElementById("aram-royal-entrance-style"))return;
     const s=document.createElement("style");s.id="aram-royal-entrance-style";
-    s.textContent=".aram-entrance-picker{margin:14px 0;padding:16px;border:1px solid #d8b36a55;border-radius:18px;background:linear-gradient(145deg,#211b2d,#11141d);color:#f6e7c5}.aram-entrance-picker h3{margin:0 0 6px;font-size:15px}.aram-entrance-picker p{margin:0 0 12px;color:#aaa7b4;font-size:11px;line-height:1.7}.aram-entrance-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.aram-entrance-option{padding:11px 8px;border:1px solid #ffffff20;border-radius:13px;background:#171a25;color:#eee;text-align:right}.aram-entrance-option.selected{border-color:#e6c77b;box-shadow:0 0 18px #d8b36a20;background:#292235}.aram-entrance-option:disabled{opacity:.38;filter:grayscale(1)}.aram-entrance-option b,.aram-entrance-option small{display:block}.aram-entrance-option b{font-size:11px}.aram-entrance-option small{margin-top:5px;color:#b4afbd;font-size:9px}.aram-entrance-option i{float:left;font-style:normal;font-size:20px;color:#e7ca88}.aram-entrance-save{width:100%;margin-top:10px;padding:11px;border:0;border-radius:12px;background:linear-gradient(110deg,#bd9148,#f2d99d);color:#17120a;font-weight:800}.aram-entrance-overlay{position:fixed;z-index:99999;inset:0;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at center,#151321dd,#050609f2);backdrop-filter:blur(9px);animation:aramEntryFade .35s ease both;pointer-events:none}.aram-entrance-stage{position:relative;width:min(100%,420px);padding:34px 20px;animation:aramEntryRise .65s cubic-bezier(.18,.8,.25,1) both;text-align:center;border:1px solid #e8cc8b88;border-radius:28px;background:radial-gradient(ellipse at 50% 0%,#55402788,transparent 65%),linear-gradient(145deg,#242033,#0c1019);box-shadow:0 0 55px #d9b45a33,inset 0 1px #ffffff22;overflow:hidden}.aram-entrance-stage:before,.aram-entrance-stage:after{content:'✦ · ✧ · ✦';position:absolute;left:0;right:0;color:#f6d991;letter-spacing:9px;opacity:.8;animation:aramEntrySpark 2s ease-in-out infinite}.aram-entrance-stage:before{top:16px}.aram-entrance-stage:after{bottom:16px}.aram-entrance-symbol{font-size:66px;line-height:1.3;color:#f4d58b;text-shadow:0 0 28px #e7c36b;animation:aramEntryPulse 1.8s ease-in-out infinite}.aram-entrance-stage h2{margin:10px 0 5px;color:#fff0c8;font-size:24px;text-shadow:0 0 20px #e4bd6c66}.aram-entrance-stage p{margin:0;color:#d6c6a4;font-size:12px}.aram-entrance-stage small{display:block;margin-top:13px;color:#d7b66e;letter-spacing:2px;font-size:9px}.aram-entry-diamond .aram-entrance-stage{border-color:#9bd9f5;box-shadow:0 0 55px #77c8ff44}.aram-entry-diamond .aram-entrance-symbol{color:#b8edff}.aram-entry-phoenix .aram-entrance-stage,.aram-entry-lion .aram-entrance-stage{box-shadow:0 0 70px #e38d3544}.aram-entry-galaxy .aram-entrance-stage{border-color:#b99aff;box-shadow:0 0 65px #9b72ff55}.aram-entry-emperor .aram-entrance-stage{border-width:2px;box-shadow:0 0 90px #f1cb6b77}.aram-entry-secret .aram-entrance-stage{border-color:#c7a5ff;border-width:2px;box-shadow:0 0 100px #9a64ff99}.aram-entry-secret .aram-entrance-symbol{color:#dfc7ff;text-shadow:0 0 35px #a875ff}.royal-entry-event{border-color:#d8b36a77!important;background:linear-gradient(110deg,#382b19,#1b1b27)!important}@keyframes aramEntryFade{from{opacity:0}to{opacity:1}}@keyframes aramEntryRise{from{opacity:0;transform:translateY(35px) scale(.88)}to{opacity:1;transform:none}}@keyframes aramEntryPulse{0%,100%{transform:scale(.92);filter:brightness(.9)}50%{transform:scale(1.12);filter:brightness(1.35)}}@keyframes aramEntrySpark{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.aram-entrance-overlay,.aram-entrance-stage,.aram-entrance-symbol{animation:none!important}}";
+    s.textContent=`
+      .aram-entrance-picker{margin:14px 0;padding:16px;border:1px solid #d8b36a55;border-radius:18px;background:linear-gradient(145deg,#211b2d,#11141d);color:#f6e7c5}
+      .aram-entrance-picker h3{margin:0 0 6px;font-size:15px}.aram-entrance-picker p{margin:0 0 12px;color:#aaa7b4;font-size:11px;line-height:1.7}
+      .aram-entrance-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .aram-entrance-option{padding:11px 8px;border:1px solid #ffffff20;border-radius:13px;background:#171a25;color:#eee;text-align:right}
+      .aram-entrance-option.selected{border-color:#e6c77b;box-shadow:0 0 18px #d8b36a20;background:#292235}
+      .aram-entrance-option:disabled{opacity:.38;filter:grayscale(1)}.aram-entrance-option b,.aram-entrance-option small{display:block}
+      .aram-entrance-option b{font-size:11px}.aram-entrance-option small{margin-top:5px;color:#b4afbd;font-size:9px}
+      .aram-entrance-option i{float:left;font-style:normal;font-size:20px;color:#e7ca88}
+      .aram-entrance-save{width:100%;margin-top:10px;padding:11px;border:0;border-radius:12px;background:linear-gradient(110deg,#bd9148,#f2d99d);color:#17120a;font-weight:800}
+      .aram-entrance-overlay{position:fixed;z-index:99999;inset:0;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at center,#151321dd,#050609f2);backdrop-filter:blur(9px);animation:aramEntryFade .35s ease both;pointer-events:none}
+      .aram-entrance-stage{--entry:#e8cc8b;--entry-glow:#d9b45a;position:relative;width:min(100%,420px);min-height:330px;padding:30px 20px 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid color-mix(in srgb,var(--entry),transparent 20%);border-radius:28px;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--entry-glow),transparent 82%),transparent 62%),linear-gradient(145deg,#242033,#0c1019);box-shadow:0 0 65px color-mix(in srgb,var(--entry-glow),transparent 55%),inset 0 1px #ffffff22;overflow:hidden;isolation:isolate;animation:aramEntryRise .65s cubic-bezier(.18,.8,.25,1) both}
+      .aram-entrance-stage:before{content:"";position:absolute;inset:12px;border:1px solid color-mix(in srgb,var(--entry),transparent 78%);border-radius:21px;pointer-events:none}
+      .aram-entrance-stage:after{content:"✦     ·     ✧     ·     ✦";position:absolute;top:15px;left:0;right:0;color:var(--entry);letter-spacing:7px;font-size:12px;opacity:.9;animation:aramEntrySpark 1.8s ease-in-out infinite}
+      .aram-entrance-art{position:relative;width:210px;height:145px;display:grid;place-items:center;margin:0 auto 5px;isolation:isolate}
+      .aram-entrance-symbol{position:relative;z-index:4;font-size:76px;line-height:1;color:var(--entry);filter:drop-shadow(0 0 12px var(--entry-glow)) drop-shadow(0 0 30px var(--entry-glow));animation:aramEntryPulse 1.6s ease-in-out infinite}
+      .aram-entrance-orbit{position:absolute;z-index:1;width:116px;height:116px;border:1px solid color-mix(in srgb,var(--entry),transparent 25%);border-radius:50%;box-shadow:0 0 18px var(--entry-glow),inset 0 0 18px color-mix(in srgb,var(--entry-glow),transparent 70%);animation:aramOrbit 5s linear infinite}
+      .aram-entrance-orbit:before,.aram-entrance-orbit:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--entry);box-shadow:0 0 14px var(--entry);top:10px;left:12px}
+      .aram-entrance-orbit:after{top:auto;left:auto;right:5px;bottom:24px;width:5px;height:5px}
+      .aram-entrance-wing{position:absolute;z-index:2;top:34px;width:83px;height:66px;border-top:3px solid var(--entry);border-radius:100% 0 0 0;filter:drop-shadow(0 0 10px var(--entry-glow));opacity:0;transform-origin:100% 100%}
+      .aram-entrance-wing.left{left:0;transform:rotate(-24deg) scaleX(.2);border-left:2px solid var(--entry);animation:aramWingLeft .85s .12s ease-out forwards}
+      .aram-entrance-wing.right{right:0;transform:scaleX(-.2) rotate(-24deg);border-left:2px solid var(--entry);animation:aramWingRight .85s .12s ease-out forwards}
+      .aram-entrance-crown{position:absolute;z-index:3;top:4px;font-size:30px;color:var(--entry);filter:drop-shadow(0 0 14px var(--entry-glow));animation:aramCrownDrop .7s .2s both}
+      .aram-entrance-stage h2{position:relative;z-index:5;margin:8px 0 5px;color:#fff0c8;font-size:25px;text-shadow:0 0 20px var(--entry-glow)}
+      .aram-entrance-stage p{position:relative;z-index:5;margin:0;color:#e5d7bd;font-size:13px}
+      .aram-entrance-stage small{position:relative;z-index:5;display:block;margin-top:13px;color:var(--entry);letter-spacing:2px;font-size:9px}
+      .aram-entry-spark .aram-entrance-stage{--entry:#f4d58b;--entry-glow:#e7b94d}
+      .aram-entry-diamond .aram-entrance-stage{--entry:#b9edff;--entry-glow:#62caff;background:radial-gradient(ellipse at 50% 42%,#60c9ff33,transparent 60%),linear-gradient(145deg,#192a3a,#10121f)}
+      .aram-entry-diamond .aram-entrance-orbit{width:130px;height:130px;border-radius:24%;transform:rotate(45deg);animation:aramCrystalSpin 5s linear infinite}
+      .aram-entry-phoenix .aram-entrance-stage{--entry:#ffc16c;--entry-glow:#ff5a21;background:radial-gradient(ellipse at 50% 42%,#ff6b2538,transparent 62%),linear-gradient(145deg,#351b20,#11101a)}
+      .aram-entry-phoenix .aram-entrance-symbol{font-size:68px}
+      .aram-entry-lion .aram-entrance-stage{--entry:#ffe08a;--entry-glow:#d28a28;background:radial-gradient(ellipse at 50% 42%,#e7a63244,transparent 62%),linear-gradient(145deg,#38291b,#111019)}
+      .aram-entry-lion .aram-entrance-orbit{width:138px;height:138px;border-width:5px;border-style:double}
+      .aram-entry-galaxy .aram-entrance-stage{--entry:#d0b5ff;--entry-glow:#885bff;background:radial-gradient(ellipse at 50% 42%,#895cff44,transparent 65%),linear-gradient(145deg,#241b42,#0b1020)}
+      .aram-entry-galaxy .aram-entrance-orbit{width:160px;height:75px;transform:rotate(-28deg);animation:aramOrbit 3s linear infinite}
+      .aram-entry-emperor .aram-entrance-stage{--entry:#ffe6a1;--entry-glow:#e6a928;border-width:2px;background:radial-gradient(ellipse at 50% 42%,#eabf4c44,transparent 65%),linear-gradient(145deg,#3b2a19,#100e15)}
+      .aram-entry-emperor .aram-entrance-art:before{content:"";position:absolute;inset:0;border:1px solid #eacb7b88;border-radius:50%;transform:scaleX(1.25);box-shadow:0 0 30px #e6a92866}
+      .aram-entry-secret .aram-entrance-stage{--entry:#e3c6ff;--entry-glow:#985dff;border-width:2px;background:radial-gradient(ellipse at 50% 42%,#985dff55,transparent 65%),linear-gradient(145deg,#241538,#090b18);box-shadow:0 0 100px #9a64ff99}
+      .aram-entry-secret .aram-entrance-art:before{content:"◈";position:absolute;font-size:150px;color:#b68bff44;text-shadow:0 0 25px #a875ff;animation:aramCrystalSpin 12s linear infinite}
+      .royal-entry-event{border-color:#d8b36a77!important;background:linear-gradient(110deg,#382b19,#1b1b27)!important}
+      @keyframes aramEntryFade{from{opacity:0}to{opacity:1}}
+      @keyframes aramEntryRise{from{opacity:0;transform:translateY(38px) scale(.86);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+      @keyframes aramEntryPulse{0%,100%{transform:scale(.9);filter:brightness(.9)}50%{transform:scale(1.12);filter:brightness(1.45)}}
+      @keyframes aramEntrySpark{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+      @keyframes aramOrbit{to{transform:rotate(360deg)}}
+      @keyframes aramCrystalSpin{to{transform:rotate(405deg)}}
+      @keyframes aramWingLeft{to{opacity:.95;transform:rotate(-24deg) scaleX(1)}}
+      @keyframes aramWingRight{to{opacity:.95;transform:scaleX(-1) rotate(-24deg)}}
+      @keyframes aramCrownDrop{from{opacity:0;transform:translateY(-28px) scale(.5)}to{opacity:1;transform:translateY(0) scale(1)}}
+      @media(prefers-reduced-motion:reduce){.aram-entrance-overlay,.aram-entrance-stage,.aram-entrance-symbol,.aram-entrance-orbit,.aram-entrance-wing,.aram-entrance-crown{animation:none!important}}
+    `;
     document.head.appendChild(s);
   }
   function play(data={}){
@@ -26,7 +76,10 @@
     const id=tiers.some(t=>t.id===data.entrance_id)?data.entrance_id:"spark";
     const tier=tiers.find(t=>t.id===id)||tiers[0];
     const overlay=document.createElement("div");overlay.className="aram-entrance-overlay aram-entry-"+id;
-    overlay.innerHTML='<div class="aram-entrance-stage"><div class="aram-entrance-symbol">'+tier.icon+'</div><h2>'+esc(data.winner_name||"عضو أرام")+'</h2><p>'+esc(data.entrance_title||tier.name)+'</p><small>ARAM CHAT · LV.'+Number(data.level||1)+'</small></div>';
+    const crown=(id==="lion"||id==="emperor"||id==="secret")?'<span class="aram-entrance-crown">♛</span>':"";
+    const wings=id==="phoenix"?'<span class="aram-entrance-wing left"></span><span class="aram-entrance-wing right"></span>':"";
+    const art='<div class="aram-entrance-art">'+crown+wings+'<span class="aram-entrance-orbit"></span><div class="aram-entrance-symbol">'+tier.icon+'</div></div>';
+    overlay.innerHTML='<div class="aram-entrance-stage">'+art+'<h2>'+esc(data.winner_name||"عضو أرام")+'</h2><p>'+esc(data.entrance_title||tier.name)+'</p><small>ARAM CHAT · LV.'+Number(data.level||1)+'</small></div>';
     document.body.appendChild(overlay);
     window.setTimeout(()=>overlay.remove(),3600);
   }
