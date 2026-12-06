@@ -319,7 +319,7 @@
     const client = db(), current = user();
     if (!client || !current) return;
     const [profileResult, levelResult] = await Promise.all([
-      client.from("profiles").select("display_name,username,selected_entrance").eq("id", current.id).maybeSingle(),
+      client.from("profiles").select("display_name,username,avatar_url,selected_entrance").eq("id", current.id).maybeSingle(),
       client.from("aram_level_progress").select("xp_total").eq("user_id", current.id).maybeSingle()
     ]);
     if (profileResult.error || levelResult.error) {
@@ -334,11 +334,11 @@
     const name = profileResult.data?.display_name || profileResult.data?.username || current.email?.split("@")[0] || "عضو أرام";
     const { error } = await client.from("room_events").insert({
       room_id: roomId, actor_id: current.id, event_type: "royal_entry",
-      payload: { user_id: current.id, winner_name: name, level, entrance_id: entrance, entrance_title: labels[entrance] || labels.spark }
+      payload: { user_id: current.id, winner_name: name, avatar_url: profileResult.data?.avatar_url || null, level, entrance_id: entrance, entrance_title: labels[entrance] || labels.spark }
     });
     if (error) {
       console.warn("Royal entrance event was not published:", error.message);
-      if (window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.play({winner_name:name,level,entrance_id:entrance,entrance_title:labels[entrance]||labels.spark});
+      if (window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.play({winner_name:name,avatar_url:profileResult.data?.avatar_url||null,level,entrance_id:entrance,entrance_title:labels[entrance]||labels.spark});
       return;
     }
     if (window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.play({winner_name:name,level,entrance_id:entrance,entrance_title:labels[entrance]||labels.spark});
