@@ -175,6 +175,7 @@ async function profilePage(){
     '</div></section>'+
     '<div class="aram-profile-foot">✦ ARAM CHAT · MADE FOR YOUR MOMENTS ✦</div>'+
    '</div>';
+  if(window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.mount();
   $("aramEditProfile").onclick=()=>renderProfileEditor(p);
   $("innerDetails").querySelectorAll("[data-profile-action]").forEach(btn=>btn.onclick=()=>btn.dataset.profileAction==="edit"?renderProfileEditor(p):profileAction(btn.dataset.profileAction));
  }catch(e){say("تعذر تحميل الملف الشخصي: "+e.message,true);}
