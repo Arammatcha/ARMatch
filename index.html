@@ -84,7 +84,7 @@
       background:linear-gradient(145deg,#e8cd91,#9b7134);color:#17120a;font-size:19px;font-weight:800}
     .profile-row strong{display:block;font-size:14px}
     .profile-row small{display:block;margin-top:5px;color:var(--muted);font-size:11px;direction:ltr;text-align:right}
-    .bottom-nav{position:fixed;z-index:8;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);
+    .bottom-nav{position:fixed;z-index:8;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
       padding:9px 7px calc(9px + env(safe-area-inset-bottom));border-top:1px solid #ffffff12;
       background:rgba(14,16,20,.96);backdrop-filter:blur(18px)}
     .nav-btn{display:grid;justify-items:center;gap:4px;border:0;background:transparent;color:#858994;font-size:10px;padding:4px 0}
@@ -447,6 +447,7 @@
       <button class="nav-btn" data-page="games" aria-label="الألعاب"><b>🧿</b><span>الألعاب</span></button>
       <button class="nav-btn" data-page="gifts" aria-label="الهدايا"><b>💠</b><span>الهدايا</span></button>
       <button class="nav-btn" data-page="stories" aria-label="القصص"><b>🌙</b><span>القصص</span></button>
+      <button class="nav-btn" data-page="profile" aria-label="ملفي الشخصي"><b>👤</b><span>ملفي</span></button>
     </nav>
   </section>
 
@@ -583,6 +584,6 @@
   </script>
   <script src="./assets/aram-gift-artwork.js?v=20261205"></script>
   <script src="./features.js?v=20261206-room-refresh1"></script>
-  <script src="./media-profile.js?v=20261206-media1"></script>
+  <script src="./media-profile.js?v=20261206-media2"></script>
 </body>
 </html>
