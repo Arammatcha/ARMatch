@@ -116,7 +116,7 @@
     const displayName=esc(data.winner_name||"عضو أرام"),displayLevel=Number(data.level||1),avatarUrl=/^https?:\/\//i.test(String(data.avatar_url||""))?esc(data.avatar_url):"";
     const overlay=document.createElement("div");overlay.className="aram-entrance-overlay aram-entry-"+id;
     if(id==="spark"){
-      overlay.innerHTML='<div class="aram-entrance-stage aram-lv1-video-stage"><video class="aram-lv1-video" src="./assets/entrances/ARAM_CHAT_Golden_Dragon_Entrance_CLEAN.mp4" autoplay playsinline preload="auto"></video><div class="aram-lv1-vignette"></div>'+(avatarUrl?'<img class="aram-lv1-avatar" src="'+avatarUrl+'" alt="">':'<div class="aram-lv1-avatar-fallback">'+esc(displayName.slice(0,1))+'</div>')+'<div class="aram-lv1-info"><strong>'+displayName+'</strong><span>البداية الذهبية · ARAM CHAT · LV.'+displayLevel+'</span></div><button type="button" class="aram-lv1-sound" hidden>تشغيل الصوت</button></div>';
+      overlay.innerHTML='<div class="aram-entrance-stage aram-lv1-video-stage"><video class="aram-lv1-video" src="./assets/entrances/ARAM_CHAT_Golden_Dragon_Entrance_CLEAN-2.mp4" autoplay playsinline preload="auto"></video><div class="aram-lv1-vignette"></div>'+(avatarUrl?'<img class="aram-lv1-avatar" src="'+avatarUrl+'" alt="">':'<div class="aram-lv1-avatar-fallback">'+esc(displayName.slice(0,1))+'</div>')+'<div class="aram-lv1-info"><strong>'+displayName+'</strong><span>البداية الذهبية · ARAM CHAT · LV.'+displayLevel+'</span></div><button type="button" class="aram-lv1-sound" hidden>تشغيل الصوت</button></div>';
       document.body.appendChild(overlay);
       const video=overlay.querySelector("video"),sound=overlay.querySelector(".aram-lv1-sound");
       video.loop=false;video.muted=false;video.volume=.92;
