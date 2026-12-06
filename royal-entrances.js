@@ -57,6 +57,6 @@
     });
   }
   const observer=new MutationObserver(()=>{if(document.querySelector("#innerDetails .aram-level-panel"))installPicker();});
-  window.addEventListener("aram:ready",()=>{styles();observer.observe(document.getElementById("innerDetails")||document.body,{childList:true,subtree:true});});
+  styles(); const profileHost=document.getElementById("innerDetails")||document.body; observer.observe(profileHost,{childList:true,subtree:true}); window.addEventListener("aram:ready",()=>{styles();installPicker();}); if(document.querySelector("#innerDetails .aram-level-panel"))installPicker();
   window.ARAM_ROYAL_ENTRANCES={play};
 })();
