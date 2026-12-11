@@ -541,18 +541,40 @@
     $("innerDetails").innerHTML = '<h3>محادثاتي</h3>' + convoHtml + '<h3>ابدأ محادثة جديدة</h3>' + peopleHtml;
   }
 
+  let startingPeerId = null;
   async function startConversation(peerId) {
     const client = db(), current = user();
-    if (!peerId || peerId === current.id) return;
-    const id = crypto.randomUUID();
-    const created = await client.from("conversations").insert({id, created_by: current.id});
-    if (created.error) return message("تعذر إنشاء المحادثة: " + created.error.message, true);
-    const members = await client.from("conversation_members").insert([
-      {conversation_id:id,user_id:current.id},
-      {conversation_id:id,user_id:peerId}
-    ]);
-    if (members.error) return message("تم إنشاء المحادثة لكن تعذرت إضافة المشاركين: " + members.error.message, true);
-    await openConversation(id);
+    if (!client || !current || !peerId || peerId === current.id || startingPeerId === peerId) return;
+    startingPeerId = peerId;
+    try {
+      // Reuse an existing direct conversation instead of creating duplicates.
+      const mine = await client.from("conversation_members")
+        .select("conversation_id").eq("user_id", current.id);
+      if (mine.error) throw mine.error;
+      const ids = (mine.data || []).map(x => x.conversation_id);
+      if (ids.length) {
+        const shared = await client.from("conversation_members")
+          .select("conversation_id").eq("user_id", peerId).in("conversation_id", ids).limit(1).maybeSingle();
+        if (shared.error) throw shared.error;
+        if (shared.data?.conversation_id) {
+          await openConversation(shared.data.conversation_id);
+          return;
+        }
+      }
+      const id = crypto.randomUUID();
+      const created = await client.from("conversations").insert({id, created_by: current.id});
+      if (created.error) throw created.error;
+      const members = await client.from("conversation_members").insert([
+        {conversation_id:id,user_id:current.id},
+        {conversation_id:id,user_id:peerId}
+      ]);
+      if (members.error) throw members.error;
+      await openConversation(id);
+    } catch (error) {
+      message("تعذر بدء المحادثة: " + error.message, true);
+    } finally {
+      startingPeerId = null;
+    }
   }
 
   async function openConversation(id) {
