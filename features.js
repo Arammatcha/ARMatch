@@ -526,13 +526,25 @@
       if (result.error) return message("تعذر تحميل المحادثات: " + result.error.message, true);
       conversations = result.data || [];
     }
+    const { data: peerMemberships, error: peerError } = ids.length
+      ? await client.from("conversation_members").select("conversation_id,user_id")
+          .in("conversation_id", ids).neq("user_id", current.id)
+      : { data: [], error: null };
+    if (peerError) return message("تعذر تحميل أطراف المحادثات: " + peerError.message, true);
     const { data: profiles, error: profileError } = await client.from("profiles")
-      .select("id,username,display_name,aram_id").neq("id", current.id).order("display_name").limit(40);
+      .select("id,username,display_name,aram_id").neq("id", current.id).order("display_name").limit(100);
     if (profileError) return message("تعذر تحميل قائمة الأصدقاء: " + profileError.message, true);
-    const convoHtml = conversations.map(x => card("محادثة خاصة", 
-      button("فتح المحادثة", "chat-open", 'data-id="' + escapeHtml(x.id) + '"'),
-      new Date(x.created_at).toLocaleString()
-    )).join("") || '<p class="feature-empty">لا توجد محادثات بعد. ابدأ محادثتك الأولى من قائمة الأصدقاء.</p>';
+    const profileById = new Map((profiles || []).map(p => [p.id, p]));
+    const peerByConversation = new Map((peerMemberships || []).map(m => [m.conversation_id, profileById.get(m.user_id)]));
+    const convoHtml = conversations.map(x => {
+      const peer = peerByConversation.get(x.id);
+      const title = peer ? (peer.display_name || peer.username || "عضو أرام") : "محادثة خاصة";
+      const subtitle = peer?.aram_id ? "ARAM ID: " + peer.aram_id : new Date(x.created_at).toLocaleString();
+      return card(title,
+        button("فتح المحادثة", "chat-open", 'data-id="' + escapeHtml(x.id) + '"'),
+        subtitle
+      );
+    }).join("") || '<p class="feature-empty">لا توجد محادثات بعد. ابدأ محادثتك الأولى من قائمة الأصدقاء.</p>';
     const peopleHtml = (profiles || []).map(p => card(
       p.display_name || p.username || ("عضو #" + (p.aram_id || "")),
       button("بدء محادثة", "chat-start", 'data-user-id="' + escapeHtml(p.id) + '"'),
