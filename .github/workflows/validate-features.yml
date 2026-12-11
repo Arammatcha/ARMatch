@@ -26,7 +26,7 @@ jobs:
       - name: Verify profile and stories wiring
         run: |
           grep -Fq './features.js?' index.html
-          grep -Fq 'profilehub9' index.html
+          grep -Fq 'media-profile.js?v=' index.html
           grep -Fq 'data-page="profile"' index.html
           grep -Fq 'data-page="stories"' index.html
           grep -Fq 'id="innerPlaceholder"' index.html
