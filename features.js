@@ -706,6 +706,30 @@
       #innerDetails .aram-inbox-empty h3{color:#f2dfb0}
       #innerDetails .aram-chat-list-card small{display:block;color:#9f9a8d;margin-top:5px}
       @media(max-width:420px){#innerDetails .aram-chat-bubble{max-width:92%}#innerDetails .aram-chat-composer{bottom:70px}}
+      /* ARAM CHAT — composer anchored to the bottom of the chat viewport */
+      #innerDetails:has(.aram-chat-composer){padding-bottom:calc(145px + env(safe-area-inset-bottom))}
+      #innerDetails .aram-chat-composer{
+        position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));
+        width:min(728px,calc(100% - 32px));margin:0 auto;padding:8px 10px;
+        display:flex;align-items:center;gap:8px;border-radius:16px;
+        background:rgba(20,21,24,.98);border:1px solid #9b7a4266;
+        box-shadow:0 8px 26px #000b;z-index:20;
+      }
+      #innerDetails .aram-chat-composer textarea{
+        flex:1;width:0;min-height:40px;height:42px;max-height:96px;resize:none;
+        padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.55;
+      }
+      #innerDetails .aram-chat-composer button{
+        width:36px;height:36px;min-width:36px;flex:0 0 36px;min-height:36px;
+        border-radius:50%;font-size:17px;box-shadow:0 3px 10px #bd914233;
+      }
+      #innerDetails .aram-chat-stream{padding-bottom:18px}
+      @media(max-width:420px){
+        #innerDetails:has(.aram-chat-composer){padding-bottom:calc(138px + env(safe-area-inset-bottom))}
+        #innerDetails .aram-chat-composer{left:12px;right:12px;width:calc(100% - 24px);bottom:calc(68px + env(safe-area-inset-bottom));padding:7px 9px}
+        #innerDetails .aram-chat-composer textarea{min-height:39px;height:40px}
+        #innerDetails .aram-chat-composer button{width:35px;height:35px;min-width:35px;flex-basis:35px}
+      }
     `;
     document.head.appendChild(style);
   }
