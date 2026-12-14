@@ -349,8 +349,17 @@
 
   let roomGiftCelebrationTimer = null;
   async function showRoomGiftCelebration(event) {
-    const host = $("roomGiftCelebration");
-    if (!host || !event || !event.payload) return;
+    if (!event || !event.payload) return;
+    let host = $("roomGiftCelebration");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "roomGiftCelebration";
+      host.className = "room-gift-celebration";
+      host.setAttribute("aria-live", "polite");
+    }
+    // Keep the celebration outside the scrolling/transformed room content.
+    // A fixed child of that container can be clipped and appear at the bottom.
+    if (host.parentElement !== document.body) document.body.appendChild(host);
     const p = event.payload || {};
     const ids = [...new Set([event.actor_id, p.recipient_id].filter(Boolean))];
     let people = [];
@@ -384,7 +393,7 @@
     const style = document.createElement("style");
     style.id = "aram-room-gift-celebration-css";
     style.textContent = `
-      .room-gift-celebration{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+      .room-gift-celebration{position:fixed!important;inset:0!important;width:100vw;height:100vh;height:100dvh;z-index:2147483647!important;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;isolation:isolate}
       .room-gift-celebration.is-visible{opacity:1;visibility:visible}
       .room-gift-celebration-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at center,#9a6b243d 0%,#09070bd9 72%);backdrop-filter:blur(4px)}
       .room-gift-celebration-card{position:relative;width:min(88vw,370px);padding:24px 18px 20px;text-align:center;border:1px solid #e7c878a8;border-radius:25px;background:radial-gradient(ellipse at 50% 22%,#b98a3a35,transparent 52%),linear-gradient(150deg,#242019,#100e0c 72%);box-shadow:0 0 0 1px #fff1 inset,0 20px 70px #000d,0 0 55px #d7a84d55;transform:translateY(28px) scale(.86);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
