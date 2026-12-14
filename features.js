@@ -664,6 +664,22 @@
       #innerDetails .aram-chat-empty{text-align:center;padding:28px 15px;color:#aaa18e;border:1px dashed #5b503c;border-radius:16px}
       #innerDetails .aram-chat-list-card{border:1px solid #39332a;border-radius:17px;padding:14px;background:#17181b;margin:10px 0}
       #innerDetails .aram-chat-list-card strong{color:#f0d9a1}
+      #innerDetails .aram-chat-head{padding:13px 15px;border-radius:18px;background:linear-gradient(120deg,#211c13,#151518 72%);border-color:#b08a4b66}
+      #innerDetails .aram-chat-avatar{width:44px;height:44px;flex-basis:44px;font-size:18px}
+      #innerDetails .aram-chat-composer{bottom:82px;padding:12px;border-radius:18px;background:rgba(22,22,24,.97);border-color:#8b704455}
+      #innerDetails .aram-chat-composer textarea{min-height:48px;max-height:120px;background:#101114;border-color:#38383c;font-size:14px;line-height:1.65}
+      #innerDetails .aram-chat-composer button{min-height:46px;letter-spacing:.1px;box-shadow:0 5px 16px #b78b3b22}
+      #innerDetails .aram-chat-composer button:disabled{opacity:.65;filter:saturate(.7)}
+      #innerDetails .aram-chat-stream{gap:9px;padding:6px 2px 30px}
+      #innerDetails .aram-chat-bubble{max-width:min(82%,420px);padding:10px 13px 9px;border-radius:17px;background:linear-gradient(145deg,#202126,#17181c);border-color:#34353a}
+      #innerDetails .aram-chat-bubble.mine{background:linear-gradient(145deg,#30271a,#211b13);border-color:#8c713f88;border-bottom-right-radius:6px}
+      #innerDetails .aram-chat-bubble.theirs{border-bottom-left-radius:6px}
+      #innerDetails .aram-chat-bubble-top{margin-bottom:5px}
+      #innerDetails .aram-chat-bubble-top strong{font-size:11px}
+      #innerDetails .aram-chat-bubble-top time{font-size:9px}
+      #innerDetails .aram-chat-bubble-body{font-size:14px;line-height:1.75}
+      #innerDetails .aram-chat-empty{padding:22px 14px;background:#17181b}
+      @media(max-width:420px){#innerDetails .aram-chat-bubble{max-width:88%}#innerDetails .aram-chat-composer{bottom:76px}}
       #innerDetails .aram-inbox-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 18px}
       #innerDetails .aram-inbox-toolbar h3{margin:0;color:#f5e5c1;font-size:20px}
       #innerDetails .aram-inbox-toolbar p{margin:5px 0 0;color:#999184;font-size:12px}
@@ -801,16 +817,29 @@
     $("messageForm").addEventListener("submit", sendMessage);
   }
 
+  let sendingChatMessage = false;
   async function sendMessage(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const content = String(new FormData(form).get("content") || "").trim();
-    if (!content || !activeConversationId) return;
+    const field = form.querySelector('textarea[name="content"]');
+    const submit = form.querySelector('button[type="submit"]');
+    const content = String(field?.value || "").trim();
+    if (!content || !activeConversationId || sendingChatMessage) return;
+    sendingChatMessage = true;
+    if (submit) { submit.disabled = true; submit.textContent = "جارٍ الإرسال…"; }
     const {error} = await db().from("messages").insert({
       conversation_id:activeConversationId,sender_id:user().id,content:content.slice(0,4000)
     });
-    if (error) return message("تعذر إرسال الرسالة: " + error.message, true);
+    if (error) {
+      sendingChatMessage = false;
+      if (submit) { submit.disabled = false; submit.textContent = "إرسال الرسالة"; }
+      return message("تعذر إرسال الرسالة: " + error.message, true);
+    }
+    // Clear only after the database confirms success; refreshMessages then rebuilds an empty composer.
+    form.reset();
+    if (field) field.value = "";
     await refreshMessages();
+    sendingChatMessage = false;
   }
 
   async function gamesPage() {
