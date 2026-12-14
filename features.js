@@ -632,6 +632,7 @@
   let activeChatChannel = null;
   let activeChatProfiles = new Map();
   let activeChatPeer = null;
+  let activeChatDraft = "";
 
   function chatDisplayName(profile) {
     return profile?.display_name || profile?.username || (profile?.aram_id ? "عضو " + profile.aram_id : "عضو أرام");
@@ -664,6 +665,14 @@
       #innerDetails .aram-chat-empty{text-align:center;padding:28px 15px;color:#aaa18e;border:1px dashed #5b503c;border-radius:16px}
       #innerDetails .aram-chat-list-card{border:1px solid #39332a;border-radius:17px;padding:14px;background:#17181b;margin:10px 0}
       #innerDetails .aram-chat-list-card strong{color:#f0d9a1}
+      #innerDetails .aram-chat-stream{padding:8px 2px 18px;gap:10px}
+      #innerDetails .aram-chat-composer{position:sticky;bottom:76px;display:flex;align-items:center;gap:9px;padding:10px;margin:14px 0 12px;border:1px solid #8d713f88;border-radius:18px;background:rgba(22,22,24,.98);box-shadow:0 10px 28px #0009;z-index:8}
+      #innerDetails .aram-chat-composer textarea{flex:1;width:0;min-height:42px;max-height:110px;resize:none;border:1px solid #3e3e42;border-radius:14px;background:#101114;color:#fff;padding:11px 13px;font:inherit;font-size:14px;line-height:1.6;box-sizing:border-box}
+      #innerDetails .aram-chat-composer textarea:focus{border-color:#c8a45d;outline:none;box-shadow:0 0 0 2px #d7b66d22}
+      #innerDetails .aram-chat-composer button{width:43px;height:43px;min-width:43px;flex:0 0 43px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f0d58f,#bd9142);color:#211709;font-size:21px;font-weight:900;box-shadow:0 4px 13px #bd914255}
+      #innerDetails .aram-chat-composer button:disabled{opacity:.55}
+      #innerDetails .aram-chat-composer label{display:none}
+      @media(max-width:420px){#innerDetails .aram-chat-composer{bottom:72px;padding:8px}#innerDetails .aram-chat-composer button{width:40px;height:40px;min-width:40px;flex-basis:40px}}
       #innerDetails .aram-chat-head{padding:13px 15px;border-radius:18px;background:linear-gradient(120deg,#211c13,#151518 72%);border-color:#b08a4b66}
       #innerDetails .aram-chat-avatar{width:44px;height:44px;flex-basis:44px;font-size:18px}
       #innerDetails .aram-chat-composer{bottom:82px;padding:12px;border-radius:18px;background:rgba(22,22,24,.97);border-color:#8b704455}
@@ -706,6 +715,7 @@
     activeConversationId = null;
     activeChatProfiles = new Map();
     activeChatPeer = null;
+    activeChatDraft = "";
     if (activeChatChannel) { await db().removeChannel(activeChatChannel); activeChatChannel = null; }
     setPage("المحادثات", "رسائلك الخاصة", '<div class="feature-loading">جارٍ تحميل محادثاتك…</div>');
     const client = db(), current = user();
@@ -775,6 +785,7 @@
     if (profileError) return message("تعذر تحميل أسماء المحادثة: " + profileError.message, true);
     activeChatProfiles = new Map((profiles || []).map(p => [p.id,p]));
     activeChatPeer = (members || []).map(m => activeChatProfiles.get(m.user_id)).find(p => p && p.id !== current.id) || null;
+    activeChatDraft = "";
     activeConversationId = id;
     if (activeChatChannel) await client.removeChannel(activeChatChannel);
     await refreshMessages();
@@ -809,11 +820,14 @@
         '<div class="aram-chat-bubble-top"><strong>' + escapeHtml(name) + '</strong><time>' + escapeHtml(time) + '</time></div>' +
         '<p class="aram-chat-bubble-body">' + escapeHtml(m.content || "") + '</p></article>';
     }).join("") || '<div class="aram-chat-empty">ابدأ الحديث برسالتك الأولى ✨</div>';
-    const previousDraft = $("messageForm")?.querySelector("textarea")?.value || "";
+    const liveDraft = $("messageForm")?.querySelector("textarea[name=content]")?.value;
+    if (typeof liveDraft === "string") activeChatDraft = liveDraft;
     $("innerDetails").innerHTML = head +
-      '<form id="messageForm" class="aram-chat-composer"><label>رسالتك</label><textarea name="content" rows="2" maxlength="4000" required placeholder="اكتب رسالة لطيفة…">' +
-      escapeHtml(previousDraft) + '</textarea><button type="submit">إرسال الرسالة</button></form>' +
-      '<section class="aram-chat-stream">' + items + '</section>';
+      '<section class="aram-chat-stream">' + items + '</section>' +
+      '<form id="messageForm" class="aram-chat-composer"><textarea name="content" rows="1" maxlength="4000" required placeholder="اكتب رسالتك هنا…">' +
+      escapeHtml(activeChatDraft) + '</textarea><button type="submit" aria-label="إرسال الرسالة" title="إرسال">➤</button></form>';
+    const chatField = $("messageForm").querySelector("textarea[name=content]");
+    chatField.addEventListener("input", () => { activeChatDraft = chatField.value; });
     $("messageForm").addEventListener("submit", sendMessage);
   }
 
@@ -836,6 +850,7 @@
       return message("تعذر إرسال الرسالة: " + error.message, true);
     }
     // Clear only after the database confirms success; refreshMessages then rebuilds an empty composer.
+    activeChatDraft = "";
     form.reset();
     if (field) field.value = "";
     await refreshMessages();
