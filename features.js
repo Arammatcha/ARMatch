@@ -570,6 +570,16 @@
       return message(reason ? known[reason] : "تعذر إرسال الهدية: " + error.message, true);
     }
     if (roomId) {
+      // Show the celebration immediately for the sender as well; do not rely
+      // solely on the Realtime INSERT event reaching this same browser.
+      if (data && data.transaction_id) {
+        const { data: giftEvent, error: giftEventError } = await db().from("room_events")
+          .select("id,room_id,actor_id,event_type,payload,created_at")
+          .eq("room_id", roomId).eq("actor_id", user().id).eq("event_type", "gift_sent")
+          .contains("payload", { transaction_id: data.transaction_id }).maybeSingle();
+        if (!giftEventError && giftEvent) await showRoomGiftCelebration(giftEvent);
+        else console.warn("Gift saved, but celebration event could not be loaded", giftEventError);
+      }
       await Promise.all([renderRoomGiftTray(roomId),renderRoomEvents(roomId)]);
       message("وصلت هديتك إلى الغرفة ✨ رصيدك الجديد: " + Number(data.sender_balance).toLocaleString() + " عملة.");
     } else {
