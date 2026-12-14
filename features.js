@@ -853,6 +853,8 @@
     activeChatDraft = "";
     form.reset();
     if (field) field.value = "";
+    const mountedField = $("messageForm")?.querySelector("textarea[name=content]");
+    if (mountedField) mountedField.value = "";
     await refreshMessages();
     sendingChatMessage = false;
   }
