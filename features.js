@@ -630,11 +630,53 @@
 
   let activeConversationId = null;
   let activeChatChannel = null;
+  let activeChatProfiles = new Map();
+  let activeChatPeer = null;
+
+  function chatDisplayName(profile) {
+    return profile?.display_name || profile?.username || (profile?.aram_id ? "عضو " + profile.aram_id : "عضو أرام");
+  }
+
+  function installChatStyles() {
+    if ($("aram-chat-polish-css")) return;
+    const style = document.createElement("style");
+    style.id = "aram-chat-polish-css";
+    style.textContent = `
+      #innerDetails .aram-chat-head{display:flex;align-items:center;gap:13px;padding:15px 16px;margin:0 0 16px;border:1px solid #92733c66;border-radius:20px;background:linear-gradient(130deg,#292216,#151412 70%);box-shadow:0 10px 30px #0005}
+      #innerDetails .aram-chat-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f1d58f,#8e682c);color:#17120a;font-size:21px;font-weight:900;border:2px solid #f7e2a7;box-shadow:0 0 18px #d8ae5c44}
+      #innerDetails .aram-chat-person{min-width:0;flex:1;text-align:right}
+      #innerDetails .aram-chat-person strong{display:block;color:#f5dfaa;font-size:16px}
+      #innerDetails .aram-chat-person small{display:block;color:#aaa08b;font-size:11px;margin-top:4px;direction:ltr;text-align:right}
+      #innerDetails .aram-chat-back{border:1px solid #8c713f;background:#211c13;color:#ecd397;border-radius:12px;padding:10px 12px;font:inherit}
+      #innerDetails .aram-chat-composer{position:sticky;bottom:76px;z-index:4;padding:13px;margin:0 0 18px;border:1px solid #665638;border-radius:19px;background:#171719f5;box-shadow:0 10px 28px #0008;backdrop-filter:blur(12px)}
+      #innerDetails .aram-chat-composer label{display:block;color:#e7d19a;font-size:13px;margin:0 0 9px}
+      #innerDetails .aram-chat-composer textarea{width:100%;min-height:54px;max-height:130px;resize:vertical;border:1px solid #514b3d;border-radius:13px;background:#0e0f12;color:#fff;padding:12px;font:inherit;box-sizing:border-box;outline:none}
+      #innerDetails .aram-chat-composer textarea:focus{border-color:#d7b66d;box-shadow:0 0 0 2px #d7b66d22}
+      #innerDetails .aram-chat-composer button{width:100%;margin-top:9px;border:0;border-radius:13px;background:linear-gradient(110deg,#ead08c,#bd9142);color:#201708;padding:12px;font:inherit;font-weight:800}
+      #innerDetails .aram-chat-stream{display:flex;flex-direction:column;gap:11px;padding:2px 0 24px}
+      #innerDetails .aram-chat-bubble{max-width:86%;padding:12px 14px 10px;border:1px solid #38383b;border-radius:18px;background:linear-gradient(145deg,#1b1c20,#141518);box-shadow:0 6px 18px #0003;align-self:flex-start}
+      #innerDetails .aram-chat-bubble.mine{align-self:flex-end;border-color:#8e713d88;background:linear-gradient(145deg,#302719,#1d1a15);border-bottom-right-radius:5px}
+      #innerDetails .aram-chat-bubble.theirs{border-bottom-left-radius:5px}
+      #innerDetails .aram-chat-bubble-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+      #innerDetails .aram-chat-bubble-top strong{color:#efd79e;font-size:12px;font-weight:800}
+      #innerDetails .aram-chat-bubble-top time{color:#8f8c84;font-size:10px;white-space:nowrap;direction:ltr}
+      #innerDetails .aram-chat-bubble-body{margin:0;color:#f4f1eb;font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;text-align:right}
+      #innerDetails .aram-chat-empty{text-align:center;padding:28px 15px;color:#aaa18e;border:1px dashed #5b503c;border-radius:16px}
+      #innerDetails .aram-chat-list-card{border:1px solid #39332a;border-radius:17px;padding:14px;background:#17181b;margin:10px 0}
+      #innerDetails .aram-chat-list-card strong{color:#f0d9a1}
+      #innerDetails .aram-chat-list-card small{display:block;color:#9f9a8d;margin-top:5px}
+      @media(max-width:420px){#innerDetails .aram-chat-bubble{max-width:92%}#innerDetails .aram-chat-composer{bottom:70px}}
+    `;
+    document.head.appendChild(style);
+  }
 
   async function chatsPage() {
+    installChatStyles();
     activeConversationId = null;
+    activeChatProfiles = new Map();
+    activeChatPeer = null;
     if (activeChatChannel) { await db().removeChannel(activeChatChannel); activeChatChannel = null; }
-    setPage("المحادثات", "محادثاتك الخاصة — اختر صديقاً لبدء محادثة.", '<div class="feature-loading">جارٍ تحميل المحادثات…</div>');
+    setPage("المحادثات", "رسائلك الخاصة — بأسماء أصحابها وواجهة أكثر أناقة.", '<div class="feature-loading">جارٍ تحميل المحادثات…</div>');
     const client = db(), current = user();
     const { data: memberships, error } = await client.from("conversation_members")
       .select("conversation_id,joined_at").eq("user_id", current.id).order("joined_at", { ascending: false });
@@ -647,29 +689,29 @@
       conversations = result.data || [];
     }
     const { data: peerMemberships, error: peerError } = ids.length
-      ? await client.from("conversation_members").select("conversation_id,user_id")
-          .in("conversation_id", ids).neq("user_id", current.id)
+      ? await client.from("conversation_members").select("conversation_id,user_id").in("conversation_id", ids).neq("user_id", current.id)
       : { data: [], error: null };
     if (peerError) return message("تعذر تحميل أطراف المحادثات: " + peerError.message, true);
+    const profileIds = [...new Set([current.id, ...(peerMemberships || []).map(m => m.user_id)])];
     const { data: profiles, error: profileError } = await client.from("profiles")
-      .select("id,username,display_name,aram_id").neq("id", current.id).order("display_name").limit(100);
-    if (profileError) return message("تعذر تحميل قائمة الأصدقاء: " + profileError.message, true);
+      .select("id,username,display_name,aram_id,avatar_url").in("id", profileIds);
+    if (profileError) return message("تعذر تحميل أسماء الأعضاء: " + profileError.message, true);
     const profileById = new Map((profiles || []).map(p => [p.id, p]));
     const peerByConversation = new Map((peerMemberships || []).map(m => [m.conversation_id, profileById.get(m.user_id)]));
     const convoHtml = conversations.map(x => {
       const peer = peerByConversation.get(x.id);
-      const title = peer ? (peer.display_name || peer.username || "عضو أرام") : "محادثة خاصة";
-      const subtitle = peer?.aram_id ? "ARAM ID: " + peer.aram_id : new Date(x.created_at).toLocaleString();
-      return card(title,
-        button("فتح المحادثة", "chat-open", 'data-id="' + escapeHtml(x.id) + '"'),
-        subtitle
-      );
-    }).join("") || '<p class="feature-empty">لا توجد محادثات بعد. ابدأ محادثتك الأولى من قائمة الأصدقاء.</p>';
-    const peopleHtml = (profiles || []).map(p => card(
-      p.display_name || p.username || ("عضو #" + (p.aram_id || "")),
-      button("بدء محادثة", "chat-start", 'data-user-id="' + escapeHtml(p.id) + '"'),
-      p.aram_id ? ("ARAM ID: " + p.aram_id) : (p.username || "")
-    )).join("") || '<p class="feature-empty">لا يوجد أعضاء آخرون بعد.</p>';
+      const title = chatDisplayName(peer);
+      const subtitle = peer?.aram_id ? "ARAM ID: " + peer.aram_id : "محادثة خاصة";
+      return '<article class="aram-chat-list-card"><strong>' + escapeHtml(title) + '</strong><small>' + escapeHtml(subtitle) + '</small>' +
+        button("فتح المحادثة", "chat-open", 'data-id="' + escapeHtml(x.id) + '"') + '</article>';
+    }).join("") || '<p class="aram-chat-empty">لا توجد محادثات بعد. ابدأ محادثتك الأولى من قائمة الأعضاء.</p>';
+    const { data: people, error: peopleError } = await client.from("profiles")
+      .select("id,username,display_name,aram_id").neq("id", current.id).order("display_name").limit(100);
+    if (peopleError) return message("تعذر تحميل قائمة الأعضاء: " + peopleError.message, true);
+    const peopleHtml = (people || []).map(p => '<article class="aram-chat-list-card"><strong>' +
+      escapeHtml(chatDisplayName(p)) + '</strong><small>' + escapeHtml(p.aram_id ? "ARAM ID: " + p.aram_id : p.username || "عضو أرام") +
+      '</small>' + button("بدء محادثة", "chat-start", 'data-user-id="' + escapeHtml(p.id) + '"></article>').join("") ||
+      '<p class="aram-chat-empty">لا يوجد أعضاء آخرون حالياً.</p>';
     $("innerDetails").innerHTML = '<h3>محادثاتي</h3>' + convoHtml + '<h3>ابدأ محادثة جديدة</h3>' + peopleHtml;
   }
 
@@ -679,34 +721,26 @@
     if (!client || !current || !peerId || peerId === current.id || startingPeerId === peerId) return;
     startingPeerId = peerId;
     try {
-      // Reuse an existing direct conversation instead of creating duplicates.
-      const mine = await client.from("conversation_members")
-        .select("conversation_id").eq("user_id", current.id);
+      const mine = await client.from("conversation_members").select("conversation_id").eq("user_id", current.id);
       if (mine.error) throw mine.error;
       const ids = (mine.data || []).map(x => x.conversation_id);
       if (ids.length) {
-        const shared = await client.from("conversation_members")
-          .select("conversation_id").eq("user_id", peerId).in("conversation_id", ids).limit(1).maybeSingle();
+        const shared = await client.from("conversation_members").select("conversation_id")
+          .eq("user_id", peerId).in("conversation_id", ids).limit(1).maybeSingle();
         if (shared.error) throw shared.error;
-        if (shared.data?.conversation_id) {
-          await openConversation(shared.data.conversation_id);
-          return;
-        }
+        if (shared.data?.conversation_id) { await openConversation(shared.data.conversation_id); return; }
       }
       const id = crypto.randomUUID();
       const created = await client.from("conversations").insert({id, created_by: current.id});
       if (created.error) throw created.error;
       const members = await client.from("conversation_members").insert([
-        {conversation_id:id,user_id:current.id},
-        {conversation_id:id,user_id:peerId}
+        {conversation_id:id,user_id:current.id},{conversation_id:id,user_id:peerId}
       ]);
       if (members.error) throw members.error;
       await openConversation(id);
     } catch (error) {
       message("تعذر بدء المحادثة: " + error.message, true);
-    } finally {
-      startingPeerId = null;
-    }
+    } finally { startingPeerId = null; }
   }
 
   async function openConversation(id) {
@@ -714,9 +748,17 @@
     const allowed = await client.from("conversation_members").select("conversation_id")
       .eq("conversation_id", id).eq("user_id", current.id).maybeSingle();
     if (allowed.error || !allowed.data) return message("هذه المحادثة ليست ضمن عضويتك.", true);
+    const {data: members, error: membersError} = await client.from("conversation_members")
+      .select("user_id").eq("conversation_id", id);
+    if (membersError) return message("تعذر تحميل أعضاء المحادثة: " + membersError.message, true);
+    const memberIds = [...new Set([current.id, ...(members || []).map(m => m.user_id)])];
+    const {data: profiles, error: profileError} = await client.from("profiles")
+      .select("id,username,display_name,aram_id,avatar_url").in("id", memberIds);
+    if (profileError) return message("تعذر تحميل أسماء المحادثة: " + profileError.message, true);
+    activeChatProfiles = new Map((profiles || []).map(p => [p.id,p]));
+    activeChatPeer = (members || []).map(m => activeChatProfiles.get(m.user_id)).find(p => p && p.id !== current.id) || null;
     activeConversationId = id;
     if (activeChatChannel) await client.removeChannel(activeChatChannel);
-    setPage("المحادثة الخاصة", "تُنقل الرسائل عبر اتصال HTTPS وتظهر فقط لأعضاء المحادثة وفق سياسات قاعدة البيانات؛ التشفير التام بين الطرفين غير مفعّل حالياً.", '<div class="feature-loading">جارٍ تحميل الرسائل…</div>');
     await refreshMessages();
     activeChatChannel = client.channel("chat-" + id)
       .on("postgres_changes", {event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq." + id}, () => refreshMessages())
@@ -728,26 +770,44 @@
     const {data,error} = await db().from("messages").select("id,sender_id,content,created_at")
       .eq("conversation_id",activeConversationId).order("created_at",{ascending:true}).limit(150);
     if (error) return message("تعذر تحميل الرسائل: " + error.message, true);
-    const items = (data || []).map(m => card(
-      m.sender_id === user().id ? "أنت" : "الطرف الآخر",
-      '<p style="white-space:pre-wrap;overflow-wrap:anywhere">' + escapeHtml(m.content) + '</p>',
-      new Date(m.created_at).toLocaleString()
-    )).join("") || '<p class="feature-empty">ابدأ المحادثة بإرسال أول رسالة.</p>';
-    $("innerDetails").innerHTML =
-      button("العودة إلى المحادثات", "chat-back") +
-      '<form id="messageForm" class="feature-form"><label>رسالتك</label><textarea name="content" rows="3" maxlength="4000" required placeholder="اكتب رسالتك هنا…"></textarea><button class="feature-btn primary" type="submit">إرسال الرسالة</button></form>' + items;
+    const senderIds = [...new Set((data || []).map(m => m.sender_id).filter(Boolean))];
+    const missing = senderIds.filter(id => !activeChatProfiles.has(id));
+    if (missing.length) {
+      const lookup = await db().from("profiles").select("id,username,display_name,aram_id,avatar_url").in("id",missing);
+      if (!lookup.error) (lookup.data || []).forEach(p => activeChatProfiles.set(p.id,p));
+    }
+    const current = user();
+    const peerName = chatDisplayName(activeChatPeer);
+    const head = '<header class="aram-chat-head"><div class="aram-chat-avatar">✦</div><div class="aram-chat-person"><strong>' +
+      escapeHtml(peerName) + '</strong><small>' + escapeHtml(activeChatPeer?.aram_id ? "ARAM ID: " + activeChatPeer.aram_id : "محادثة خاصة") +
+      '</small></div>' + button("رجوع", "chat-back", 'class="aram-chat-back"') + '</header>';
+    const items = (data || []).map(m => {
+      const mine = m.sender_id === current.id;
+      const sender = activeChatProfiles.get(m.sender_id);
+      const name = mine ? chatDisplayName(activeChatProfiles.get(current.id)) : chatDisplayName(sender || activeChatPeer);
+      const date = new Date(m.created_at);
+      const time = date.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+      return '<article class="aram-chat-bubble ' + (mine ? "mine" : "theirs") + '">' +
+        '<div class="aram-chat-bubble-top"><strong>' + escapeHtml(name) + '</strong><time>' + escapeHtml(time) + '</time></div>' +
+        '<p class="aram-chat-bubble-body">' + escapeHtml(m.content || "") + '</p></article>';
+    }).join("") || '<div class="aram-chat-empty">ابدأ الحديث برسالتك الأولى ✨</div>';
+    const previousDraft = $("messageForm")?.querySelector("textarea")?.value || "";
+    $("innerDetails").innerHTML = head +
+      '<form id="messageForm" class="aram-chat-composer"><label>رسالتك</label><textarea name="content" rows="2" maxlength="4000" required placeholder="اكتب رسالة لطيفة…">' +
+      escapeHtml(previousDraft) + '</textarea><button type="submit">إرسال الرسالة</button></form>' +
+      '<section class="aram-chat-stream">' + items + '</section>';
     $("messageForm").addEventListener("submit", sendMessage);
   }
 
   async function sendMessage(event) {
     event.preventDefault();
-    const content = String(new FormData(event.currentTarget).get("content") || "").trim();
+    const form = event.currentTarget;
+    const content = String(new FormData(form).get("content") || "").trim();
     if (!content || !activeConversationId) return;
     const {error} = await db().from("messages").insert({
-      conversation_id:activeConversationId, sender_id:user().id, content:content.slice(0,4000)
+      conversation_id:activeConversationId,sender_id:user().id,content:content.slice(0,4000)
     });
     if (error) return message("تعذر إرسال الرسالة: " + error.message, true);
-    event.currentTarget.reset();
     await refreshMessages();
   }
 
