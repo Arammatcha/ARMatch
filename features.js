@@ -378,6 +378,17 @@
       '<h2>' + escapeHtml(p.gift_title || "هدية فاخرة") + '</h2>' +
       '<p><strong>' + escapeHtml(senderName) + '</strong><span> أهدى إلى </span><strong>' + escapeHtml(recipientName) + '</strong></p>' +
       '<span class="room-gift-celebration-spark">✦ ✧ ✦</span></article>';
+    host.style.setProperty("position", "fixed", "important");
+    host.style.setProperty("inset", "0", "important");
+    host.style.setProperty("width", "100vw", "important");
+    host.style.setProperty("height", "100vh", "important");
+    host.style.setProperty("height", "100dvh", "important");
+    host.style.setProperty("z-index", "2147483647", "important");
+    host.style.setProperty("display", "grid", "important");
+    host.style.setProperty("place-items", "center", "important");
+    host.style.setProperty("opacity", "1", "important");
+    host.style.setProperty("visibility", "visible", "important");
+    host.style.setProperty("pointer-events", "none", "important");
     host.classList.remove("is-visible");
     void host.offsetWidth;
     host.classList.add("is-visible");
@@ -570,16 +581,19 @@
       return message(reason ? known[reason] : "تعذر إرسال الهدية: " + error.message, true);
     }
     if (roomId) {
-      // Show the celebration immediately for the sender as well; do not rely
-      // solely on the Realtime INSERT event reaching this same browser.
-      if (data && data.transaction_id) {
-        const { data: giftEvent, error: giftEventError } = await db().from("room_events")
-          .select("id,room_id,actor_id,event_type,payload,created_at")
-          .eq("room_id", roomId).eq("actor_id", user().id).eq("event_type", "gift_sent")
-          .contains("payload", { transaction_id: data.transaction_id }).maybeSingle();
-        if (!giftEventError && giftEvent) await showRoomGiftCelebration(giftEvent);
-        else console.warn("Gift saved, but celebration event could not be loaded", giftEventError);
-      }
+      // Trigger locally from the successful RPC response. This is independent
+      // of Realtime delivery and of a follow-up SELECT/RLS policy.
+      const giftInfo = await db().from("gifts_catalog").select("title,emoji").eq("id", giftId).maybeSingle();
+      await showRoomGiftCelebration({
+        actor_id: user().id,
+        payload: {
+          transaction_id: data && data.transaction_id,
+          recipient_id: recipientId,
+          gift_id: giftId,
+          gift_title: giftInfo.data?.title || "هدية أرام",
+          emoji: giftInfo.data?.emoji || "✦"
+        }
+      });
       await Promise.all([renderRoomGiftTray(roomId),renderRoomEvents(roomId)]);
       message("وصلت هديتك إلى الغرفة ✨ رصيدك الجديد: " + Number(data.sender_balance).toLocaleString() + " عملة.");
     } else {
