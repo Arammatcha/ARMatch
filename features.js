@@ -254,6 +254,7 @@
   }
 
   async function joinRoom(id) {
+    installRoomGiftCelebrationStyles();
     if (window.ARAM_ROYAL_ENTRANCES && window.ARAM_ROYAL_ENTRANCES.unlockAudio) window.ARAM_ROYAL_ENTRANCES.unlockAudio();
     const client = db(), current = user();
     if (!client || !current) return;
@@ -265,7 +266,7 @@
       .select("id,title,description").eq("id", id).maybeSingle();
     if (roomError || !data) return message("تعذر فتح الغرفة.", true);
     setPage(data.title, "أنت داخل الغرفة كمستمع. ستتحدث قائمة الأعضاء والموسيقى لحظياً؛ المايك الحي يحتاج مزود WebRTC آمن.", 
-      '<section class="dream-room-hero"><div class="dream-room-orbit"></div><span class="dream-room-kicker">ARAM DREAM LOUNGE</span><h2>عالمك… مقعدك… لحظتك</h2><p>' + escapeHtml(data.description || "اجتمعوا، تحدثوا، وشاركوا أجمل اللحظات") + '</p><div class="dream-room-live"><i></i> غرفة حية · <b id="roomMemberCount">0</b> أعضاء</div></section>' +
+      '<section class="dream-room-hero"><div class="dream-room-orbit"></div><span class="dream-room-kicker">ARAM DREAM LOUNGE</span><h2>عالمك… مقعدك… لحظتك</h2><p>' + escapeHtml(data.description || "اجتمعوا، تحدثوا، وشاركوا أجمل اللحظات") + '</p><div class="dream-room-live"><i></i> غرفة حية · <b id="roomMemberCount">0</b> أعضاء</div></section><div id="roomGiftCelebration" class="room-gift-celebration" aria-live="polite"></div>' +
       '<section class="dream-seats-panel"><div class="dream-section-head"><div><small>اختر مكانك</small><h3>✧ مقاعد النجوم ✧</h3></div><span>12 مقعداً</span></div><div id="roomSeatGrid" class="dream-seat-grid">جارٍ تجهيز المقاعد…</div>' +
       '<div class="dream-members"><h4>الحاضرون الآن</h4><div id="roomMemberNames" class="room-member-strip"></div></div></section>' +
       '<section class="dream-events-panel" id="roomEventsPanel"><h3>✧ آخر لحظات الغرفة</h3><div id="roomLiveEvents">جارٍ تحميل اللحظات…</div></section>' +
@@ -301,10 +302,12 @@
     activeRoomChannel = client.channel("room-live-" + id)
       .on("postgres_changes", {event:"*",schema:"public",table:"room_members",filter:"room_id=eq." + id}, () => { renderRoomMembers(id); renderRoomGiftTray(id); })
       .on("postgres_changes", {event:"*",schema:"public",table:"room_music_queue",filter:"room_id=eq." + id}, () => renderRoomMusic(id))
-      .on("postgres_changes", {event:"INSERT",schema:"public",table:"room_events",filter:"room_id=eq." + id}, (payload) => {
-        if (payload.new && payload.new.event_type === "royal_entry" && payload.new.actor_id !== user().id && window.ARAM_ROYAL_ENTRANCES) {
-          window.ARAM_ROYAL_ENTRANCES.play(payload.new.payload || {});
+      .on("postgres_changes", {event:"INSERT",schema:"public",table:"room_events",filter:"room_id=eq." + id}, async (payload) => {
+        const event = payload.new;
+        if (event && event.event_type === "royal_entry" && event.actor_id !== user().id && window.ARAM_ROYAL_ENTRANCES) {
+          window.ARAM_ROYAL_ENTRANCES.play(event.payload || {});
         }
+        if (event && event.event_type === "gift_sent") await showRoomGiftCelebration(event);
         renderRoomEvents(id);
       })
       .subscribe();
@@ -342,6 +345,64 @@
       return;
     }
     if (window.ARAM_ROYAL_ENTRANCES) window.ARAM_ROYAL_ENTRANCES.play({winner_name:name,avatar_url:profileResult.data?.avatar_url||null,level,entrance_id:entrance,entrance_title:labels[entrance]||labels.spark});
+  }
+
+  let roomGiftCelebrationTimer = null;
+  async function showRoomGiftCelebration(event) {
+    const host = $("roomGiftCelebration");
+    if (!host || !event || !event.payload) return;
+    const p = event.payload || {};
+    const ids = [...new Set([event.actor_id, p.recipient_id].filter(Boolean))];
+    let people = [];
+    if (ids.length) {
+      const result = await db().from("profiles").select("id,display_name,username").in("id", ids);
+      if (!result.error) people = result.data || [];
+    }
+    const byId = new Map(people.map(person => [person.id, person]));
+    const sender = byId.get(event.actor_id);
+    const recipient = byId.get(p.recipient_id);
+    const senderName = sender?.display_name || sender?.username || "عضو أرام";
+    const recipientName = recipient?.display_name || recipient?.username || "صديق";
+    host.innerHTML = '<div class="room-gift-celebration-backdrop"></div><article class="room-gift-celebration-card">' +
+      '<span class="room-gift-celebration-kicker">ARAM ROYAL GIFT</span>' +
+      '<div class="room-gift-celebration-art">' + giftArtwork({id:p.gift_id,title:p.gift_title,emoji:p.emoji}) + '</div>' +
+      '<h2>' + escapeHtml(p.gift_title || "هدية فاخرة") + '</h2>' +
+      '<p><strong>' + escapeHtml(senderName) + '</strong><span> أهدى إلى </span><strong>' + escapeHtml(recipientName) + '</strong></p>' +
+      '<span class="room-gift-celebration-spark">✦ ✧ ✦</span></article>';
+    host.classList.remove("is-visible");
+    void host.offsetWidth;
+    host.classList.add("is-visible");
+    clearTimeout(roomGiftCelebrationTimer);
+    roomGiftCelebrationTimer = setTimeout(() => {
+      host.classList.remove("is-visible");
+      setTimeout(() => { if (!host.classList.contains("is-visible")) host.innerHTML = ""; }, 500);
+    }, 5200);
+  }
+
+  function installRoomGiftCelebrationStyles() {
+    if ($("aram-room-gift-celebration-css")) return;
+    const style = document.createElement("style");
+    style.id = "aram-room-gift-celebration-css";
+    style.textContent = `
+      .room-gift-celebration{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+      .room-gift-celebration.is-visible{opacity:1;visibility:visible}
+      .room-gift-celebration-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at center,#9a6b243d 0%,#09070bd9 72%);backdrop-filter:blur(4px)}
+      .room-gift-celebration-card{position:relative;width:min(88vw,370px);padding:24px 18px 20px;text-align:center;border:1px solid #e7c878a8;border-radius:25px;background:radial-gradient(ellipse at 50% 22%,#b98a3a35,transparent 52%),linear-gradient(150deg,#242019,#100e0c 72%);box-shadow:0 0 0 1px #fff1 inset,0 20px 70px #000d,0 0 55px #d7a84d55;transform:translateY(28px) scale(.86);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+      .room-gift-celebration.is-visible .room-gift-celebration-card{transform:translateY(0) scale(1)}
+      .room-gift-celebration-kicker{color:#e8ca83;font-size:9px;letter-spacing:3px;font-weight:900}
+      .room-gift-celebration-art{height:155px;display:grid;place-items:center;margin:8px 0}
+      .room-gift-celebration-art .gift-object-shell{transform:scale(1.45)}
+      .room-gift-celebration-art .gift-photo-art{width:125px;height:125px;animation:roomGiftFloat 1.8s ease-in-out infinite}
+      .room-gift-celebration-art .gift-photo-fallback{font-size:82px;color:#f5d98e}
+      .room-gift-celebration-card h2{margin:5px 0 10px;color:#ffe7ad;font-size:24px;text-shadow:0 0 20px #e4b95b88}
+      .room-gift-celebration-card p{margin:0;color:#eee1c8;font-size:13px;line-height:1.9}
+      .room-gift-celebration-card p strong{color:#f5d78f}
+      .room-gift-celebration-spark{display:block;margin-top:13px;color:#f1d18b;letter-spacing:9px;animation:roomGiftSpark 1.4s ease-in-out infinite alternate}
+      @keyframes roomGiftFloat{50%{transform:translateY(-12px) rotateY(8deg) scale(1.05)}}
+      @keyframes roomGiftSpark{to{opacity:.35;transform:scale(.9)}}
+      @media(prefers-reduced-motion:reduce){.room-gift-celebration-card,.room-gift-celebration-spark,.room-gift-celebration-art .gift-photo-art{animation:none;transition:none}}
+    `;
+    document.head.appendChild(style);
   }
 
   async function renderRoomEvents(id) {
