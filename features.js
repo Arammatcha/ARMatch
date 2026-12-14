@@ -710,7 +710,7 @@
     if (peopleError) return message("تعذر تحميل قائمة الأعضاء: " + peopleError.message, true);
     const peopleHtml = (people || []).map(p => '<article class="aram-chat-list-card"><strong>' +
       escapeHtml(chatDisplayName(p)) + '</strong><small>' + escapeHtml(p.aram_id ? "ARAM ID: " + p.aram_id : p.username || "عضو أرام") +
-      '</small>' + button("بدء محادثة", "chat-start", 'data-user-id="' + escapeHtml(p.id) + '"></article>').join("") ||
+      '</small>' + button("بدء محادثة", "chat-start", 'data-user-id="' + escapeHtml(p.id) + '"') + '</article>').join("") ||
       '<p class="aram-chat-empty">لا يوجد أعضاء آخرون حالياً.</p>';
     $("innerDetails").innerHTML = '<h3>محادثاتي</h3>' + convoHtml + '<h3>ابدأ محادثة جديدة</h3>' + peopleHtml;
   }
