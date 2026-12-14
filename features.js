@@ -348,8 +348,9 @@
   }
 
   let roomGiftCelebrationTimer = null;
-  async function showRoomGiftCelebration(event) {
+  function showRoomGiftCelebration(event) {
     if (!event || !event.payload) return;
+    const p = event.payload || {};
     let host = $("roomGiftCelebration");
     if (!host) {
       host = document.createElement("div");
@@ -357,31 +358,23 @@
       host.className = "room-gift-celebration";
       host.setAttribute("aria-live", "polite");
     }
-    // Keep the celebration outside the scrolling/transformed room content.
-    // A fixed child of that container can be clipped and appear at the bottom.
     if (host.parentElement !== document.body) document.body.appendChild(host);
-    const p = event.payload || {};
-    const ids = [...new Set([event.actor_id, p.recipient_id].filter(Boolean))];
-    let people = [];
-    if (ids.length) {
-      const result = await db().from("profiles").select("id,display_name,username").in("id", ids);
-      if (!result.error) people = result.data || [];
-    }
-    const byId = new Map(people.map(person => [person.id, person]));
-    const sender = byId.get(event.actor_id);
-    const recipient = byId.get(p.recipient_id);
-    const senderName = sender?.display_name || sender?.username || "عضو أرام";
-    const recipientName = recipient?.display_name || recipient?.username || "صديق";
-    host.innerHTML = '<div class="room-gift-celebration-backdrop"></div><article class="room-gift-celebration-card">' +
+
+    // Render the celebration immediately. Profile lookups must never delay the visual.
+    const senderName = "عضو أرام";
+    const recipientName = "صديق";
+    const slug = (giftArtCatalog.find(entry => entry.re.test(String((p.gift_id || "") + " " + (p.gift_title || "")))) || {slug:"royal"}).slug;
+    host.innerHTML = '<div class="room-gift-celebration-backdrop"></div>' +
+      '<div class="room-gift-cinematic-rays"></div><div class="room-gift-particles" aria-hidden="true">✦　✧　✦　✧　✦</div>' +
+      '<article class="room-gift-celebration-card gift-scene-' + slug + '">' +
       '<span class="room-gift-celebration-kicker">ARAM ROYAL GIFT</span>' +
       '<div class="room-gift-celebration-art">' + giftArtwork({id:p.gift_id,title:p.gift_title,emoji:p.emoji}) + '</div>' +
-      '<h2>' + escapeHtml(p.gift_title || "هدية فاخرة") + '</h2>' +
-      '<p><strong>' + escapeHtml(senderName) + '</strong><span> أهدى إلى </span><strong>' + escapeHtml(recipientName) + '</strong></p>' +
+      '<h2>' + escapeHtml(p.gift_title || "هدية أرام") + '</h2>' +
+      '<p><strong>' + senderName + '</strong><span> أهدى إلى </span><strong>' + recipientName + '</strong></p>' +
       '<span class="room-gift-celebration-spark">✦ ✧ ✦</span></article>';
     host.style.setProperty("position", "fixed", "important");
     host.style.setProperty("inset", "0", "important");
     host.style.setProperty("width", "100vw", "important");
-    host.style.setProperty("height", "100vh", "important");
     host.style.setProperty("height", "100dvh", "important");
     host.style.setProperty("z-index", "2147483647", "important");
     host.style.setProperty("display", "grid", "important");
@@ -396,7 +389,18 @@
     roomGiftCelebrationTimer = setTimeout(() => {
       host.classList.remove("is-visible");
       setTimeout(() => { if (!host.classList.contains("is-visible")) host.innerHTML = ""; }, 500);
-    }, 5200);
+    }, 6500);
+
+    const ids = [...new Set([event.actor_id, p.recipient_id].filter(Boolean))];
+    if (ids.length && db()) db().from("profiles").select("id,display_name,username").in("id", ids)
+      .then(result => {
+        if (result.error || !host.classList.contains("is-visible")) return;
+        const byId = new Map((result.data || []).map(person => [person.id, person]));
+        const sender = byId.get(event.actor_id), recipient = byId.get(p.recipient_id);
+        const names = host.querySelector(".room-gift-celebration-card p");
+        if (names) names.innerHTML = '<strong>' + escapeHtml(sender?.display_name || sender?.username || senderName) +
+          '</strong><span> أهدى إلى </span><strong>' + escapeHtml(recipient?.display_name || recipient?.username || recipientName) + '</strong>';
+      }).catch(() => {});
   }
 
   function installRoomGiftCelebrationStyles() {
@@ -404,23 +408,45 @@
     const style = document.createElement("style");
     style.id = "aram-room-gift-celebration-css";
     style.textContent = `
-      .room-gift-celebration{position:fixed!important;inset:0!important;width:100vw;height:100vh;height:100dvh;z-index:2147483647!important;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;isolation:isolate}
-      .room-gift-celebration.is-visible{opacity:1;visibility:visible}
-      .room-gift-celebration-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at center,#9a6b243d 0%,#09070bd9 72%);backdrop-filter:blur(4px)}
-      .room-gift-celebration-card{position:relative;width:min(88vw,370px);padding:24px 18px 20px;text-align:center;border:1px solid #e7c878a8;border-radius:25px;background:radial-gradient(ellipse at 50% 22%,#b98a3a35,transparent 52%),linear-gradient(150deg,#242019,#100e0c 72%);box-shadow:0 0 0 1px #fff1 inset,0 20px 70px #000d,0 0 55px #d7a84d55;transform:translateY(28px) scale(.86);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
-      .room-gift-celebration.is-visible .room-gift-celebration-card{transform:translateY(0) scale(1)}
-      .room-gift-celebration-kicker{color:#e8ca83;font-size:9px;letter-spacing:3px;font-weight:900}
-      .room-gift-celebration-art{height:155px;display:grid;place-items:center;margin:8px 0}
-      .room-gift-celebration-art .gift-object-shell{transform:scale(1.45)}
-      .room-gift-celebration-art .gift-photo-art{width:125px;height:125px;animation:roomGiftFloat 1.8s ease-in-out infinite}
-      .room-gift-celebration-art .gift-photo-fallback{font-size:82px;color:#f5d98e}
-      .room-gift-celebration-card h2{margin:5px 0 10px;color:#ffe7ad;font-size:24px;text-shadow:0 0 20px #e4b95b88}
-      .room-gift-celebration-card p{margin:0;color:#eee1c8;font-size:13px;line-height:1.9}
+      .room-gift-celebration{position:fixed!important;inset:0!important;width:100vw;height:100vh;height:100dvh;z-index:2147483647!important;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;isolation:isolate;overflow:hidden}
+      .room-gift-celebration.is-visible{opacity:1;visibility:visible;animation:giftSceneFlash .55s ease-out}
+      .room-gift-celebration-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,#b985354f 0%,#161019eF 48%,#050508f7 100%);backdrop-filter:blur(5px)}
+      .room-gift-cinematic-rays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 50% 50%,#f6d98b00 0deg,#f6d98b16 7deg,#f6d98b00 14deg);animation:giftRays 18s linear infinite}
+      .room-gift-particles{position:absolute;inset:0;display:grid;place-items:center;color:#ffe4a0;font-size:clamp(25px,7vw,48px);letter-spacing:12px;text-shadow:0 0 22px #ffd36a;opacity:0;animation:giftParticles 3.6s .15s ease-out both}
+      .room-gift-celebration-card{position:relative;width:min(90vw,410px);min-height:440px;padding:27px 18px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid #f1d48c;border-radius:28px;background:radial-gradient(ellipse at 50% 35%,#d8a64b36,transparent 54%),linear-gradient(150deg,#292116,#100e0c 72%);box-shadow:0 0 0 1px #fff2 inset,0 20px 70px #000e,0 0 80px #d7a84d77;transform:translateY(45px) scale(.72);opacity:0}
+      .room-gift-celebration.is-visible .room-gift-celebration-card{animation:giftCardEntrance .75s cubic-bezier(.16,1,.3,1) .08s forwards}
+      .room-gift-celebration-kicker{color:#f0d28b;font-size:10px;letter-spacing:4px;font-weight:900}
+      .room-gift-celebration-art{width:100%;height:230px;display:grid;place-items:center;margin:8px 0;perspective:900px}
+      .room-gift-celebration-art .gift-object-shell{width:190px;height:190px;display:grid;place-items:center;transform:scale(1.05)}
+      .room-gift-celebration-art .gift-photo-art{width:190px;height:190px;background-size:500% 200%;filter:drop-shadow(0 18px 18px #000e) drop-shadow(0 0 28px #f4c65c);animation:giftHeroFloat 2.4s ease-in-out infinite}
+      .room-gift-celebration-art .gift-photo-fallback{font-size:110px;color:#f5d98e;animation:giftHeroFloat 2.4s ease-in-out infinite}
+      .room-gift-celebration-card h2{margin:3px 0 12px;color:#ffe7ad;font-size:27px;text-shadow:0 0 24px #e4b95b}
+      .room-gift-celebration-card p{margin:0;color:#eee1c8;font-size:14px;line-height:1.9}
       .room-gift-celebration-card p strong{color:#f5d78f}
-      .room-gift-celebration-spark{display:block;margin-top:13px;color:#f1d18b;letter-spacing:9px;animation:roomGiftSpark 1.4s ease-in-out infinite alternate}
-      @keyframes roomGiftFloat{50%{transform:translateY(-12px) rotateY(8deg) scale(1.05)}}
-      @keyframes roomGiftSpark{to{opacity:.35;transform:scale(.9)}}
-      @media(prefers-reduced-motion:reduce){.room-gift-celebration-card,.room-gift-celebration-spark,.room-gift-celebration-art .gift-photo-art{animation:none;transition:none}}
+      .room-gift-celebration-spark{display:block;margin-top:17px;color:#f1d18b;letter-spacing:12px;font-size:18px;animation:roomGiftSpark .8s ease-in-out infinite alternate}
+      .room-gift-celebration-art .gift-object-lion .gift-photo-art{animation:giftLionCharge .72s ease-in-out infinite;filter:drop-shadow(0 16px 14px #000e) drop-shadow(0 0 34px #ffc34d)}
+      .room-gift-celebration-art .gift-object-galaxy .gift-photo-art{animation:giftGalaxyTurn 4s linear infinite}
+      .room-gift-celebration-art .gift-object-diamond .gift-photo-art{animation:giftDiamondFlash 1.25s ease-in-out infinite}
+      .room-gift-celebration-art .gift-object-crown .gift-photo-art{animation:giftCrownRise 1.8s ease-in-out infinite}
+      .room-gift-celebration-art .gift-object-rose .gift-photo-art,.room-gift-celebration-art .gift-object-heart .gift-photo-art{animation:giftHeartBeat 1s ease-in-out infinite}
+      .room-gift-celebration-art .gift-object-car .gift-photo-art,.room-gift-celebration-art .gift-object-rocket .gift-photo-art{animation:giftSpeedRun .8s ease-in-out infinite}
+      .room-gift-celebration-art .gift-object-castle .gift-photo-art{animation:giftCastleRise 2.2s ease-in-out infinite}
+      .room-gift-celebration-art .gift-object-coffee .gift-photo-art{animation:giftWarmSteam 2s ease-in-out infinite}
+      @keyframes giftCardEntrance{0%{opacity:0;transform:translateY(45px) scale(.72)}65%{opacity:1;transform:translateY(-8px) scale(1.035)}100%{opacity:1;transform:translateY(0) scale(1)}}
+      @keyframes giftSceneFlash{0%{background:#ffe4a033}100%{background:transparent}}
+      @keyframes giftRays{to{transform:rotate(360deg)}}
+      @keyframes giftParticles{0%{opacity:0;transform:scale(.35)}18%{opacity:.8}100%{opacity:0;transform:scale(2.1) translateY(-35px)}}
+      @keyframes giftHeroFloat{50%{transform:translateY(-17px) rotateY(12deg) scale(1.08)}}
+      @keyframes giftLionCharge{0%,100%{transform:translateX(-9px) translateY(3px) rotate(-5deg) scale(1.02)}25%{transform:translateX(9px) translateY(-7px) rotate(4deg) scale(1.13)}50%{transform:translateX(-6px) translateY(2px) rotate(-3deg) scale(1.05)}75%{transform:translateX(7px) translateY(-5px) rotate(3deg) scale(1.12)}}
+      @keyframes giftGalaxyTurn{to{transform:rotateY(360deg) rotateZ(8deg)}}
+      @keyframes giftDiamondFlash{0%,100%{filter:brightness(1) drop-shadow(0 0 12px #9be8ff)}50%{filter:brightness(1.9) drop-shadow(0 0 42px #c5f4ff)}}
+      @keyframes giftCrownRise{50%{transform:translateY(-22px) rotateZ(8deg) scale(1.1)}}
+      @keyframes giftHeartBeat{0%,100%{transform:scale(.94)}18%{transform:scale(1.16)}36%{transform:scale(.98)}54%{transform:scale(1.12)}}
+      @keyframes giftSpeedRun{0%,100%{transform:translateX(-13px) skewX(-5deg) scale(1)}50%{transform:translateX(15px) skewX(5deg) scale(1.12)}}
+      @keyframes giftCastleRise{50%{transform:translateY(-18px) scale(1.08);filter:drop-shadow(0 0 30px #e6c77b)}}
+      @keyframes giftWarmSteam{50%{transform:translateY(-13px) rotate(5deg);filter:drop-shadow(0 0 24px #d5a65c)}}
+      @keyframes roomGiftSpark{to{opacity:.3;transform:scale(.85)}}
+      @media(prefers-reduced-motion:reduce){.room-gift-celebration *{animation:none!important;transition:none!important}}
     `;
     document.head.appendChild(style);
   }
