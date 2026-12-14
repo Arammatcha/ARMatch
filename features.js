@@ -972,6 +972,7 @@
     if (action === "room-join") joinRoom(id);
     if (action === "room-leave") leaveRoom(id);
     if (action === "chat-start") startConversation(el.dataset.userId);
+    if (action === "chat-new") renderChatContacts();
     if (action === "chat-open") openConversation(id);
     if (action === "chat-back") chatsPage();
   });
